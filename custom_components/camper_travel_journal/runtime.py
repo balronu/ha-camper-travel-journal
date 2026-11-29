@@ -7,7 +7,7 @@ from functools import partial
 from typing import Any
 
 from .collector import GPSCollector
-from .const import CONF_RECORDING_ENABLED, CONF_TRACKER_ENTITY
+from .const import CONF_RECORDING_ENABLED, CONF_TRACKER_ENTITY, EVENT_DRIVES_CHANGED
 
 try:
     from homeassistant.core import EVENT_STATE_REPORTED, callback
@@ -39,7 +39,13 @@ class Runtime:
         values = {**entry.data, **entry.options}
         self.vehicle_id = entry.entry_id
         self.values = values
-        self.collector = GPSCollector(worker, {self.vehicle_id: values})
+        self.collector = GPSCollector(
+            worker, {self.vehicle_id: values}, time_zone=getattr(getattr(hass, "config", None), "time_zone", "UTC") or "UTC",
+            on_drive_changed=self._publish_drive_change,
+        )
+
+    def _publish_drive_change(self, vehicle_id: str) -> None:
+        self.hass.bus.async_fire(EVENT_DRIVES_CHANGED, {"vehicle_id": vehicle_id})
 
     async def async_start(self) -> None:
         from .models import GPSPoint

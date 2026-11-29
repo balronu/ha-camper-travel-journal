@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 import base64
 import asyncio
+from functools import partial
 from math import cos, hypot, radians
 import time
 from typing import Any
@@ -20,6 +21,7 @@ except ImportError:  # pragma: no cover - offline domain tests
     callback = lambda func: func
 
 from .models import Expense, Stop
+from .drive_management import DRIVE_CATEGORIES, DRIVE_FILTERS, MAX_DRIVE_SELECTION, MAX_PAGE_SIZE
 from .gpx_import import MAX_FILE_BYTES, analyze_gpx
 from .travel import validate_amount, validate_expense_category, validate_expense_currency, validate_expense_note, validate_expense_services, validate_transition
 from .fuel import resolve_fuel_values
@@ -27,10 +29,42 @@ from .validation import is_coordinate_label
 from .const import (
     CARTO_TILE_ATTRIBUTION, CARTO_TILE_URL, CONF_CARTO_API_KEY,
     CONF_HOME_RADIUS, CONF_MAP_PROVIDER, CONF_REVERSE_GEOCODING_ENABLED,
-    DEFAULT_HOME_RADIUS_M, DEFAULT_MAX_GPS_GAP, MAP_PROVIDER_CARTO,
+    DEFAULT_HOME_RADIUS_M, DEFAULT_MAX_GPS_GAP, EVENT_DRIVES_CHANGED, MAP_PROVIDER_CARTO,
 )
 
 _NOMINATIM_URL = "https://nominatim.openstreetmap.org/reverse"
+
+
+def _analyze_encoded_gpx(encoded: str, vehicle_id: str):
+    if len(encoded) > MAX_FILE_BYTES * 2:
+        raise ValueError("gpx_file_too_large")
+    return analyze_gpx(base64.b64decode(encoded, validate=True), vehicle_id)
+
+
+def _render_pdf_response(report: dict, *, language: str, time_zone: str) -> tuple[str, str]:
+    from .pdf_report import render_trip_report
+
+    pdf, filename = render_trip_report(report, language=language, time_zone=time_zone)
+    return base64.b64encode(pdf).decode("ascii"), filename
+
+
+def _gpx_preview_response(preview, conflicts: dict) -> dict:
+    return {
+        "file_hash": preview.file_hash,
+        "warnings": list(preview.warnings),
+        "duplicate_point_keys": list(preview.duplicate_point_keys),
+        "conflicts": conflicts,
+        "points": [
+            {"key": item.key, "recorded_at": item.point.recorded_at.isoformat(),
+             "latitude": item.point.latitude, "longitude": item.point.longitude}
+            for item in preview.points
+        ],
+        "drives": [
+            {"key": item.key, "started_at": item.started_at.isoformat(), "ended_at": item.ended_at.isoformat(),
+             "distance_m": item.distance_m, "duration_seconds": item.duration_seconds, "reason": item.reason}
+            for item in preview.drives
+        ],
+    }
 
 
 def _valid_coordinate(value: object, minimum: float, maximum: float) -> bool:
@@ -49,6 +83,10 @@ def _distance_m(latitude: float, longitude: float, other_latitude: float, other_
 
 def _language(hass: HomeAssistant) -> str:
     return "de" if str(getattr(getattr(hass, "config", None), "language", "de") or "de").lower().startswith("de") else "en"
+
+
+def _time_zone(hass: HomeAssistant) -> str:
+    return getattr(getattr(hass, "config", None), "time_zone", "UTC") or "UTC"
 
 
 def _coordinate_label(value: object) -> bool:
@@ -87,7 +125,7 @@ async def _reverse_geocode(hass: HomeAssistant, runtime, latitude: float, longit
         async with session.get(
             _NOMINATIM_URL,
             params={"lat": f"{round(latitude, 3):.3f}", "lon": f"{round(longitude, 3):.3f}", "format": "jsonv2", "zoom": "10", "addressdetails": "1"},
-            headers={"User-Agent": "Camper Travel Journal/0.4.1"},
+            headers={"User-Agent": "Camper Travel Journal/0.5.0"},
             timeout=5,
         ) as response:
             if response.status != 200:
@@ -306,39 +344,188 @@ if websocket_api is not None:
                 "expenses": await _call(hass, msg, "list_expenses", trip_id),
                 "expense_summary": await _call(hass, msg, "expense_summary", trip_id),
             }
-            from .pdf_report import render_trip_report
             language = getattr(getattr(hass, "config", None), "language", "de")
-            time_zone = getattr(getattr(hass, "config", None), "time_zone", "UTC")
-            pdf, filename = render_trip_report(report, language=language, time_zone=time_zone)
+            pdf_base64, filename = await hass.async_add_executor_job(
+                partial(_render_pdf_response, report, language=language, time_zone=_time_zone(hass))
+            )
             connection.send_result(msg["id"], {
                 "content_type": "application/pdf",
                 "filename": filename,
-                "pdf_base64": base64.b64encode(pdf).decode("ascii"),
+                "pdf_base64": pdf_base64,
             })
         except Exception as err:
             _send_error(connection, msg, err)
 
-    @websocket_api.websocket_command({**_base("camper_travel_journal/list"), vol.Optional("trip_id"): str})
+    @websocket_api.websocket_command({**_base("camper_travel_journal/list"), vol.Optional("trip_id"): str,
+                                     vol.Optional("include_drive_pool", default=True): bool})
     @websocket_api.async_response
     async def ws_list(hass: HomeAssistant, connection, msg: dict) -> None:
         try:
             trip_id = msg.get("trip_id")
-            drives = await _call(hass, msg, "list_drives", msg["vehicle_id"], trip_id=trip_id) if trip_id else await _call(hass, msg, "list_drives", msg["vehicle_id"])
+            include_drive_pool = msg.get("include_drive_pool", True)
+            drives = []
+            if trip_id:
+                drives = await _call(hass, msg, "list_drives", msg["vehicle_id"], trip_id=trip_id)
+            elif include_drive_pool:
+                drives = await _call(hass, msg, "list_drives", msg["vehicle_id"])
             result = {
                 "trips": await _call(hass, msg, "list_trips", msg["vehicle_id"]),
                 "drives": await _resolve_drive_labels(hass, msg, drives),
-                "stops": await _call(hass, msg, "list_stops", msg["vehicle_id"], trip_id=trip_id),
-                "stop_suggestions": await _call(hass, msg, "list_stop_suggestions", msg["vehicle_id"], trip_id=trip_id) if trip_id else await _call(hass, msg, "list_stop_suggestions", msg["vehicle_id"]),
+                "stops": await _call(hass, msg, "list_stops", msg["vehicle_id"], trip_id=trip_id) if trip_id or include_drive_pool else [],
+                "stop_suggestions": await _call(hass, msg, "list_stop_suggestions", msg["vehicle_id"], trip_id=trip_id) if trip_id else
+                                    await _call(hass, msg, "list_stop_suggestions", msg["vehicle_id"]) if include_drive_pool else [],
             }
+            if not include_drive_pool:
+                result["drive_counts"] = await _call(hass, msg, "drive_counts", msg["vehicle_id"])
             if trip_id:
                 result["interruptions"] = await _call(hass, msg, "list_trip_interruptions", msg["vehicle_id"], trip_id)
             result["map_config"] = _map_config(_runtime(hass, msg["vehicle_id"]).values)
             if trip_id:
-                result["available_drives"] = await _call(hass, msg, "list_available_drives", msg["vehicle_id"])
+                if include_drive_pool:
+                    result["available_drives"] = await _call(hass, msg, "list_available_drives", msg["vehicle_id"])
                 result["expenses"] = await _call(hass, msg, "list_expenses", trip_id)
                 result["expense_summary"] = await _call(hass, msg, "expense_summary", trip_id)
             connection.send_result(msg["id"], result)
         except Exception as err:  # API boundary must not expose tracebacks
+            _send_error(connection, msg, err)
+
+    _page_size = vol.All(int, vol.Range(min=1, max=MAX_PAGE_SIZE))
+    _offset = vol.All(int, vol.Range(min=0))
+    _selected_drives = vol.All([str], vol.Length(min=1, max=MAX_DRIVE_SELECTION))
+
+    @websocket_api.websocket_command(_base("camper_travel_journal/subscribe_drives"))
+    @callback
+    def ws_subscribe_drives(hass, connection, msg):
+        try:
+            _runtime(hass, msg["vehicle_id"])
+        except ValueError as err:
+            _send_error(connection, msg, err)
+            return
+
+        @callback
+        def forward(event):
+            if event.data["vehicle_id"] == msg["vehicle_id"]:
+                connection.send_event(msg["id"], {})
+
+        connection.subscriptions[msg["id"]] = hass.bus.async_listen(EVENT_DRIVES_CHANGED, forward)
+        connection.send_result(msg["id"])
+
+    @websocket_api.websocket_command({
+        **_base("camper_travel_journal/drive_history"),
+        vol.Optional("kind", default="all"): vol.In(DRIVE_FILTERS), vol.Optional("start_date"): str,
+        vol.Optional("end_date"): str, vol.Optional("descending", default=True): bool,
+        vol.Optional("limit", default=25): _page_size, vol.Optional("offset", default=0): _offset,
+    })
+    @websocket_api.async_response
+    async def ws_drive_history(hass, connection, msg):
+        try:
+            result = await _call(hass, msg, "drive_history", msg["vehicle_id"], time_zone=_time_zone(hass),
+                                 kind=msg.get("kind", "all"), start_date=_date(msg.get("start_date")),
+                                 end_date=_date(msg.get("end_date")), descending=msg.get("descending", True),
+                                 limit=msg.get("limit", 25), offset=msg.get("offset", 0))
+            result["time_zone"] = _time_zone(hass)
+            connection.send_result(msg["id"], result)
+        except Exception as err:
+            _send_error(connection, msg, err)
+
+    @websocket_api.websocket_command({
+        **_base("camper_travel_journal/trip_suggestions"), vol.Required("trip_id"): str,
+        vol.Optional("limit", default=25): _page_size, vol.Optional("drive_offset", default=0): _offset,
+        vol.Optional("stay_offset", default=0): _offset,
+    })
+    @websocket_api.async_response
+    async def ws_trip_suggestions(hass, connection, msg):
+        try:
+            result = await _call(hass, msg, "trip_suggestions", msg["vehicle_id"], msg["trip_id"], _now(),
+                                 time_zone=_time_zone(hass), limit=msg.get("limit", 25),
+                                 drive_offset=msg.get("drive_offset", 0), stay_offset=msg.get("stay_offset", 0))
+            runtime = _runtime(hass, msg["vehicle_id"])
+            result["recording_active"] = getattr(runtime, "remove_listener", None) is not None
+            result["time_zone"] = _time_zone(hass)
+            connection.send_result(msg["id"], result)
+        except Exception as err:
+            _send_error(connection, msg, err)
+
+    @websocket_api.websocket_command({
+        **_base("camper_travel_journal/assign_selected_drives"), vol.Required("trip_id"): str,
+        vol.Required("drive_ids"): _selected_drives, vol.Optional("transfer_classified", default=False): bool,
+    })
+    @websocket_api.async_response
+    async def ws_assign_selected_drives(hass, connection, msg):
+        try:
+            await _call(hass, msg, "assign_selected_drives", msg["vehicle_id"], msg["trip_id"], msg["drive_ids"], _now(),
+                        time_zone=_time_zone(hass), transfer_classified=msg.get("transfer_classified", False))
+            connection.send_result(msg["id"], {"success": True})
+        except Exception as err:
+            _send_error(connection, msg, err)
+
+    @websocket_api.websocket_command({
+        **_base("camper_travel_journal/create_trip_from_drives"), vol.Required("drive_ids"): _selected_drives,
+        vol.Required("title"): str, vol.Optional("description", default=""): str,
+        vol.Optional("destination", default=""): str, vol.Optional("start_date"): str, vol.Optional("end_date"): str,
+    })
+    @websocket_api.async_response
+    async def ws_create_trip_from_drives(hass, connection, msg):
+        try:
+            trip_id = await _call(hass, msg, "create_trip_from_drives", msg["vehicle_id"], msg["drive_ids"], msg["title"], _now(),
+                                  time_zone=_time_zone(hass), destination=msg.get("destination", ""),
+                                  description=msg.get("description", ""), start_date=_date(msg.get("start_date")),
+                                  end_date=_date(msg.get("end_date")))
+            connection.send_result(msg["id"], {"trip_id": trip_id})
+        except Exception as err:
+            _send_error(connection, msg, err)
+
+    _operation_fields = {
+        vol.Required("category"): vol.In(DRIVE_CATEGORIES),
+        vol.Optional("title", default=""): str, vol.Optional("note", default=""): str,
+    }
+
+    @websocket_api.websocket_command({
+        **_base("camper_travel_journal/create_drive_operation"), **_operation_fields,
+        vol.Required("drive_ids"): _selected_drives,
+    })
+    @websocket_api.async_response
+    async def ws_create_drive_operation(hass, connection, msg):
+        try:
+            operation_id = await _call(hass, msg, "create_drive_operation", msg["vehicle_id"], msg["drive_ids"],
+                                       msg["category"], _now(), title=msg.get("title", ""), note=msg.get("note", ""))
+            connection.send_result(msg["id"], {"operation_id": operation_id})
+        except Exception as err:
+            _send_error(connection, msg, err)
+
+    @websocket_api.websocket_command({
+        **_base("camper_travel_journal/update_drive_operation"), **_operation_fields, vol.Required("operation_id"): str,
+    })
+    @websocket_api.async_response
+    async def ws_update_drive_operation(hass, connection, msg):
+        try:
+            await _call(hass, msg, "update_drive_operation", msg["vehicle_id"], msg["operation_id"], msg["category"], _now(),
+                        title=msg.get("title", ""), note=msg.get("note", ""))
+            connection.send_result(msg["id"], {"success": True})
+        except Exception as err:
+            _send_error(connection, msg, err)
+
+    @websocket_api.websocket_command({**_base("camper_travel_journal/clear_drive_operation"), vol.Required("operation_id"): str})
+    @websocket_api.async_response
+    async def ws_clear_drive_operation(hass, connection, msg):
+        try:
+            await _call(hass, msg, "clear_drive_operation", msg["vehicle_id"], msg["operation_id"])
+            connection.send_result(msg["id"], {"success": True})
+        except Exception as err:
+            _send_error(connection, msg, err)
+
+    @websocket_api.websocket_command({
+        **_base("camper_travel_journal/review_trip_stay"), vol.Required("trip_id"): str,
+        vol.Required("suggestion_id"): str, vol.Required("action"): vol.In(("place", "overnight", "pause", "dismiss")),
+        vol.Optional("name", default=""): str,
+    })
+    @websocket_api.async_response
+    async def ws_review_trip_stay(hass, connection, msg):
+        try:
+            stop_id = await _call(hass, msg, "review_trip_stay", msg["vehicle_id"], msg["trip_id"], msg["suggestion_id"],
+                                  msg["action"], _now(), time_zone=_time_zone(hass), name=msg.get("name", ""))
+            connection.send_result(msg["id"], {"stop_id": stop_id})
+        except Exception as err:
             _send_error(connection, msg, err)
 
     @websocket_api.websocket_command({**_base("camper_travel_journal/route"), vol.Optional("trip_id"): str, vol.Optional("drive_ids"): [str], vol.Optional("max_points", default=5000): vol.Coerce(int), vol.Optional("simplify_tolerance_m", default=0.0): vol.Coerce(float)})
@@ -353,7 +540,7 @@ if websocket_api is not None:
             if not 0 <= tolerance_m <= 10_000:
                 raise ValueError("route_simplify_tolerance_invalid")
             segments = await _call(hass, msg, "route_segments", msg["vehicle_id"], msg.get("trip_id"), msg.get("drive_ids"))
-            result = _route_response(segments, max_points, tolerance_m)
+            result = await hass.async_add_executor_job(_route_response, segments, max_points, tolerance_m)
             result.update({"vehicle_id": msg["vehicle_id"], "trip_id": msg.get("trip_id"), "association_semantics": "explicit_only"})
             connection.send_result(msg["id"], result)
         except Exception as err:
@@ -675,7 +862,7 @@ if websocket_api is not None:
     @websocket_api.async_response
     async def ws_accept_stop_suggestion(hass, connection, msg):
         try:
-            stop_id = await _call(hass, msg, "accept_stop_suggestion", msg["suggestion_id"], _now(), name=msg.get("name", "GPS-Stopp"), place_type=msg.get("place_type", "other"), trip_id=msg.get("trip_id"))
+            stop_id = await _call(hass, msg, "accept_stop_suggestion", msg["suggestion_id"], _now(), name=msg.get("name", "GPS-Stopp"), place_type=msg.get("place_type", "other"), trip_id=msg.get("trip_id"), vehicle_id=msg["vehicle_id"])
             connection.send_result(msg["id"], {"stop_id": stop_id})
         except Exception as err: _send_error(connection, msg, err)
 
@@ -692,13 +879,10 @@ if websocket_api is not None:
     async def ws_analyze_gpx(hass, connection, msg):
         """Analyze an authenticated file in memory; this command is read-only."""
         try:
-            encoded = msg["content_base64"]
-            if len(encoded) > MAX_FILE_BYTES * 2:
-                raise ValueError("gpx_file_too_large")
-            data = base64.b64decode(encoded, validate=True)
-            preview = analyze_gpx(data, msg["vehicle_id"])
+            preview = await hass.async_add_executor_job(_analyze_encoded_gpx, msg["content_base64"], msg["vehicle_id"])
             conflicts = await _call(hass, msg, "gpx_conflicts", msg["vehicle_id"], preview)
-            connection.send_result(msg["id"], {"file_hash": preview.file_hash, "warnings": list(preview.warnings), "duplicate_point_keys": list(preview.duplicate_point_keys), "conflicts": conflicts, "points": [{"key": item.key, "recorded_at": item.point.recorded_at.isoformat(), "latitude": item.point.latitude, "longitude": item.point.longitude} for item in preview.points], "drives": [{"key": item.key, "started_at": item.started_at.isoformat(), "ended_at": item.ended_at.isoformat(), "distance_m": item.distance_m, "duration_seconds": item.duration_seconds, "reason": item.reason} for item in preview.drives]})
+            result = await hass.async_add_executor_job(_gpx_preview_response, preview, conflicts)
+            connection.send_result(msg["id"], result)
         except Exception as err: _send_error(connection, msg, err)
 
     @websocket_api.websocket_command({**_base("camper_travel_journal/import_gpx"), vol.Required("content_base64"): str, vol.Required("file_hash"): str, vol.Optional("trip_id"): str, vol.Optional("drive_keys", default=[]): [str]})
@@ -706,17 +890,25 @@ if websocket_api is not None:
     async def ws_import_gpx(hass, connection, msg):
         """Re-analyze and atomically import only after explicit confirmation."""
         try:
-            encoded = msg["content_base64"]
-            if len(encoded) > MAX_FILE_BYTES * 2:
-                raise ValueError("gpx_file_too_large")
-            preview = analyze_gpx(base64.b64decode(encoded, validate=True), msg["vehicle_id"])
+            preview = await hass.async_add_executor_job(_analyze_encoded_gpx, msg["content_base64"], msg["vehicle_id"])
             if preview.file_hash != msg["file_hash"]:
                 raise ValueError("gpx_preview_mismatch")
             result = await _call(hass, msg, "import_gpx", msg["vehicle_id"], preview, msg.get("trip_id"), _now(), msg.get("drive_keys"))
             connection.send_result(msg["id"], result)
         except Exception as err: _send_error(connection, msg, err)
 
-    COMMANDS = (ws_list_vehicles, ws_export_pdf, ws_list, ws_route, ws_diagnostics, ws_create_trip, ws_update_trip, ws_delete_trip, ws_transition_trip, ws_link_drives, ws_unlink_drive, ws_create_manual_drive, ws_update_manual_drive, ws_delete_manual_drive, ws_delete_drive, ws_create_stop, ws_update_stop, ws_delete_stop, ws_assign_interruption, ws_create_stop_from_interruption, ws_list_tankbook, ws_list_fuel_expenses, ws_create_tank_event, ws_update_tank_event, ws_delete_tank_event, ws_unlink_tank_event, ws_create_expense, ws_update_expense, ws_delete_expense, ws_update_overnight, ws_update_rating, ws_delete_rating, ws_list_stop_suggestions, ws_generate_stop_suggestions, ws_accept_stop_suggestion, ws_dismiss_stop_suggestion, ws_analyze_gpx, ws_import_gpx)
+    COMMANDS = (
+        ws_list_vehicles, ws_export_pdf, ws_list, ws_route, ws_diagnostics, ws_create_trip, ws_update_trip,
+        ws_delete_trip, ws_transition_trip, ws_link_drives, ws_unlink_drive, ws_create_manual_drive,
+        ws_update_manual_drive, ws_delete_manual_drive, ws_delete_drive, ws_create_stop, ws_update_stop,
+        ws_delete_stop, ws_assign_interruption, ws_create_stop_from_interruption, ws_list_tankbook,
+        ws_list_fuel_expenses, ws_create_tank_event, ws_update_tank_event, ws_delete_tank_event,
+        ws_unlink_tank_event, ws_create_expense, ws_update_expense, ws_delete_expense, ws_update_overnight,
+        ws_update_rating, ws_delete_rating, ws_list_stop_suggestions, ws_generate_stop_suggestions,
+        ws_accept_stop_suggestion, ws_dismiss_stop_suggestion, ws_analyze_gpx, ws_import_gpx,
+        ws_subscribe_drives, ws_drive_history, ws_trip_suggestions, ws_assign_selected_drives, ws_create_trip_from_drives,
+        ws_create_drive_operation, ws_update_drive_operation, ws_clear_drive_operation, ws_review_trip_stay,
+    )
 else:
     COMMANDS = ()
 

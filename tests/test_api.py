@@ -74,6 +74,9 @@ class FakeHass:
         self.task = asyncio.create_task(coroutine)
         return self.task
 
+    async def async_add_executor_job(self, target, *args):
+        return await asyncio.to_thread(target, *args)
+
 
 def test_timestamp_and_amount_validation():
     parsed = api._timestamp("2026-10-01T12:00:00Z")

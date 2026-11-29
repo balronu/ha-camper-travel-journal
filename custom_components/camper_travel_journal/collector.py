@@ -6,7 +6,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
 import sqlite3
-from typing import Any
+from typing import Any, Callable
 
 from .const import DEFAULT_MAX_GAP_MINUTES, DEFAULT_MAX_SPEED_KMH, DEFAULT_STOP_AFTER_MINUTES
 from .detector import DetectorConfig, DriveDetector
@@ -38,7 +38,8 @@ class CollectorStats:
 class GPSCollector:
     """Process state events; storage is injected and awaited, never blocking HA."""
 
-    def __init__(self, storage, vehicles: dict[str, dict[str, Any]], dry_run: bool = False) -> None:
+    def __init__(self, storage, vehicles: dict[str, dict[str, Any]], dry_run: bool = False, *,
+                 time_zone: str = "UTC", on_drive_changed: Callable[[str], None] | None = None) -> None:
         self.storage = storage
         self.vehicles = vehicles
         self.dry_run = dry_run
@@ -53,6 +54,8 @@ class GPSCollector:
             )) for vehicle_id, config in vehicles.items()
         }
         self.started_at = datetime.now(timezone.utc)
+        self.time_zone = time_zone
+        self.on_drive_changed = on_drive_changed
 
     def restore_points(self, vehicle_id: str, rows: list[tuple]) -> None:
         """Replay a bounded persisted tail without emitting new writes."""
@@ -106,7 +109,7 @@ class GPSCollector:
                     if event.drive:
                         self.stats.distance_m += event.drive.distance_m
                         if not self.dry_run:
-                            stored_drive_id = await self.storage.async_insert_drive(event.drive)
+                            stored_drive_id, is_new = await self.storage.async_call("insert_detected_drive", event.drive)
                             if stored_drive_id is None:
                                 # A user-deleted GPS interval is durably
                                 # excluded; do not recreate memberships or
@@ -122,7 +125,10 @@ class GPSCollector:
                                 event.drive.ended_at,
                                 "live_detector",
                             )
-                            await self.storage.async_call("auto_assign_drive", vehicle_id, drive_id, event.drive.ended_at)
+                            if is_new:
+                                await self.storage.async_call(
+                                    "auto_assign_drive", vehicle_id, drive_id, event.drive.ended_at, time_zone=self.time_zone
+                                )
                             if event.drive.end_reason == "stationary_timeout" and event.stationary_since and event.stationary_until:
                                 suggestion = await self.storage.async_call(
                                     "create_stationary_stop_suggestion",
@@ -136,6 +142,8 @@ class GPSCollector:
                                 )
                                 if suggestion is not None:
                                     self.stats.stop_suggestions_generated += 1
+                            if self.on_drive_changed is not None:
+                                self.on_drive_changed(vehicle_id)
         except (KeyError, TypeError, ValueError, OverflowError, sqlite3.Error, OSError, RuntimeError):
             self.stats.errors += 1
             self.stats.reasons["processing_error"] += 1

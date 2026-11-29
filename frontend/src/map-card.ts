@@ -93,10 +93,10 @@ export class MapCard extends TravelCard {
     try {
       const vehicles = await listVehicles(this.hass);
       this.vehicleName = vehicles.find((vehicle) => vehicle.vehicle_id === this.vehicleId)?.name ?? "";
-      const overview = await list(this.hass, this.vehicleId);
+      const embeddedTripId = (this.config as MapCardConfig).trip_id ?? "";
+      const overview = await list(this.hass, this.vehicleId, undefined, !embeddedTripId);
       this.mapConfig = overview.map_config;
       this.trips = overview.trips;
-      const embeddedTripId = (this.config as MapCardConfig).trip_id ?? "";
       const contextTripId = readActiveTrip(this.vehicleId);
       if (embeddedTripId && this.trips.some((trip) => trip.id === embeddedTripId)) this.selectedTripId = embeddedTripId;
       else if (contextTripId && this.trips.some((trip) => trip.id === contextTripId)) this.selectedTripId = contextTripId;
@@ -104,7 +104,7 @@ export class MapCard extends TravelCard {
         this.selectedTripId = this.trips.find((trip) => trip.status === "active")?.id ?? this.trips[0]?.id ?? "";
       }
       if (this.selectedTripId && !embeddedTripId) publishActiveTrip({ vehicleId: this.vehicleId, tripId: this.selectedTripId, source: "map" });
-      const details = this.selectedTripId ? await list(this.hass, this.vehicleId, this.selectedTripId) : overview;
+      const details = this.selectedTripId ? await list(this.hass, this.vehicleId, this.selectedTripId, !embeddedTripId) : overview;
       this.mapConfig = details.map_config ?? this.mapConfig;
       this.drives = sortDrivesChronologically(details.drives);
       this.places = details.stops ?? [];

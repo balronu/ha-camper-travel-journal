@@ -5,8 +5,8 @@
 </p>
 
 <h1 align="center">Camper Travel Journal</h1>
-<p align="center">Dein digitales Wohnmobil-Reisetagebuch für Home Assistant</p>
-<p align="center"><strong>Stable: v0.4.1</strong></p>
+<p align="center">GPS-Fahrtenverwaltung und Wohnmobil-Reisetagebuch für Home Assistant</p>
+<p align="center"><strong>Version v0.5.0</strong></p>
 
 <p align="center">
   <a href="https://github.com/balronu/ha-camper-travel-journal/releases/latest"><img src="https://img.shields.io/github/v/release/balronu/ha-camper-travel-journal?label=Release" alt="Release"></a>
@@ -20,7 +20,7 @@
 
 ## Was ist Camper Travel Journal?
 
-Camper Travel Journal ist ein GPS-gestütztes Reisetagebuch für Home Assistant.
+Camper Travel Journal ist eine GPS-gestützte Fahrtenverwaltung und ein Reisetagebuch für Home Assistant.
 Es erkennt Fahrten und Aufenthalte, verwaltet Reisen und Stellplätze und hält
 Fahrzeugkosten einschließlich Tankvorgängen lokal in einer eigenen SQLite-
 Datenbank. Die Integration benötigt keinen externen Cloud-Dienst.
@@ -83,6 +83,8 @@ Verbrauchsintervalle werden zwischen zwei Volltankungen berechnet und können
 Teilbetankungen einschließen. Wenn kein gültiger Kilometerstand vorliegt, wird
 eine vollständig abgedeckte GPS-Fahrstrecke als **geschätzte** Alternative
 verwendet; unvollständige GPS-Abdeckung ergibt keinen scheinbar exakten Wert.
+Die Schätzung umfasst GPS- und GPX-Fahrten des Fahrzeugs unabhängig von
+ihrer Zuordnung und berücksichtigt überlappende Streckenabschnitte einmal.
 Dieselverbrauch umfasst grundsätzlich Fahren und Heizen. Eine mögliche
 Standheizung wird nicht automatisch erkannt und nicht exakt vom Motorverbrauch
 getrennt. Sie kann nur über ausdrücklich erfasste Heizdaten separat geschätzt
@@ -103,24 +105,50 @@ Toilettenkassette und Dusche. Der Betrag wird einmal gespeichert. Die
 Leistungen werden über stabile technische Schlüssel in einer additiven
 Migration gespeichert; bestehende Ausgaben werden nicht verändert.
 
-### Historische GPS-Stoppvorschläge
+### Fahrten und Aufenthalte nachträglich übernehmen
 
-Neue bestätigte Stillstände werden weiterhin automatisch als `pending`
-Vorschlag angeboten. Für historische Daten gibt es zusätzlich die
-nutzergestartete Funktion **Vorschläge aktualisieren** im Ortsbereich einer
-Reise. Sie verwendet ausschließlich vorhandene GPS-Punkte, die einer echten
-`stationary_timeout`-Fahrt zugeordnet sind, ist idempotent und bestätigt weder
-einen Aufenthalt noch legt sie einen Übernachtungsplatz an. GPS-Lücken und
-bereits vorhandene, bestätigte oder verworfene Vorschläge werden übersprungen.
+Öffne eine Reise und wähle **Vorschläge prüfen und übernehmen**. Die Journal
+Card bietet passende freie Fahrten und offene GPS-Stoppvorschläge des Fahrzeugs
+automatisch an. Das gilt auch für abgeschlossene und nachträglich angelegte
+Reisen. Bei zukünftigen Reisen zeigt die Karte einen Hinweis. Start und Ende
+zählen als ganze Kalendertage in der Home-Assistant-Zeitzone. Fahrten, die eine
+Reisegrenze überschneiden, bleiben vollständig und sind gekennzeichnet.
+
+Wähle die gewünschten Fahrten aus und übernimm sie. Offene Stoppvorschläge
+bleiben anschließend verfügbar. Prüfe jeden Aufenthalt als Ort, Übernachtung
+oder Fahrtunterbrechung, oder verwirf den Vorschlag. Aus einem nachfolgenden
+GPS-Fahrtstart abgeleitete Abfahrten sind als geschätzt gekennzeichnet. Für
+eine Fahrtunterbrechung müssen beide benachbarten Fahrten zur Reise gehören.
+
+### Reisen und Fahrtvorgänge aus vorhandenen Fahrten
+
+Öffne **Nicht zugeordnete Fahrten** oder **Fahrtenhistorie** direkt in der
+Journal Card. Filtere nach Fahrzeug, Zeitraum und Zuordnung und markiere
+die gewünschten Fahrten. Unter **Neue Reise erstellen** kannst du den
+vorgeschlagenen Zeitraum anpassen und Name, Ziel und Beschreibung ergänzen.
+**Bestehender Reise zuordnen** übernimmt sie in eine passende Reise desselben
+Fahrzeugs.
+
+Für einen Werkstattbesuch wähle **Als Fahrtvorgang klassifizieren** und ergänze
+bei Bedarf Name und Bemerkung. Unter **Klassifizierte Fahrten** kannst du
+Vorgänge bearbeiten oder aufheben. Die Übernahme einer klassifizierten Fahrt
+in eine Reise erfordert eine gesonderte Bestätigung.
+
+### Datenbank-Upgrade
+
+v0.5.0 aktualisiert das SQLite-Schema auf Version 16. Erstelle vor dem Upgrade
+eine Sicherung der Journal-Datenbank. Eine Rückkehr zu v0.4.1 erfordert eine
+Sicherung mit Schema 15. [Datenbankschema und Sicherung](docs/database-schema.md)
 
 ## Installation über HACS
 
-1. Öffne **HACS → Integrationen → Benutzerdefinierte Repositories**.
-2. Füge `https://github.com/balronu/ha-camper-travel-journal` als Repository
-   vom Typ **Integration** hinzu.
-3. Installiere die stabile Version `v0.4.1`.
-4. Starte Home Assistant manuell neu.
-5. Füge die Integration unter **Einstellungen → Geräte & Dienste** hinzu.
+1. Suche in HACS nach **Camper Travel Journal**. Solange der
+   [HACS-Katalogeintrag](https://github.com/hacs/default/pull/12943) aussteht,
+   füge das GitHub-Repository `balronu/ha-camper-travel-journal` unter
+   **Benutzerdefinierte Repositories** als Integration hinzu.
+2. Installiere das [aktuelle Stable-Release](https://github.com/balronu/ha-camper-travel-journal/releases/latest).
+3. Starte Home Assistant manuell neu.
+4. Füge die Integration unter **Einstellungen → Geräte & Dienste** hinzu.
 
 Die Integration registriert ihr versioniertes Frontend-Bundle selbst. Eine
 zusätzliche Lovelace-Ressource mit derselben JavaScript-Datei ist nicht nötig.
@@ -139,7 +167,7 @@ Start- und Enddatum einer Reise dienen der Planung und Anzeige; ein Startdatum
 aktiviert eine Reise nicht automatisch. Die GPS-Aufzeichnung läuft unabhängig
 vom Reisestatus, sofern sie aktiviert ist. Eine neu erkannte Fahrt wird nur
 automatisch zugeordnet, wenn für das konfigurierte Fahrzeug genau eine aktive
-Reise existiert; andernfalls bleibt sie bis zur manuellen Zuordnung frei.
+Reise zum Fahrtzeitraum passt. Übrige Fahrten erscheinen als Vorschläge.
 
 ## Dashboard-Karten
 

@@ -1,19 +1,18 @@
 import { css, html } from "lit";
 import { TravelCard, defineOnce } from "./base-card";
-import { assignInterruption, createStopFromInterruption, createTankEvent, deleteDrive, deleteTankEvent, list, listFuelExpenses, listTankbook, listVehicles, unlinkTankEvent, updateTankEvent, type ConsumptionInterval, type Drive, type Expense, type Snapshot, type TankbookSnapshot, type TankEvent, type Trip, type TripInterruption } from "./api";
+import { assignInterruption, createStopFromInterruption, createTankEvent, deleteDrive, deleteTankEvent, list, listFuelExpenses, listTankbook, listVehicles, subscribeDrives, unlinkTankEvent, updateTankEvent, type ConsumptionInterval, type Drive, type Expense, type Snapshot, type TankbookSnapshot, type TankEvent, type Trip, type TripInterruption, type Vehicle } from "./api";
 import { clearActiveTrip, publishActiveTrip, readActiveTrip, type TripContextDetail, ACTIVE_TRIP_CHANGED_EVENT } from "./trip-context";
 import { notifyTravelChanged, TRAVEL_DATA_CHANGED_EVENT } from "./expense-events";
 import { driveDeleteMessages, formatDateTime, formatDecimal, formatDuration, formatMoneyMinor, formatTripPeriod, messages, parseLocalizedDecimal, statusLabel, tankbookDiagnostic } from "./i18n";
 import { orderedJournalModules, type JournalModuleId } from "./journal-modules";
+import { driveMessages } from "./drive-management-i18n";
+import "./drive-management";
 
 type JournalConfig = { vehicle_id: string; modules?: string[]; module_order?: string[] };
 
 const overnightKinds = new Set(["campsite", "rv_site", "wild_camp", "overnight"]);
 
-/**
- * The recommended beta.3 entry point. It owns the open-trip lifecycle while
- * reusing the mature Manager and Map implementations in embedded mode.
- */
+/** Own the journal navigation and the context of the currently opened trip. */
 export class JournalCard extends TravelCard {
   private overview?: Snapshot;
   private detail?: Snapshot;
@@ -29,8 +28,14 @@ export class JournalCard extends TravelCard {
   private readonly onTravelDataChanged = (event: Event) => {
     const detail = (event as CustomEvent<{ vehicleId: string; tripId: string }>).detail;
     if (detail?.vehicleId !== this.vehicleId) return;
+    this.driveRevision++;
     void this.refreshOverview();
   };
+  private driveRevision = 0;
+  private driveSubscription = 0;
+  private unsubscribeDrives?: () => void;
+  private historyOpen = false;
+  private vehicles: Vehicle[] = [];
   private interruptionDialog?: TripInterruption;
   private interruptionAction: "stop" | "overnight" | "pause" | "ignored" = "stop";
   private interruptionPlaceId = "";
@@ -56,15 +61,35 @@ export class JournalCard extends TravelCard {
     super.connectedCallback();
     window.addEventListener(ACTIVE_TRIP_CHANGED_EVENT, this.onActiveTripChanged);
     window.addEventListener(TRAVEL_DATA_CHANGED_EVENT, this.onTravelDataChanged);
+    this.watchDrives();
     void this.refreshOverview();
   }
   disconnectedCallback() {
     window.removeEventListener(ACTIVE_TRIP_CHANGED_EVENT, this.onActiveTripChanged);
     window.removeEventListener(TRAVEL_DATA_CHANGED_EVENT, this.onTravelDataChanged);
+    this.driveSubscription++;
+    this.unsubscribeDrives?.();
+    this.unsubscribeDrives = undefined;
     super.disconnectedCallback();
   }
-  protected onHassConnectionChanged() { void this.refreshOverview(); }
-  protected onConfigChanged() { this.closeTrip(false); this.tankbook = undefined; void this.refreshOverview(); }
+  protected onHassConnectionChanged() { this.watchDrives(); void this.refreshOverview(); }
+  protected onConfigChanged() {
+    this.closeTrip(false);
+    this.historyOpen = false;
+    this.tankbook = undefined;
+    this.watchDrives();
+    void this.refreshOverview();
+  }
+  private watchDrives() {
+    const subscription = ++this.driveSubscription;
+    this.unsubscribeDrives?.();
+    this.unsubscribeDrives = undefined;
+    if (!this.isConnected || !this.hass || !this.vehicleId) return;
+    void subscribeDrives(this.hass, this.vehicleId, () => void this.refreshOverview())?.then((unsubscribe) => {
+      if (subscription === this.driveSubscription && this.isConnected) this.unsubscribeDrives = unsubscribe;
+      else unsubscribe();
+    }).catch(() => {});
+  }
   protected updated() {
     const dialog = this.renderRoot.querySelector("dialog.interruption-dialog") as HTMLDialogElement | null;
     if (dialog) {
@@ -88,7 +113,7 @@ export class JournalCard extends TravelCard {
     const request = ++this.overviewRequest;
     this.loading = true; this.error = ""; this.requestUpdate();
     try {
-      const overview = await list(this.hass, this.vehicleId);
+      const overview = await list(this.hass, this.vehicleId, undefined, false);
       if (request !== this.overviewRequest) return false;
       this.overview = overview;
       if (this.openTripId && !overview.trips.some((trip) => trip.id === this.openTripId)) {
@@ -96,7 +121,10 @@ export class JournalCard extends TravelCard {
         this.detail = undefined;
         clearActiveTrip(this.vehicleId, "journal");
       }
-      try { this.vehicleName = (await listVehicles(this.hass)).find((vehicle) => vehicle.vehicle_id === this.vehicleId)?.name ?? ""; } catch { this.vehicleName = ""; }
+      const vehicles = await listVehicles(this.hass).catch(() => []);
+      if (request !== this.overviewRequest) return false;
+      this.vehicles = vehicles;
+      this.vehicleName = vehicles.find((vehicle) => vehicle.vehicle_id === this.vehicleId)?.name ?? "";
       const remembered = readActiveTrip(this.vehicleId);
       this.selectedTripId = this.overview.trips.some((trip) => trip.id === (this.openTripId || remembered)) ? (this.openTripId || remembered) : "";
       if (this.openTripId && this.overview.trips.some((trip) => trip.id === this.openTripId)) await this.loadDetail(this.openTripId);
@@ -107,7 +135,7 @@ export class JournalCard extends TravelCard {
   private async loadDetail(tripId: string) {
     if (!this.hass || !tripId) return;
     const request = ++this.detailRequest;
-    const detail = await list(this.hass, this.vehicleId, tripId);
+    const detail = await list(this.hass, this.vehicleId, tripId, false);
     const tankbook = this.tankbookEnabled() ? await listTankbook(this.hass, this.vehicleId) : undefined;
     if (request === this.detailRequest && this.openTripId === tripId) { this.detail = detail; this.tankbook = tankbook; }
   }
@@ -194,6 +222,12 @@ export class JournalCard extends TravelCard {
     const tripId = (event as CustomEvent<{ tripId?: string }>).detail?.tripId;
     await this.refreshOverview();
     if (tripId) await this.openTrip(tripId);
+  }
+  private async onDriveTripCreated(event: Event) {
+    const { tripId, vehicleId } = (event as CustomEvent<{ tripId: string; vehicleId: string }>).detail;
+    if (vehicleId !== this.vehicleId || !await this.refreshOverview()) return;
+    this.historyOpen = false;
+    await this.openTrip(tripId);
   }
   private openTripCreateDialog() {
     const editor = this.renderRoot.querySelector<HTMLElement & { openTripCreate?: () => void }>("camper-travel-journal-manager-card");
@@ -330,6 +364,10 @@ export class JournalCard extends TravelCard {
       tankbook: this.tankbook?.events.length ?? 0,
     };
     return html`<header class="trip-header"><div><p class="eyebrow">${lang.journalOpenTrip ?? "Geöffnete Reise"}</p><h2>${trip.title}</h2><p class="muted">${trip.destination || lang.noDestination} · ${formatTripPeriod(trip, this.hass)} · ${statusLabel(trip.status, this.hass)}${this.vehicleName ? ` · ${this.vehicleName}` : ""}</p><div class="trip-management" @trip-switch=${() => this.closeTrip()}>${manager("trip-actions")}</div></div></header>
+      <div class="drive-management">
+        <camper-travel-journal-drive-management .hass=${this.hass} .vehicleId=${this.vehicleId} .vehicles=${this.vehicles}
+          .trip=${trip} mode="suggestions" .revision=${this.driveRevision}></camper-travel-journal-drive-management>
+      </div>
       ${modules.map((module) => this.renderModule(module, lang, trip, moduleContent, moduleCounts))}
       ${this.error ? html`<p class="error" role="alert">${this.error}</p>` : ""}${this.loading ? html`<p class="muted" role="status">${lang.loading}</p>` : ""}
       <dialog class="interruption-dialog" @cancel=${(event: Event) => { event.preventDefault(); this.closeInterruptionDialog(); }}><form method="dialog" @submit=${(event: SubmitEvent) => { event.preventDefault(); void this.saveInterruption(); }}><h3>${lang.assignStay ?? "Aufenthalt zuordnen"}</h3><p class="muted">${this.interruptionDialog ? `${formatDateTime(this.interruptionDialog.started_at, this.hass)} → ${formatDateTime(this.interruptionDialog.ended_at, this.hass)}` : ""}</p><label>${lang.interruptionAction ?? "Aktion"}<select .value=${this.interruptionAction} @change=${(event: Event) => { this.interruptionAction = (event.currentTarget as HTMLSelectElement).value as typeof this.interruptionAction; this.requestUpdate(); }}><option value="stop">${lang.assignStop ?? "Zwischenstopp zuordnen"}</option><option value="overnight">${lang.assignOvernight ?? "Übernachtungsplatz zuordnen"}</option><option value="pause">${lang.drivePause ?? "Als Fahrtpause kennzeichnen"}</option><option value="ignored">${lang.interruptionIgnored ?? "Als nicht relevant markieren"}</option></select></label>${this.interruptionAction === "stop" || this.interruptionAction === "overnight" ? html`<label>${lang.existingPlace ?? "Bestehender Ort"}<select .value=${this.interruptionPlaceId} @change=${(event: Event) => { this.interruptionPlaceId = (event.currentTarget as HTMLSelectElement).value; this.requestUpdate(); }}><option value="">${lang.createNewPlace ?? "Neuen Eintrag erstellen …"}</option>${confirmed.map((place) => html`<option value=${place.id}>${place.name}</option>`)}</select></label>${!this.interruptionPlaceId ? html`<input aria-label=${lang.placeName} placeholder=${lang.placeName} .value=${this.interruptionName} @input=${(event: InputEvent) => this.interruptionName = (event.currentTarget as HTMLInputElement).value} required><select aria-label=${lang.placeCategory} .value=${this.interruptionType} @change=${(event: Event) => this.interruptionType = (event.currentTarget as HTMLSelectElement).value}><option value="other">${lang.placeOther}</option><option value="rv_site">${lang.placeRvSite}</option><option value="parking">${lang.placeParking ?? "Raststätte / Parkplatz"}</option></select><input aria-label=${lang.placeAddress} placeholder=${lang.placeAddress} .value=${this.interruptionAddress} @input=${(event: InputEvent) => this.interruptionAddress = (event.currentTarget as HTMLInputElement).value}><input aria-label=${lang.placeWebsite ?? "Webseite"} type="url" placeholder=${lang.placeWebsite ?? "Webseite (optional)"} .value=${this.interruptionWebsite} @input=${(event: InputEvent) => this.interruptionWebsite = (event.currentTarget as HTMLInputElement).value}><textarea aria-label=${lang.placeDescription} placeholder=${lang.placeDescription} .value=${this.interruptionDescription} @input=${(event: InputEvent) => this.interruptionDescription = (event.currentTarget as HTMLTextAreaElement).value}></textarea>` : ""}` : ""}<div class="dialog-actions"><button type="button" class="secondary" @click=${() => this.closeInterruptionDialog()}>${lang.cancel}</button><button type="submit" ?disabled=${this.interruptionSaving}>${this.interruptionSaving ? lang.saving : lang.save}</button></div></form></dialog>`;
@@ -337,12 +375,32 @@ export class JournalCard extends TravelCard {
   private vehicleName = "";
   render() {
     const lang = messages(this.hass);
+    const driveLang = driveMessages(this.hass);
     const trip = this.trip();
-    return html`<ha-card><h1>${lang.title}</h1>${!trip ? this.renderPicker(lang) : this.renderOpenTrip(lang, trip)}${this.error && !trip ? html`<p class="error" role="alert">${this.error}</p>` : ""}${this.loading && !trip ? html`<p class="muted" role="status">${lang.loading}</p>` : ""}</ha-card>${this.renderDriveDeleteDialog(lang)}`;
+    const count = this.overview?.drive_counts?.unassigned;
+    const navigation = html`<div class="drive-navigation">
+        <button class="secondary" type="button" aria-expanded=${this.historyOpen} @click=${() => { this.historyOpen = !this.historyOpen; this.requestUpdate(); }}>
+          ${this.historyOpen ? driveLang.close + " · " + driveLang.history : count ? driveLang.unassigned + " · " + count : driveLang.history}
+        </button>
+        ${count === 0 && !this.historyOpen ? html`<span class="muted">${driveLang.noFree}</span>` : ""}
+      </div>`;
+    return html`<ha-card><h1>${lang.title}</h1>
+      ${trip || this.historyOpen ? navigation : ""}
+      ${this.historyOpen ? html`<div class="drive-management"><camper-travel-journal-drive-management .hass=${this.hass}
+        .vehicleId=${this.vehicleId} .vehicles=${this.vehicles} .revision=${this.driveRevision}
+        @drive-trip-created=${(event: Event) => void this.onDriveTripCreated(event)}></camper-travel-journal-drive-management></div>`
+        : !trip ? this.renderPicker(lang) : this.renderOpenTrip(lang, trip)}
+      ${!trip && !this.historyOpen ? navigation : ""}
+      ${this.error && !trip ? html`<p class="error" role="alert">${this.error}</p>` : ""}
+      ${this.loading && !trip ? html`<p class="muted" role="status">${lang.loading}</p>` : ""}
+    </ha-card>${this.renderDriveDeleteDialog(lang)}`;
   }
 }
 
 JournalCard.styles = [TravelCard.styles, css`
+  .drive-navigation { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0 18px 8px; }
+  .drive-management { padding: 8px 18px 12px; min-width: 0; }
+  @media (max-width: 600px) { .drive-navigation, .drive-management { padding-inline: 14px; } }
   :host { min-width: 0; } ha-card { padding: 0; overflow: hidden; } h1 { margin: 0; padding: 14px 18px 8px; font-size: 1.35rem; } h2 { margin: 0; } .entry, .trip-header { padding: 8px 18px 16px; } .entry { text-align: left; } .picker-label { display: grid; gap: 6px; text-align: left; margin: 0; } select, input, textarea { box-sizing: border-box; min-width: 0; width: 100%; border: 1px solid var(--divider-color); border-radius: 8px; padding: 9px; background: var(--card-background-color); color: var(--primary-text-color); font: inherit; } select, button { min-height: 44px; } .trip-header { display: flex; justify-content: space-between; gap: 14px; align-items: start; border-block: 1px solid var(--divider-color); background: var(--secondary-background-color); } .eyebrow { margin: 0 0 4px; color: var(--secondary-text-color); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; } .muted { color: var(--secondary-text-color); } .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .form-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(9rem,1fr)); gap: 10px; align-items: end; } .form-grid label { display: grid; gap: 5px; text-align: left; } .new-trip { margin-top: 16px; padding: 14px; border: 1px solid var(--divider-color); border-radius: 10px; text-align: left; } .journal-section { border-bottom: 1px solid var(--divider-color); } .journal-section details { padding: 0 18px; } .journal-section summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 0; cursor: pointer; list-style: none; } .journal-section summary::-webkit-details-marker { display:none; } .section-title { display: flex; gap: 9px; align-items: center; } .section-title span { color: var(--primary-color); width: 1.2em; text-align: center; } .count { color: var(--secondary-text-color); } .section-content { padding: 0 0 16px; min-width: 0; } .metric-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(7rem,1fr)); gap: 8px; } .metric-grid > div { min-width: 0; padding: 10px; border-radius: 9px; background: var(--secondary-background-color); } .metric-grid span, .metric-grid strong { display: block; min-width: 0; overflow-wrap: anywhere; word-break: normal; } .metric-grid span { color: var(--secondary-text-color); font-size: .78rem; line-height: 1.2; } .metric-grid strong { margin-top: 3px; } .drive-item, .interruption-item { display: grid; gap: 3px; padding: 10px; margin-bottom: 7px; border-radius: 8px; background: var(--secondary-background-color); } .interruption-item { border-inline-start: 4px solid var(--warning-color, #f57c00); } camper-travel-journal-manager-card, camper-travel-journal-map-card { display: block; min-width: 0; } button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; } @media (max-width: 600px) { h1 { padding: 12px 14px 6px; } .entry, .trip-header { padding: 6px 14px 12px; } .trip-header { flex-direction: column; } .trip-header button { width: 100%; } .entry .actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); } .entry .actions button { min-width: 0; white-space: normal; } .journal-section details { padding-inline: 14px; } .form-grid { grid-template-columns: 1fr; } .metric-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
   .compact-action { justify-self: start; padding: 5px 8px; font-size: .85em; }
   .drive-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; }

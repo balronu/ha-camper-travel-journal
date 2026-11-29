@@ -5,8 +5,8 @@
 </p>
 
 <h1 align="center">Camper Travel Journal</h1>
-<p align="center">Your digital camper travel journal for Home Assistant</p>
-<p align="center"><strong>Stable: v0.4.1</strong></p>
+<p align="center">GPS drive management and camper travel journal for Home Assistant</p>
+<p align="center"><strong>Version v0.5.0</strong></p>
 
 <p align="center">
   <a href="https://github.com/balronu/ha-camper-travel-journal/releases/latest"><img src="https://img.shields.io/github/v/release/balronu/ha-camper-travel-journal?label=Release" alt="Release"></a>
@@ -20,7 +20,7 @@
 
 ## What is Camper Travel Journal?
 
-Camper Travel Journal is a GPS-powered travel journal for Home Assistant. It
+Camper Travel Journal is a GPS-powered drive manager and travel journal for Home Assistant. It
 detects drives and stays, manages trips and places, and keeps vehicle expenses,
 including fuel events, in an integration-owned local SQLite database. No
 external cloud service is required.
@@ -62,14 +62,47 @@ mobile browsers and Home Assistant setups is important.
 - A running stay is automatically completed when the next drive starts. This
   flow was confirmed in a real-world practical test on 2026-10-25.
 
+### Add existing drives and stays to a trip
+
+Open a trip and select **Review and accept suggestions**. The Journal Card
+automatically offers matching unassigned drives and pending vehicle stops,
+including for completed trips and trips created after driving. Future trips
+show a status message. Trip dates cover whole calendar days in the Home
+Assistant time zone. Drives crossing a date boundary remain intact and are
+marked.
+
+Select the drives you want to add. Pending stays remain available afterward.
+Review each stay as a place, overnight, drive interruption, or skip it.
+Departures inferred from the next GPS drive start are marked as estimates.
+A drive interruption requires two adjacent drives that already belong to the trip.
+
+### Create a trip or activity from existing drives
+
+Open **Unassigned drives** or **Drive history** in the Journal Card. Filter
+by vehicle, date and assignment, then select the drives you want. **Create a
+new trip** fills in the dates and lets you add a title, destination and
+description. **Assign to an existing trip** adds the selection to a matching
+trip for the same vehicle.
+
+Use **Classify as a drive activity** to group workshop, maintenance, supply
+or other drives with an optional name and note. Edit or clear an activity
+under **Classified drives**. Moving classified drives to a trip requires
+explicit confirmation.
+
+### Database upgrade
+
+v0.5.0 upgrades the SQLite schema to version 16. Back up the journal
+database before upgrading. Returning to v0.4.1 requires a schema-15 backup.
+[Database schema and backup details](docs/database-schema.md)
+
 ## HACS installation
 
-1. Open **HACS → Integrations → Custom repositories**.
-2. Add `https://github.com/balronu/ha-camper-travel-journal` as an
-   **Integration** repository.
-3. Install the stable `v0.4.1` release.
-4. Restart Home Assistant manually.
-5. Add the integration under **Settings → Devices & services**.
+1. Search for **Camper Travel Journal** in HACS. While the
+   [HACS catalog submission](https://github.com/hacs/default/pull/12943) is pending,
+   add `balronu/ha-camper-travel-journal` under **Custom repositories** as an Integration.
+2. Install the [latest stable release](https://github.com/balronu/ha-camper-travel-journal/releases/latest).
+3. Restart Home Assistant manually.
+4. Add the integration under **Settings → Devices & services**.
 
 The integration registers its versioned frontend bundle automatically. Do not
 add a second Lovelace resource for the same JavaScript file. See
@@ -80,15 +113,6 @@ The optional fuel-log module can import existing fuel expenses through **Import
 from expenses** as an editable tank-event preview. The original expense is
 linked one-to-one, so no second cost record is created. Imported expenses stay
 visible and cannot be selected again.
-
-### Historical GPS stop suggestions
-
-New confirmed stationary timeouts still create pending suggestions
-automatically. The **Refresh suggestions** action in a trip's places area can
-also process historical data, but only existing GPS points assigned to a real
-`stationary_timeout` drive. It is idempotent and never confirms a stay or
-creates an overnight place; GPS gaps and existing pending, accepted or
-dismissed suggestions are skipped.
 
 The **Water & waste services** expense category optionally supports multiple
 services (electricity/shore power, fresh water, grey water, toilet cassette and
@@ -101,7 +125,8 @@ Consumption intervals are calculated between two full refuels and may include
 partial refuels. If no valid odometer interval is available, a fully covered
 GPS drive distance can be used as an **estimate**; incomplete GPS coverage does
 not produce a seemingly precise value. Diesel consumption includes driving and
-heating by default. A heater is not detected automatically and engine versus
+heating by default. The estimate uses GPS and GPX drives for the vehicle
+regardless of assignment and counts overlapping sections only once. A heater is not detected automatically and engine versus
 heater use cannot be separated exactly. Explicit heater data may be entered to
 produce a separate estimate.
 
