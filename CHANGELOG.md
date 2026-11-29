@@ -1,5 +1,28 @@
 # Änderungsprotokoll
 
+## 0.5.0 – Fahrtenverwaltung
+
+- Die Journal Card schlägt vorhandene freie Fahrten und GPS-Aufenthalte auch
+  für nachträglich angelegte Reisen vor. Maßgeblich sind die Reisetage in der
+  Home-Assistant-Zeitzone.
+- Die zentrale Fahrtenhistorie bietet Filter und Mehrfachauswahl. Aus der
+  Auswahl lassen sich Reisen und eigenständige Fahrtvorgänge erstellen.
+- Schema 16 speichert Fahrtvorgänge und kennzeichnet geschätzte
+  Abfahrtszeiten. Die GPS-Verbrauchsschätzung bleibt zuordnungsunabhängig und
+  berücksichtigt überlappende Abschnitte einmal.
+- PDF-Erstellung, GPX-Verarbeitung und Routenaufbereitung laufen im Executor.
+
+### English
+
+- The Journal Card suggests saved drives and GPS stays for retroactive trips
+  using calendar days in the Home Assistant time zone.
+- The central drive history offers filters, multi-select, and creation of
+  trips and independent drive activities.
+- Schema 16 stores independent activities and marks estimated departures.
+  GPS consumption is independent of assignment and counts overlapping
+  sections once.
+- PDF generation, GPX processing and route preparation run in the executor.
+
 ## 0.4.1 – Stable
 
 ### Deutsch

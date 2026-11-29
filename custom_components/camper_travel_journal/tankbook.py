@@ -89,6 +89,10 @@ def _distance_from_drives(
     excluded: list[dict] = []
     seen_ids: set[str] = set()
     for drive in drives:
+        started = datetime.fromisoformat(drive["started_at"])
+        ended = datetime.fromisoformat(drive["ended_at"])
+        if ended <= start or started >= end or ended <= started:
+            continue
         drive_id = str(drive.get("id", ""))
         if drive_id in seen_ids:
             excluded.append({"drive_id": drive.get("id"), "reason": "duplicate_drive"})
@@ -97,27 +101,30 @@ def _distance_from_drives(
         if drive.get("source") not in (None, "gps", "gpx"):
             excluded.append({"drive_id": drive.get("id"), "reason": "not_recorded_gps_drive"})
             continue
-        started = datetime.fromisoformat(drive["started_at"])
-        ended = datetime.fromisoformat(drive["ended_at"])
-        if ended > start and started < end:
-            selected.append((drive, started, ended))
-    selected.sort(key=lambda item: (item[1], item[2], str(item[0].get("id", ""))))
+        selected.append((drive, started, ended))
+    selected.sort(key=lambda item: (item[1], -item[2].timestamp(), item[0].get("source") == "gpx", str(item[0].get("id", ""))))
     if not selected:
         return 0.0, False, False, {"found_drives": 0, "considered_drives": 0, "excluded_drives": [], "gaps": ["no_drives"]}
     distance = 0.0
     considered = 0
     boundary_missing = []
+    covered_until = start
     for drive, started, ended in selected:
-        overlap_start, overlap_end = max(started, start), min(ended, end)
-        if started >= start and ended <= end:
+        overlap_start, overlap_end = max(started, covered_until), min(ended, end)
+        if overlap_end <= overlap_start:
+            excluded.append({"drive_id": drive.get("id"), "reason": "duplicate_drive"})
+            continue
+        if overlap_start == started and overlap_end == ended:
             distance += float(drive.get("distance_m") or 0)
             considered += 1
+            covered_until = overlap_end
             continue
         points = drive.get("gps_points") or []
-        clipped, usable = _point_distance(points, start, end)
+        clipped, usable = _point_distance(points, overlap_start, overlap_end)
         if usable:
             distance += clipped
             considered += 1
+            covered_until = overlap_end
         else:
             excluded.append({"drive_id": drive.get("id"), "reason": "boundary_drive_without_timestamped_points"})
             boundary_missing.append("drive_boundary")
@@ -128,13 +135,13 @@ def _distance_from_drives(
         if not drive_covers_boundary and not any(abs((datetime.fromisoformat(point["recorded_at"]) - boundary).total_seconds()) <= boundary_window.total_seconds() for point in nearby if point.get("recorded_at")):
             boundary_missing.append(label)
     gaps = sorted(set(boundary_missing))
-    complete = bool(considered and not gaps and not excluded)
+    complete = bool(considered and not gaps)
     evidence = {
         "found_drives": len(selected),
         "considered_drives": considered,
         "excluded_drives": excluded,
         "gaps": gaps,
-        "stationary_or_unobserved_periods": max(0, len(selected) - 1),
+        "stationary_or_unobserved_periods": max(0, considered - 1),
     }
     return distance, complete, True, evidence
 

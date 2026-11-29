@@ -15,6 +15,8 @@ The schema is versioned via `schema_meta`. All timestamps are ISO-8601 UTC.
 | `stays` | Intervals without repeated identical points | belongs to vehicle |
 | `trips` | User-managed journeys, independent of GPS | belongs to vehicle |
 | `trip_drives` | Reversible assignment | unique drive assignment, FK cascade only from trip |
+| `drive_operations` | Independent workshop, maintenance, supply or other activity | belongs to one vehicle |
+| `drive_operation_drives` | Reversible classification | one activity per drive, mutually exclusive with a trip |
 | `expenses` | Costs, optionally linked to a trip | `trip_id` is nullable and set NULL on trip deletion |
 
 The `UNIQUE(drive_id)` constraint prevents one drive being assigned to two
@@ -92,6 +94,23 @@ action. Reassignment updates only the link; deleting a place nulls the link.
 Migration 12 adds `expense_services` and `expense_service_links` for the
 optional multi-select services of the `water_waste` category. Existing expense
 rows receive no links and are not rewritten.
+
+## Schema version 16 – vehicle drive management
+
+Migration 16 creates the independent activity and membership tables, indexes
+pending suggestions by drive and adds `stops.departure_estimated`. Existing
+drives, point memberships, trips, stops, and expenses are retained. The column
+defaults to false for all existing stays. All steps, including writing the
+version marker, run in a single `BEGIN IMMEDIATE` transaction.
+
+SQLite enforces mutual exclusion between trip links and activity memberships.
+Transferring a classified drive removes its membership and inserts its trip
+link in one transaction. An activity disappears when its last drive is
+removed. The drive and its GPS data remain stored.
+
+Schema 15 cannot open a schema-16 file. To return to v0.4.1, restore the
+pre-upgrade backup. Activity and trip changes made after the upgrade are
+absent from that restored backup.
 
 ## Schema versioning and recovery
 

@@ -321,7 +321,8 @@ jobs:
             for (const key of ['edited', 'switchNeutral', 'dialogExplainsData', 'cancelPreservedTrip', 'deleted']) if (!result[key]) throw new Error(`${name} ${key}=false: ${JSON.stringify(result)}`);
             if (result.visibleTemplateLeak || !result.layout.overflowFree) throw new Error(`${name} layout failed: ${JSON.stringify(result)}`);
           }
-          if (mobile.viewport > 600 || !mobile.layout.columns || mobile.layout.columns.split(' ').length !== 2) throw new Error(`mobile layout is not responsive two-column: ${JSON.stringify(mobile)}`);
+          const expectedColumns = mobile.viewport <= 420 ? 1 : 2;
+          if (mobile.viewport > 600 || !mobile.layout.columns || mobile.layout.columns.split(' ').length !== expectedColumns) throw new Error(`unexpected mobile action grid: ${JSON.stringify(mobile)}`);
           if (!desktop.layout.columns || desktop.layout.columns.split(' ').length !== 2) throw new Error(`desktop layout is not two-column: ${JSON.stringify(desktop)}`);
           console.log(JSON.stringify({ desktop, mobile }));
           NODE
@@ -396,3 +397,27 @@ jobs:
           for (const key of ['retainedOnWriteError', 'retryWasSingleWrite', 'savedDespiteRefreshFailure', 'noSecondWriteAfterRefreshFailure', 'doubleClickSingleWrite', 'tripSwitchSingleWrite']) if (!result[key]) throw new Error(`${key}=false: ${JSON.stringify(result)}`);
           console.log(JSON.stringify(result));
           NODE
+      - name: Run responsive drive management regression
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/camper-travel-journal-drives-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          sleep 0.3
+          for width in 320 375 390 430 768 1280; do
+            for theme in light dark; do
+              chromium --headless --no-sandbox --disable-gpu --window-size="${width},900" --virtual-time-budget=15000 \
+                --dump-dom "http://127.0.0.1:8765/frontend/tests/browser/drive-management.html?width=${width}&theme=${theme}" \
+                >/tmp/camper-travel-journal-drives-dom.html
+              WIDTH="$width" THEME="$theme" node - <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('/tmp/camper-travel-journal-drives-dom.html', 'utf8');
+          const match = html.match(/<pre id="result">([\s\S]*?)<\/pre>/);
+          if (!match) throw new Error('drive management harness returned no result');
+          const result = JSON.parse(match[1]);
+          if (!result.passed || result.width !== Number(process.env.WIDTH) || result.dark !== (process.env.THEME === "dark")) {
+            throw new Error(JSON.stringify(result));
+          }
+          console.log(JSON.stringify(result));
+          NODE
+            done
+          done

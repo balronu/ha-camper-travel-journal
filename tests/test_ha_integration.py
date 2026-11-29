@@ -204,7 +204,79 @@ else:
             "camper_travel_journal/dismiss_stop_suggestion",
             "camper_travel_journal/analyze_gpx",
             "camper_travel_journal/import_gpx",
+            "camper_travel_journal/subscribe_drives",
+            "camper_travel_journal/drive_history",
+            "camper_travel_journal/trip_suggestions",
+            "camper_travel_journal/assign_selected_drives",
+            "camper_travel_journal/create_trip_from_drives",
+            "camper_travel_journal/create_drive_operation",
+            "camper_travel_journal/update_drive_operation",
+            "camper_travel_journal/clear_drive_operation",
+            "camper_travel_journal/review_trip_stay",
         ]
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+    async def test_drive_management_websocket_workflows(hass, hass_ws_client, enable_custom_integrations):
+        """Run the bounded reads, write workflows and notification through HA."""
+        from datetime import datetime, timedelta, timezone
+
+        from custom_components.camper_travel_journal.models import Drive
+
+        tracker = "device_tracker.drive_management"
+        hass.states.async_set(tracker, "home", {"latitude": 49.0, "longitude": 7.0, "gps_accuracy": 5})
+        entry = MockConfigEntry(domain=DOMAIN, data=_data(tracker))
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        runtime = hass.data[DOMAIN][entry.entry_id]
+        vehicle = entry.entry_id
+        start = datetime(2026, 11, 27, 10, tzinfo=timezone.utc)
+        ids = []
+        for offset in range(3):
+            began = start + timedelta(hours=offset)
+            ended = began + timedelta(minutes=20)
+            ids.append(await runtime.worker.async_insert_drive(
+                Drive(f"synthetic-{offset}", vehicle, began, ended, 80_000, "stationary_timeout")
+            ))
+        suggestion = await runtime.worker.async_call(
+            "create_stationary_stop_suggestion", vehicle, ids[0], start + timedelta(minutes=20),
+            start + timedelta(hours=1), 49.0, 7.0, start,
+        )
+        client = await hass_ws_client(hass)
+        sequence = 0
+
+        async def send(command, *, succeeds=True, **data):
+            nonlocal sequence
+            sequence += 1
+            await client.send_json({"id": sequence, "type": f"camper_travel_journal/{command}",
+                                    "vehicle_id": vehicle, **data})
+            result = await client.receive_json()
+            assert result["success"] is succeeds, result
+            return result["result"] if succeeds else result["error"]["code"]
+
+        compact = await send("list", include_drive_pool=False)
+        assert compact["drives"] == [] and compact["drive_counts"]["unassigned"] == 3
+        page = await send("drive_history", kind="unassigned", limit=1)
+        assert page["total"] == 3 and len(page["drives"]) == 1
+        assert page["time_zone"] == hass.config.time_zone
+        created = await send("create_trip_from_drives", drive_ids=[ids[0]], title="Test weekend")
+        trip_id = created["trip_id"]
+        preview = await send("trip_suggestions", trip_id=trip_id)
+        assert preview["linked"] == 1 and preview["free_count"] == 2 and preview["stay_count"] == 1
+        await send("assign_selected_drives", trip_id=trip_id, drive_ids=[ids[1]])
+        assert await send("assign_selected_drives", succeeds=False, trip_id=trip_id,
+                          drive_ids=[ids[1]]) == "drive_already_assigned"
+        confirmed = await send("review_trip_stay", trip_id=trip_id, suggestion_id=suggestion["id"],
+                               action="place", name="Test stop")
+        assert confirmed["stop_id"]
+        operation = await send("create_drive_operation", drive_ids=[ids[2]], category="workshop")
+        await send("update_drive_operation", operation_id=operation["operation_id"], category="supply", title="Fuel")
+        assert (await send("drive_history", kind="supply"))["total"] == 1
+        await send("clear_drive_operation", operation_id=operation["operation_id"])
+        assert (await send("drive_history", kind="classified"))["total"] == 0
+        await send("subscribe_drives")
+        runtime._publish_drive_change(vehicle)
+        event = await client.receive_json()
+        assert event == {"id": sequence, "type": "event", "event": {}}
         assert await hass.config_entries.async_unload(entry.entry_id)
 
     async def test_interruption_commands_run_through_registered_ha_websocket(

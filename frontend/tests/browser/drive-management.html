@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; width: min(100vw, var(--test-width, 100vw)); --primary-color: #176499;
+    --primary-text-color: #16232d; --secondary-text-color: #405363; --card-background-color: #fff;
+    --secondary-background-color: #edf2f5; --divider-color: #9babb9; }
+  body.dark { color-scheme: dark; --primary-text-color: #ebf0f5; --secondary-text-color: #bbc8d2;
+    --card-background-color: #10181f; --secondary-background-color: #293743; --divider-color: #6a7990; }
+</style>
+<body>
+<pre id="result">pending</pre>
+<script type="module">
+import "../../../custom_components/camper_travel_journal/frontend/camper-travel-journal.js";
+
+const params = new URLSearchParams(location.search);
+const width = Number(params.get("width")) || document.documentElement.clientWidth;
+document.body.style.setProperty("--test-width", width + "px");
+document.body.classList.toggle("dark", params.get("theme") === "dark");
+const trip = { id: "t1", title: "Weekend", destination: "", description: "", status: "active",
+  started_at: "2026-11-29T14:00:00Z", start_date: "2026-11-27", end_date: "2026-11-29" };
+const future = { ...trip, id: "future", title: "Future", status: "planned", start_date: "2099-11-27", end_date: "2099-11-29" };
+const trips = [trip, future];
+const drives = Array.from({ length: 9 }, (_, index) => ({ id: "d" + index,
+  vehicle_id: "v1", started_at: `2026-11-27T${10 + index}:00:00Z`, ended_at: `2026-11-27T${10 + index}:45:00Z`,
+  distance_m: 66_000, duration_seconds: 2700, start_label: "Start", end_label: "Ziel",
+}));
+const stays = drives.map((drive, index) => ({ id: "s" + index, drive_id: drive.id, drive_started_at: drive.started_at,
+  arrived_at: drive.ended_at, possible_overnight: index < 2, place_label: "Haltepunkt", departure_estimated: index === 0,
+  display_departed_at: index === 0 ? "2026-11-28T04:00:00Z" : null, status: "pending",
+}));
+for (const [index, drive] of drives.entries()) drive.stop_suggestions = [stays[index]];
+const subscriptions = new Set();
+const commands = [];
+let classified = null;
+
+const responses = {
+  list_vehicles: () => ({ vehicles: [{ vehicle_id: "v1", name: "Camper" }, { vehicle_id: "v2", name: "Car" }] }),
+  list: (request) => ({ trips, drives: drives.filter((drive) => drive.trip_id === request.trip_id && request.trip_id),
+    stops: [], interruptions: [], expenses: [], drive_counts: { unassigned: drives.filter((drive) => !drive.trip_id && !drive.operation_id).length, total: drives.length } }),
+  trip_suggestions: (request) => {
+    const free = request.trip_id === future.id ? [] : drives.filter((drive) => !drive.trip_id && !drive.operation_id);
+    const pending = request.trip_id === future.id ? [] : stays;
+    return { drives: free, stays: pending, matching: drives.length, linked: drives.filter((drive) => drive.trip_id).length,
+      free_count: free.length, free_distance_m: free.reduce((sum, drive) => sum + drive.distance_m, 0),
+      stay_count: pending.length, limit: 25, drive_offset: 0, stay_offset: 0,
+      period: request.trip_id === future.id ? "future" : "past", gps_present: true, recording_active: true, time_zone: "Europe/Berlin" };
+  },
+  drive_history: (request) => {
+    const items = request.vehicle_id !== "v1" ? [] : drives.filter((drive) =>
+      request.kind === "all" || request.kind === "unassigned" && !drive.trip_id && !drive.operation_id ||
+      request.kind === "classified" && drive.operation_id);
+    return { drives: items, total: items.length, limit: 25, offset: 0, time_zone: "Europe/Berlin",
+      operations: classified ? { workshop: { drive_count: 1, distance_m: classified.distance_m, started_at: classified.started_at, ended_at: classified.ended_at } } : {} };
+  },
+  create_drive_operation: (request) => {
+    classified = drives.find((drive) => drive.id === request.drive_ids[0]);
+    Object.assign(classified, { operation_id: "workshop", category: request.category, operation_title: request.title, operation_note: request.note });
+    return { operation_id: "workshop" };
+  },
+  create_trip_from_drives: (request) => {
+    trips.push({ ...trip, ...request, id: "created", status: "planned" });
+    for (const drive of drives) if (request.drive_ids.includes(drive.id)) drive.trip_id = "created";
+    return { trip_id: "created" };
+  },
+  assign_selected_drives: (request) => {
+    for (const drive of drives) if (request.drive_ids.includes(drive.id)) drive.trip_id = request.trip_id;
+    return { success: true };
+  },
+  review_trip_stay: (request) => {
+    stays.splice(stays.findIndex((stay) => stay.id === request.suggestion_id), 1);
+    return { stop_id: "confirmed" };
+  },
+};
+const card = document.createElement("camper-travel-journal-journal-card");
+card.setConfig({ vehicle_id: "v1", modules: ["overview", "drives", "stays"] });
+card.hass = { locale: { language: "de" }, connection: {
+  async sendMessagePromise(request) {
+    const command = request.type.split("/")[1];
+    commands.push({ ...request, command });
+    const respond = responses[command];
+    if (!respond) throw new Error(command);
+    return respond(request);
+  },
+  async subscribeMessage(callback) {
+    subscriptions.add(callback);
+    return () => subscriptions.delete(callback);
+  },
+} };
+document.body.append(card);
+const root = card.shadowRoot;
+const editor = () => root.querySelector("camper-travel-journal-drive-management")?.shadowRoot;
+const byText = (parent, text) => [...(parent?.querySelectorAll("button") || [])].find((item) => item.textContent.includes(text));
+const eventually = async (condition, label) => {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const result = condition();
+    if (result) return result;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  throw new Error(label);
+};
+const click = async (parent, text) => (await eventually(() => byText(parent(), text), text)).click();
+const open = async (id) => {
+  const picker = await eventually(() => {
+    const item = root.querySelector(".entry select");
+    return item && !item.disabled && item.options.length >= 3 && item;
+  }, "Picker");
+  picker.value = id;
+  picker.dispatchEvent(new Event("change"));
+  await card.updateComplete;
+  await click(() => root, "Reise öffnen");
+};
+const overflow = [];
+const targets = [];
+function checkLayout() {
+  const box = card.getBoundingClientRect();
+  const roots = [root, editor()].filter(Boolean);
+  for (const section of roots) {
+    for (const element of section.querySelectorAll("button, select, input, .drive, .editor")) {
+      const rect = element.getBoundingClientRect();
+      if (!rect.width) continue;
+      if (rect.left < box.left - 1 || rect.right > box.right + 1) overflow.push(element.tagName + ":" + element.textContent.trim().slice(0, 22));
+      if (section === editor() && element.matches("button, select, input") && rect.height < 44) targets.push(rect.height);
+    }
+  }
+}
+const submit = async (selector) => {
+  const form = await eventually(() => editor()?.querySelector(selector), selector);
+  form.requestSubmit();
+};
+
+try {
+  await click(() => root, "Nicht zugeordnete Fahrten");
+  await eventually(() => editor()?.querySelectorAll(".drive").length === 9, "History without trip");
+  checkLayout();
+  const first = editor().querySelector("input[type=checkbox]");
+  first.click();
+  await click(editor, "Neue Reise erstellen");
+  const date = await eventually(() => editor()?.querySelector("[name=start_date]"), "Suggested trip dates");
+  if (date.value !== "2026-11-27") throw new Error("Wrong local trip date");
+  checkLayout();
+  await click(editor, "Abbrechen");
+  await click(editor, "Als Fahrtvorgang klassifizieren");
+  await eventually(() => editor()?.querySelector("[name=title]"), "Operation editor");
+  editor().querySelector("[name=title]").value = "Werkstattbesuch";
+  await submit("form.editor");
+  await eventually(() => classified && editor()?.querySelectorAll(".drive").length === 8, "Classified drive removed from free list");
+  await click(() => root, "Schließen");
+  await open(future.id);
+  await eventually(() => editor()?.textContent.includes("Diese Reise liegt in der Zukunft"), "Future trip copy");
+  await click(() => root.querySelector(".trip-management camper-travel-journal-manager-card")?.shadowRoot, "Reise wechseln");
+  await open(trip.id);
+  await eventually(() => editor()?.textContent.includes("8 passende Fahrten"), "Historical candidates");
+  await click(() => root, "Nicht zugeordnete Fahrten");
+  await eventually(() => editor()?.querySelectorAll(".drive").length === 8, "History from open trip");
+  checkLayout();
+  await click(() => root, "Schließen");
+  await eventually(() => root.querySelector(".trip-header h2")?.textContent === trip.title, "Trip context preserved");
+  await click(editor, "Vorschläge prüfen und übernehmen");
+  await eventually(() => editor()?.querySelectorAll(".stay").length === 9, "Pending stays");
+  checkLayout();
+  await click(editor, "Alle sichtbaren Fahrten auswählen");
+  await click(editor, "Ausgewählte Fahrten übernehmen");
+  await eventually(() => drives.filter((drive) => drive.trip_id === trip.id).length === 8, "Batch assignment");
+  await eventually(() => editor()?.querySelectorAll(".stay").length === 9, "Stays survive assignment");
+  await click(editor, "Aufenthalt prüfen");
+  const action = await eventually(() => editor()?.querySelector("[name=action]"), "Stay review");
+  action.value = "overnight";
+  await submit("form");
+  await eventually(() => stays.length === 8 && editor()?.querySelectorAll(".stay").length === 8, "Confirmed stay removed");
+  const latest = { ...drives[0], id: "live", trip_id: null, operation_id: null, category: null };
+  drives.push(latest);
+  for (const notify of subscriptions) notify({});
+  await eventually(() => editor()?.textContent.includes("1 passende Fahrt"), "Live subscription refresh");
+  checkLayout();
+  await click(() => root, "Nicht zugeordnete Fahrten");
+  await eventually(() => editor()?.querySelectorAll(".drive").length === 1, "Live drive in history");
+  await click(editor, "Alle sichtbaren Fahrten auswählen");
+  await click(editor, "Neue Reise erstellen");
+  const newName = await eventually(() => editor()?.querySelector("input[name=title]"), "New trip name");
+  newName.value = "New weekend";
+  await submit("form.editor");
+  await eventually(() => root.querySelector(".trip-header h2")?.textContent === "New weekend", "Trip created and opened");
+  if (overflow.length || targets.length) throw new Error(JSON.stringify({ overflow, targets }));
+  if (commands.some((command) => command.command === "list" && command.include_drive_pool !== false)) {
+    throw new Error("A journal view requested an unlimited drive pool");
+  }
+  card.remove();
+  await eventually(() => subscriptions.size === 0, "Subscriptions released");
+  document.querySelector("#result").textContent = JSON.stringify({ passed: true, width, dark: document.body.classList.contains("dark") });
+} catch (error) {
+  document.querySelector("#result").textContent = JSON.stringify({ passed: false, width, error: String(error) });
+}
+</script>
+</body>

@@ -2,6 +2,7 @@ import { css, html } from "lit";
 import { TravelCard, defineOnce } from "./base-card";
 import { acceptStopSuggestion, analyzeGPX, assignInterruption, createExpense, createManualDrive, createStop, createStopFromInterruption, createTrip, deleteDrive, deleteExpense, deleteManualDrive, deleteRating, deleteStop, deleteTrip, dismissStopSuggestion, exportPdf, generateStopSuggestions, importGPX, linkDrives, list, listVehicles, transition, unlinkDrive, updateExpense, updateManualDrive, updateOvernight, updateRating, updateStop, updateTrip, type Drive, type Expense, type GPXPreview, type Snapshot, type StopSuggestion, type TripInterruption } from "./api";
 import { notifyExpensesChanged, notifyTravelChanged } from "./expense-events";
+import { driveMessages } from "./drive-management-i18n";
 import { categoryLabel, EXPENSE_CATEGORIES, EXPENSE_SERVICE_IDS, formatDate, formatDateTime, formatDuration, formatMoneyMinor, formatTime, formatTripPeriod, isExpenseCategory, messages, normalizeExpenseCategory, parseAmountMinor, placeCategoryLabel, serviceLabel, statusLabel, type ExpenseCategory } from "./i18n";
 import { ACTIVE_TRIP_CHANGED_EVENT, publishActiveTrip, readActiveTrip, type TripContextDetail } from "./trip-context";
 import { fuelPayload, updateFuelInput, type FuelField, type FuelInputs } from "./fuel";
@@ -110,14 +111,15 @@ export class ManagerCard extends TravelCard {
     try {
       const contextTripId = this.embeddedTripId() || readActiveTrip(this.vehicleId);
       if (!this.activeTripId) this.activeTripId = contextTripId;
-      let snapshot = await list(this.hass, this.vehicleId, this.activeTripId || undefined);
+      const includeDrivePool = !this.config.journal_section;
+      let snapshot = await list(this.hass, this.vehicleId, this.activeTripId || undefined, includeDrivePool);
       const selectedTrip = snapshot.trips.find((trip) => trip.id === this.activeTripId)
         ?? snapshot.trips.find((trip) => trip.status === "active")
         ?? snapshot.trips[0];
       if (selectedTrip && this.activeTripId !== selectedTrip.id) {
         this.activeTripId = selectedTrip.id;
         if (!this.embeddedTripId()) publishActiveTrip({ vehicleId: this.vehicleId, tripId: this.activeTripId, source: "manager" });
-        snapshot = await list(this.hass, this.vehicleId, this.activeTripId);
+        snapshot = await list(this.hass, this.vehicleId, this.activeTripId, includeDrivePool);
       } else if (selectedTrip && !this.embeddedTripId()) {
         publishActiveTrip({ vehicleId: this.vehicleId, tripId: selectedTrip.id, source: "manager" });
       }
@@ -360,7 +362,7 @@ export class ManagerCard extends TravelCard {
     const overnightKinds = new Set(["campsite", "rv_site", "wild_camp", "overnight"]);
     const overnights = places.filter((place) => overnightKinds.has(place.place_kind || place.place_type || place.stop_type));
     const stops = places.filter((place) => !overnightKinds.has(place.place_kind || place.place_type || place.stop_type));
-    const card = (place: Snapshot["stops"][number]) => { const timing = place.departed_at == null ? `${lang.staySince ?? "Seit"} ${formatTime(place.arrived_at || place.occurred_at, this.hass)} · ${lang.stayOngoing ?? "Aufenthalt läuft"}` : `${formatDateTime(place.arrived_at || place.occurred_at, this.hass)}${place.duration_seconds ? ` · ${formatDuration(place.duration_seconds, this.hass)}` : ""}`; return html`<article class="place-row"><div><strong>${place.name}</strong><span class="muted">${placeCategoryLabel(place.place_kind || place.place_type || place.stop_type, this.hass)} · ${timing}${place.rating_overall ? ` · ${place.rating_overall}/5` : ""}</span>${place.address ? html`<span class="muted">${place.address}</span>` : ""}${place.description ? html`<span>${place.description}</span>` : ""}${place.website_url ? html`<a href=${place.website_url} target="_blank" rel="noopener noreferrer">${lang.placeWebsiteOpen ?? "Webseite öffnen"}</a>` : ""}</div><div class="actions compact-actions"><button type="button" class="link" @click=${() => this.editPlace(place)}>${lang.edit}</button><button type="button" class="link" @click=${() => void this.removePlace(place, tripId)}>${this.confirmingPlaceId === place.id ? lang.confirmDelete : lang.remove}</button><button type="button" class="link" @click=${() => this.startRating(place)}>${place.rating_overall ? (lang.ratingEdit ?? "Bewertung") : (lang.ratingAdd ?? "Bewerten")}</button></div></article>`; };
+    const card = (place: Snapshot["stops"][number]) => { const labels = driveMessages(this.hass); const estimate = place.departure_estimated ? " · " + labels.departure + " (" + labels.estimated + ")" : ""; const timing = place.departed_at == null ? `${lang.staySince ?? "Seit"} ${formatTime(place.arrived_at || place.occurred_at, this.hass)} · ${lang.stayOngoing ?? "Aufenthalt läuft"}` : `${formatDateTime(place.arrived_at || place.occurred_at, this.hass)}${place.duration_seconds ? ` · ${formatDuration(place.duration_seconds, this.hass)}` : ""}`; return html`<article class="place-row"><div><strong>${place.name}</strong><span class="muted">${placeCategoryLabel(place.place_kind || place.place_type || place.stop_type, this.hass)} · ${timing}${estimate}${place.rating_overall ? ` · ${place.rating_overall}/5` : ""}</span>${place.address ? html`<span class="muted">${place.address}</span>` : ""}${place.description ? html`<span>${place.description}</span>` : ""}${place.website_url ? html`<a href=${place.website_url} target="_blank" rel="noopener noreferrer">${lang.placeWebsiteOpen ?? "Webseite öffnen"}</a>` : ""}</div><div class="actions compact-actions"><button type="button" class="link" @click=${() => this.editPlace(place)}>${lang.edit}</button><button type="button" class="link" @click=${() => void this.removePlace(place, tripId)}>${this.confirmingPlaceId === place.id ? lang.confirmDelete : lang.remove}</button><button type="button" class="link" @click=${() => this.startRating(place)}>${place.rating_overall ? (lang.ratingEdit ?? "Bewertung") : (lang.ratingAdd ?? "Bewerten")}</button></div></article>`; };
     const group = (title: string, items: Snapshot["stops"]) => html`<details class="stay-group" open><summary><strong>${title}</strong><span>${items.length}</span></summary>${items.length ? html`<div class="place-list">${items.map(card)}</div>` : html`<p class="muted">${lang.noPlaces ?? "Keine Orte gespeichert."}</p>`}</details>`;
     return html`<section class="place-section stay-management"><div class="actions compact-actions"><button type="button" @click=${() => { this.resetPlaceForm(); this.placeArrived = this.nowLocalDateTime(); this.openEditor("place-create", tripId); }}>${lang.create ?? "Hinzufügen"}</button></div>${group(lang.overnightPlaces ?? "Übernachtungsplätze", overnights)}${group(lang.places ?? "Zwischenstopps", stops)}${this.renderInterruptions(lang, tripId)}${this.renderSuggestions(lang, tripId)}</section>`;
   }

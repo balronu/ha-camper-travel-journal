@@ -1,6 +1,5 @@
 {
   "name": "Camper Travel Journal",
   "homeassistant": "2026.10.1",
-  "content_in_root": false,
-  "filename": "camper_travel_journal"
+  "content_in_root": false
 }

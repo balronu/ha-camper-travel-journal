@@ -16,13 +16,19 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
+from .drive_management import (
+    DRIVE_CATEGORIES, DRIVE_STAY_EXCLUSIONS, OWNERSHIP, date_window,
+    history_filter, selected_ids, trip_window, validate_page,
+)
 from .fuel import resolve_fuel_values
+from .models import Stop
 from .tankbook import FILL_LEVELS, FUEL_TYPES, calculate_consumption, normalize_tank_values
 from .travel import validate_amount, validate_expense_category, validate_expense_currency, validate_expense_note, validate_expense_services
 from .validation import is_coordinate_label
 
-SCHEMA_VERSION = 15
+SCHEMA_VERSION = 16
 V10_GPX_BACKFILL_MARKER = "v10_gpx_backfill"
 
 
@@ -220,6 +226,8 @@ class SQLiteStore:
                     self._migrate_v14()
                 if previous < 15:
                     self._migrate_v15()
+                if previous < 16:
+                    self._migrate_v16()
                 if self.connection.execute(
                     "SELECT 1 FROM schema_meta WHERE key=?", (V10_GPX_BACKFILL_MARKER,)
                 ).fetchone() is None:
@@ -544,6 +552,49 @@ class SQLiteStore:
         CREATE INDEX IF NOT EXISTS idx_tank_events_vehicle_fuel_time ON tank_events(vehicle_id, fuel_type, occurred_at);
         """)
 
+    def _migrate_v16(self) -> None:
+        """Add independent vehicle operations without rewriting drives or trips."""
+        if "stop_suggestions" not in self.table_names():
+            self._migrate_v8()
+        columns = {row[1] for row in self.connection.execute("PRAGMA table_info(stops)")}
+        if "departure_estimated" not in columns:
+            self.connection.execute("ALTER TABLE stops ADD COLUMN departure_estimated INTEGER NOT NULL DEFAULT 0")
+        self._execute_migration_script("""
+        CREATE TABLE IF NOT EXISTS drive_operations (
+          id TEXT PRIMARY KEY, vehicle_id TEXT NOT NULL REFERENCES vehicles(id) ON DELETE CASCADE,
+          category TEXT NOT NULL CHECK(category IN ('workshop','maintenance','supply','other')),
+          title TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',
+          created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_drive_operations_vehicle ON drive_operations(vehicle_id);
+        CREATE TABLE IF NOT EXISTS drive_operation_drives (
+          drive_id TEXT PRIMARY KEY REFERENCES drives(id) ON DELETE CASCADE,
+          operation_id TEXT NOT NULL REFERENCES drive_operations(id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_drive_operation_members ON drive_operation_drives(operation_id);
+        CREATE INDEX IF NOT EXISTS idx_stop_suggestions_drive ON stop_suggestions(drive_id, status);
+        CREATE TRIGGER IF NOT EXISTS drive_operation_requires_free_drive
+        BEFORE INSERT ON drive_operation_drives
+        WHEN EXISTS (SELECT 1 FROM trip_drives WHERE drive_id=NEW.drive_id)
+          OR (SELECT vehicle_id FROM drives WHERE id=NEW.drive_id)
+             <> (SELECT vehicle_id FROM drive_operations WHERE id=NEW.operation_id)
+        BEGIN
+          SELECT RAISE(ABORT, 'drive_already_assigned');
+        END;
+        CREATE TRIGGER IF NOT EXISTS trip_requires_unclassified_drive
+        BEFORE INSERT ON trip_drives
+        WHEN EXISTS (SELECT 1 FROM drive_operation_drives WHERE drive_id=NEW.drive_id)
+        BEGIN
+          SELECT RAISE(ABORT, 'drive_already_classified');
+        END;
+        CREATE TRIGGER IF NOT EXISTS clear_empty_drive_operation
+        AFTER DELETE ON drive_operation_drives
+        WHEN NOT EXISTS (SELECT 1 FROM drive_operation_drives WHERE operation_id=OLD.operation_id)
+        BEGIN
+          DELETE FROM drive_operations WHERE id=OLD.operation_id;
+        END;
+        """)
+
     def _execute_migration_script(self, script: str) -> None:
         """Execute migration statements without ``sqlite3.executescript``.
 
@@ -658,7 +709,7 @@ class SQLiteStore:
                 raise ValueError("drive_not_found")
             existing = connection.execute(
                 "SELECT id FROM stop_suggestions WHERE vehicle_id=? AND drive_id=? "
-                "AND arrived_at=? AND status IN ('pending','accepted') LIMIT 1",
+                "AND arrived_at=? LIMIT 1",
                 (vehicle_id, drive_id, utc_iso(arrived_at)),
             ).fetchone()
             if existing is not None:
@@ -697,9 +748,13 @@ class SQLiteStore:
             return cursor.rowcount == 1
 
     def insert_drive(self, drive) -> str | None:
+        return self.insert_detected_drive(drive)[0]
+
+    def insert_detected_drive(self, drive) -> tuple[str | None, bool]:
+        """Return the stored identity and whether this is a new drive."""
         with self.transaction() as connection:
             if drive.source == "gps" and self._is_deleted_drive_replay(connection, drive):
-                return None
+                return None, False
             # A reload or an accidentally overlapping runtime can reconstruct
             # the same live GPS interval with a fresh UUID. The identity table
             # makes the exact interval key durable and transactionally unique;
@@ -710,7 +765,7 @@ class SQLiteStore:
                     (drive.vehicle_id, utc_iso(drive.started_at), utc_iso(drive.ended_at)),
                 ).fetchone()
                 if existing is not None:
-                    return existing[0]
+                    return existing[0], False
                 # A timeout/reload can produce the same physical track with a
                 # slightly different boundary. Prefer shared persisted GPS
                 # point identities over fuzzy timestamps: at least two points
@@ -719,9 +774,9 @@ class SQLiteStore:
                 # drives remain separate.
                 candidate = self._find_matching_gps_drive(connection, drive)
                 if candidate is not None:
-                    return candidate
+                    return candidate, False
             stamp = utc_iso(drive.ended_at)
-            connection.execute("INSERT OR IGNORE INTO drives(id,vehicle_id,started_at,ended_at,distance_m,end_reason,manual_distance_km,source,start_label,end_label,start_latitude,start_longitude,end_latitude,end_longitude,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (drive.id, drive.vehicle_id, utc_iso(drive.started_at), utc_iso(drive.ended_at), drive.distance_m, drive.end_reason, drive.manual_distance_km, drive.source, drive.start_label, drive.end_label, drive.start_latitude, drive.start_longitude, drive.end_latitude, drive.end_longitude, stamp))
+            cursor = connection.execute("INSERT OR IGNORE INTO drives(id,vehicle_id,started_at,ended_at,distance_m,end_reason,manual_distance_km,source,start_label,end_label,start_latitude,start_longitude,end_latitude,end_longitude,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (drive.id, drive.vehicle_id, utc_iso(drive.started_at), utc_iso(drive.ended_at), drive.distance_m, drive.end_reason, drive.manual_distance_km, drive.source, drive.start_label, drive.end_label, drive.start_latitude, drive.start_longitude, drive.end_latitude, drive.end_longitude, stamp))
             if drive.source == "gps":
                 connection.execute(
                     "INSERT OR IGNORE INTO drive_identities(vehicle_id,started_at,ended_at,drive_id) VALUES(?,?,?,?)",
@@ -733,8 +788,8 @@ class SQLiteStore:
                 ).fetchone()[0]
                 if canonical != drive.id:
                     connection.execute("DELETE FROM drives WHERE id=?", (drive.id,))
-                    return canonical
-            return drive.id
+                    return canonical, False
+            return drive.id, cursor.rowcount == 1
 
     @staticmethod
     def _interval_point_ids(connection, vehicle_id: str, started_at: str, ended_at: str) -> set[int]:
@@ -914,15 +969,126 @@ class SQLiteStore:
 
     def retention_candidates(self, cutoff: datetime, limit: int = 100) -> list[int]:
         if self.connection is None: raise RuntimeError("store is not open")
-        rows = self.connection.execute("SELECT id FROM gps_points WHERE recorded_at < ? AND NOT EXISTS (SELECT 1 FROM drives d JOIN trip_drives td ON td.drive_id=d.id WHERE d.vehicle_id=gps_points.vehicle_id AND d.started_at <= gps_points.recorded_at AND d.ended_at >= gps_points.recorded_at) ORDER BY id LIMIT ?", (utc_iso(cutoff), limit)).fetchall()
+        rows = self.connection.execute(
+            "SELECT id FROM gps_points WHERE recorded_at < ? AND NOT EXISTS ("
+            "SELECT 1 FROM drives d WHERE d.vehicle_id=gps_points.vehicle_id "
+            "AND d.started_at <= gps_points.recorded_at AND d.ended_at >= gps_points.recorded_at) ORDER BY id LIMIT ?",
+            (utc_iso(cutoff), limit),
+        ).fetchall()
         return [row[0] for row in rows]
 
     def create_trip(self, vehicle_id: str, title: str, started_at: datetime | None, now: datetime, *, description: str = "", destination: str = "", status: str = "planned", start_date: str | None = None, end_date: str | None = None) -> str:
-        trip_id = str(uuid.uuid4())
         with self.transaction() as connection:
-            stamp = utc_iso(now)
-            connection.execute("INSERT INTO trips(id,vehicle_id,title,started_at,status,created_at,updated_at,description,destination,start_date,end_date) VALUES(?,?,?,?,?,?,?,?,?,?,?)", (trip_id, vehicle_id, title.strip(), utc_iso(started_at or now), status, stamp, stamp, description.strip(), destination.strip(), start_date, end_date))
+            return self._insert_trip(connection, vehicle_id, title, started_at, now, description=description,
+                                     destination=destination, status=status, start_date=start_date, end_date=end_date)
+
+    @staticmethod
+    def _insert_trip(connection, vehicle_id, title, started_at, now, *, description, destination, status, start_date, end_date) -> str:
+        trip_id = str(uuid.uuid4())
+        stamp = utc_iso(now)
+        connection.execute("INSERT INTO trips(id,vehicle_id,title,started_at,status,created_at,updated_at,description,destination,start_date,end_date) VALUES(?,?,?,?,?,?,?,?,?,?,?)", (trip_id, vehicle_id, title.strip(), utc_iso(started_at or now), status, stamp, stamp, description.strip(), destination.strip(), start_date, end_date))
         return trip_id
+
+    @staticmethod
+    def _trip_for_vehicle(connection, vehicle_id: str, trip_id: str):
+        row = connection.execute("SELECT * FROM trips WHERE id=?", (trip_id,)).fetchone()
+        if row is None:
+            raise ValueError("trip_not_found")
+        if row["vehicle_id"] != vehicle_id:
+            raise ValueError("vehicle_mismatch")
+        return row
+
+    @staticmethod
+    def _selection(connection, vehicle_id: str, drive_ids: list[str], *, allow_classified=False):
+        selected_ids(drive_ids)
+        placeholders = ",".join("?" for _ in drive_ids)
+        rows = connection.execute(
+            f"SELECT d.*,td.trip_id,od.operation_id FROM drives d {OWNERSHIP} "
+            f"WHERE d.id IN ({placeholders}) ORDER BY d.started_at,d.id",
+            drive_ids,
+        ).fetchall()
+        if len(rows) != len(drive_ids):
+            raise ValueError("drive_not_found")
+        if any(row["vehicle_id"] != vehicle_id for row in rows):
+            raise ValueError("vehicle_mismatch")
+        if any(row["trip_id"] for row in rows):
+            raise ValueError("drive_already_assigned")
+        if not allow_classified and any(row["operation_id"] for row in rows):
+            raise ValueError("drive_already_classified")
+        return rows
+
+    @staticmethod
+    def _insert_trip_links(connection, trip_id: str, rows, now: datetime) -> None:
+        connection.executemany("INSERT INTO trip_drives(trip_id,drive_id,linked_at) VALUES(?,?,?)",
+                               ((trip_id, row["id"], utc_iso(now)) for row in rows))
+
+    def assign_selected_drives(self, vehicle_id: str, trip_id: str, drive_ids: list[str], now: datetime,
+                               *, time_zone: str, transfer_classified: bool = False) -> None:
+        """Link a selection all at once, optionally transferring its classification."""
+        with self.transaction() as connection:
+            trip = self._trip_for_vehicle(connection, vehicle_id, trip_id)
+            rows = self._selection(connection, vehicle_id, drive_ids, allow_classified=transfer_classified)
+            window = trip_window(trip, time_zone)
+            if any(not window.contains_drive(row["started_at"], row["ended_at"]) for row in rows):
+                raise ValueError("drive_outside_trip")
+            if transfer_classified:
+                connection.executemany("DELETE FROM drive_operation_drives WHERE drive_id=?", ((row["id"],) for row in rows))
+            self._insert_trip_links(connection, trip_id, rows, now)
+
+    def create_trip_from_drives(self, vehicle_id: str, drive_ids: list[str], title: str, now: datetime,
+                                *, time_zone: str, destination: str = "", description: str = "",
+                                start_date: str | None = None, end_date: str | None = None) -> str:
+        if not title.strip():
+            raise ValueError("title_required")
+        with self.transaction() as connection:
+            rows = self._selection(connection, vehicle_id, drive_ids)
+            first_start = datetime.fromisoformat(rows[0]["started_at"])
+            last_end = max(datetime.fromisoformat(row["ended_at"]) for row in rows)
+            zone = ZoneInfo(time_zone)
+            start_date = start_date or first_start.astimezone(zone).date().isoformat()
+            end_date = end_date or last_end.astimezone(zone).date().isoformat()
+            window = date_window(start_date, end_date, time_zone)
+            if any(not window.contains_drive(row["started_at"], row["ended_at"]) for row in rows):
+                raise ValueError("drive_outside_trip")
+            trip_id = self._insert_trip(connection, vehicle_id, title, first_start, now,
+                                        description=description, destination=destination,
+                                        status="planned", start_date=start_date, end_date=end_date)
+            self._insert_trip_links(connection, trip_id, rows, now)
+        return trip_id
+
+    def create_drive_operation(self, vehicle_id: str, drive_ids: list[str], category: str, now: datetime,
+                               *, title: str = "", note: str = "") -> str:
+        if category not in DRIVE_CATEGORIES:
+            raise ValueError("drive_category_invalid")
+        operation_id = str(uuid.uuid4())
+        with self.transaction() as connection:
+            rows = self._selection(connection, vehicle_id, drive_ids)
+            stamp = utc_iso(now)
+            connection.execute(
+                "INSERT INTO drive_operations(id,vehicle_id,category,title,note,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+                (operation_id, vehicle_id, category, title.strip(), note.strip(), stamp, stamp),
+            )
+            connection.executemany("INSERT INTO drive_operation_drives(drive_id,operation_id) VALUES(?,?)",
+                                   ((row["id"], operation_id) for row in rows))
+        return operation_id
+
+    def update_drive_operation(self, vehicle_id: str, operation_id: str, category: str, now: datetime,
+                               *, title: str = "", note: str = "") -> None:
+        if category not in DRIVE_CATEGORIES:
+            raise ValueError("drive_category_invalid")
+        with self.transaction() as connection:
+            result = connection.execute(
+                "UPDATE drive_operations SET category=?,title=?,note=?,updated_at=? WHERE id=? AND vehicle_id=?",
+                (category, title.strip(), note.strip(), utc_iso(now), operation_id, vehicle_id),
+            )
+            if not result.rowcount:
+                raise ValueError("drive_operation_not_found")
+
+    def clear_drive_operation(self, vehicle_id: str, operation_id: str) -> None:
+        with self.transaction() as connection:
+            result = connection.execute("DELETE FROM drive_operations WHERE id=? AND vehicle_id=?", (operation_id, vehicle_id))
+            if not result.rowcount:
+                raise ValueError("drive_operation_not_found")
 
     def list_trips(self, vehicle_id: str | None = None) -> list[dict]:
         if self.connection is None: raise RuntimeError("store is not open")
@@ -971,7 +1137,12 @@ class SQLiteStore:
 
     def unlink_drive(self, trip_id: str, drive_id: str) -> None:
         with self.transaction() as connection:
-            connection.execute("DELETE FROM trip_drives WHERE trip_id=? AND drive_id=?", (trip_id, drive_id))
+            removed = connection.execute("DELETE FROM trip_drives WHERE trip_id=? AND drive_id=?", (trip_id, drive_id))
+            if removed.rowcount:
+                connection.execute(
+                    "UPDATE stop_suggestions SET trip_id=NULL WHERE trip_id=? AND drive_id=? AND status='pending'",
+                    (trip_id, drive_id),
+                )
 
     def list_drives(self, vehicle_id: str, *, trip_id: str | None = None) -> list[dict]:
         if self.connection is None: raise RuntimeError("store is not open")
@@ -1173,7 +1344,179 @@ class SQLiteStore:
 
     def list_available_drives(self, vehicle_id: str) -> list[dict]:
         if self.connection is None: raise RuntimeError("store is not open")
-        return self._with_saved_place_labels(vehicle_id, None, [self._drive_dict(row) for row in self.connection.execute("SELECT d.*, NULL AS trip_id FROM drives d LEFT JOIN trip_drives td ON td.drive_id=d.id WHERE d.vehicle_id=? AND td.drive_id IS NULL ORDER BY d.started_at DESC", (vehicle_id,)).fetchall()])
+        return [self._drive_dict(row) for row in self.connection.execute(
+            f"SELECT d.*,td.trip_id FROM drives d {OWNERSHIP} WHERE d.vehicle_id=? "
+            "AND td.drive_id IS NULL AND od.drive_id IS NULL ORDER BY d.started_at DESC", (vehicle_id,)
+        )]
+
+    def drive_counts(self, vehicle_id: str) -> dict:
+        row = self.connection.execute(
+            f"SELECT count(*) AS total, count(CASE WHEN td.drive_id IS NULL AND od.drive_id IS NULL THEN 1 END) AS unassigned "
+            f"FROM drives d {OWNERSHIP} WHERE d.vehicle_id=?", (vehicle_id,)
+        ).fetchone()
+        return dict(row)
+
+    def drive_history(self, vehicle_id: str, *, time_zone: str, kind: str = "all",
+                      start_date: str | None = None, end_date: str | None = None,
+                      descending: bool = True, limit: int = 25, offset: int = 0) -> dict:
+        validate_page(limit, offset)
+        window = date_window(start_date, end_date, time_zone)
+        date_sql, dates = window.drive_sql()
+        kind_sql, kinds = history_filter(kind)
+        base = f"FROM drives d {OWNERSHIP} WHERE d.vehicle_id=?{date_sql}{kind_sql}"
+        args = (vehicle_id, *dates, *kinds)
+        total = self.connection.execute(f"SELECT count(*) {base}", args).fetchone()[0]
+        order = "DESC" if descending else "ASC"
+        rows = self.connection.execute(
+            f"SELECT d.*,td.trip_id,o.id AS operation_id,o.category,o.title AS operation_title,o.note AS operation_note "
+            f"{base} ORDER BY d.started_at {order},d.id {order} LIMIT ? OFFSET ?", (*args, limit, offset)
+        ).fetchall()
+        drives = [self._drive_dict(row) for row in rows]
+        operations = {row["operation_id"] for row in rows if row["operation_id"]}
+        if operations:
+            placeholders = ",".join("?" for _ in operations)
+            operations_by_id = {row["operation_id"]: dict(row) for row in self.connection.execute(
+                "SELECT od.operation_id,count(*) AS drive_count,sum(d.distance_m) AS distance_m,"
+                "min(d.started_at) AS started_at,max(d.ended_at) AS ended_at "
+                "FROM drive_operation_drives od JOIN drives d ON d.id=od.drive_id "
+                f"WHERE od.operation_id IN ({placeholders}) GROUP BY od.operation_id", tuple(operations),
+            )}
+        else:
+            operations_by_id = {}
+        self._attach_drive_stay_previews(drives, vehicle_id, time_zone)
+        return {"drives": drives, "operations": operations_by_id, "total": total, "limit": limit, "offset": offset}
+
+    def _attach_drive_stay_previews(self, drives: list[dict], vehicle_id: str, time_zone: str) -> None:
+        if not drives:
+            return
+        by_id = {drive["id"]: drive for drive in drives}
+        placeholders = ",".join("?" for _ in drives)
+        for drive in drives:
+            drive["stop_suggestions"] = []
+        rows = self.connection.execute(
+            "SELECT * FROM (SELECT s.*,row_number() OVER (PARTITION BY drive_id ORDER BY arrived_at,id) AS sequence, "
+            "count(*) OVER (PARTITION BY drive_id) AS suggestion_count "
+            f"FROM stop_suggestions s WHERE vehicle_id=? AND status='pending' AND drive_id IN ({placeholders})) "
+            "WHERE sequence <= 3 ORDER BY arrived_at,id", (vehicle_id, *by_id),
+        )
+        for row in rows:
+            drive = by_id[row["drive_id"]]
+            preview = self._stay_preview(row, time_zone=time_zone)
+            preview["drive_end_label"] = drive["end_label"]
+            drive["stop_suggestion_count"] = preview.pop("suggestion_count")
+            drive["stop_suggestions"].append(preview)
+
+    def _stay_preview(self, row, trip_id: str | None = None, *, time_zone: str = "UTC") -> dict:
+        stay = dict(row)
+        stay.pop("sequence", None)
+        start = datetime.fromisoformat(stay["arrived_at"])
+        stop_time = stay["departed_at"]
+        stay["departure_estimated"] = False
+        overnight_gap = False
+        if not stop_time and stay.get("drive_id"):
+            # A following GPS departure from the same place is evidence of when
+            # movement resumed. A remote endpoint or a gap alone is insufficient.
+            following = self.connection.execute(
+                "SELECT d.started_at,d.start_latitude,d.start_longitude FROM drives d "
+                "WHERE d.vehicle_id=? AND d.id<>? AND d.started_at>? AND d.source IN ('gps','gpx') "
+                "ORDER BY d.started_at,d.id LIMIT 1",
+                (stay["vehicle_id"], stay["drive_id"], stay["arrived_at"]),
+            ).fetchone()
+            if following and _valid_coordinates(following[1], following[2]):
+                distance = self._distance_m(stay["latitude"], stay["longitude"], following[1], following[2])
+                next_start = datetime.fromisoformat(following[0])
+                if distance <= 150:
+                    stop_time = following[0]
+                    stay["departure_estimated"] = True
+                elif stay["source"] == "stationary_timeout" and distance <= 2000:
+                    # A confirmed stationary timeout followed by a nearby drive
+                    # on the next day is a possible overnight. The elapsed
+                    # time alone cannot establish when the vehicle departed.
+                    zone = ZoneInfo(time_zone)
+                    overnight_gap = (start.astimezone(zone).date() + timedelta(days=1) == next_start.astimezone(zone).date()
+                                     and next_start - start >= timedelta(hours=6))
+        stay["display_departed_at"] = stop_time
+        duration = (datetime.fromisoformat(stop_time) - start).total_seconds() if stop_time else None
+        stay["duration_seconds"] = int(duration) if duration is not None and duration > 0 else None
+        stay["overnight_gap"] = overnight_gap
+        stay["possible_overnight"] = overnight_gap or (stay["duration_seconds"] or 0) >= 6 * 3600
+        stay["place_label"] = f"{stay['latitude']:.5f}, {stay['longitude']:.5f}"
+        if trip_id:
+            stay["pause_available"] = self._pause_candidate(trip_id, stay) is not None
+        return stay
+
+    def _pause_candidate(self, trip_id: str, stay: dict) -> str | None:
+        if not stay["drive_id"]:
+            return None
+        row = self.connection.execute(
+            "SELECT p.id,n.id FROM drives p JOIN trip_drives tp ON tp.drive_id=p.id AND tp.trip_id=? "
+            "JOIN drives n ON n.id=(SELECT d.id FROM drives d JOIN trip_drives td ON td.drive_id=d.id "
+            "WHERE td.trip_id=? AND (d.started_at>p.started_at OR (d.started_at=p.started_at AND d.id>p.id)) "
+            "ORDER BY d.started_at,d.id LIMIT 1) "
+            "WHERE p.id=? AND p.ended_at<n.started_at AND ? BETWEEN p.ended_at AND n.started_at",
+            (trip_id, trip_id, stay["drive_id"], stay["arrived_at"]),
+        ).fetchone()
+        return row[1] if row else None
+
+    def _trip_stay_query(self, vehicle_id: str, trip_id: str, window):
+        where = (
+            "FROM stop_suggestions s LEFT JOIN drives d ON d.id=s.drive_id "
+            "LEFT JOIN trip_drives td ON td.drive_id=d.id LEFT JOIN drive_operation_drives od ON od.drive_id=d.id "
+            "WHERE s.vehicle_id=? AND s.status='pending' AND (s.trip_id IS NULL OR s.trip_id=?) "
+            "AND (td.trip_id IS NULL OR td.trip_id=?) AND od.drive_id IS NULL" + DRIVE_STAY_EXCLUSIONS
+        )
+        args = [vehicle_id, trip_id, trip_id]
+        if window.end:
+            where += " AND s.arrived_at < ?"
+            args.append(utc_iso(window.end))
+        if window.start:
+            where += " AND (s.arrived_at >= ? OR s.departed_at > ?)"
+            args.extend([utc_iso(window.start)] * 2)
+        return where, args
+
+    def trip_suggestions(self, vehicle_id: str, trip_id: str, now: datetime, *, time_zone: str,
+                         limit: int = 25, drive_offset: int = 0, stay_offset: int = 0) -> dict:
+        validate_page(limit, drive_offset)
+        validate_page(limit, stay_offset)
+        trip = self._trip_for_vehicle(self.connection, vehicle_id, trip_id)
+        window = trip_window(trip, time_zone)
+        date_sql, dates = window.drive_sql()
+        base = f"FROM drives d {OWNERSHIP} WHERE d.vehicle_id=?{date_sql}"
+        args = (vehicle_id, *dates)
+        free = "td.drive_id IS NULL AND od.drive_id IS NULL"
+        counts = self.connection.execute(
+            f"SELECT count(*) AS matching, count(CASE WHEN td.trip_id=? THEN 1 END) AS linked, "
+            f"count(CASE WHEN {free} THEN 1 END) AS free_count, "
+            f"coalesce(sum(CASE WHEN {free} THEN d.distance_m END),0) AS free_distance_m {base}",
+            (trip_id, *args),
+        ).fetchone()
+        rows = self.connection.execute(
+            f"SELECT d.*,td.trip_id {base} AND {free} ORDER BY d.started_at,d.id LIMIT ? OFFSET ?",
+            (*args, limit, drive_offset),
+        ).fetchall()
+        drives = [self._drive_dict(row) for row in rows]
+        for drive in drives:
+            drive["crosses_trip_boundary"] = window.crosses_boundary(drive["started_at"], drive["ended_at"])
+        stay_sql, stay_args = self._trip_stay_query(vehicle_id, trip_id, window)
+        stay_count = self.connection.execute(f"SELECT count(*) {stay_sql}", stay_args).fetchone()[0]
+        stays = [self._stay_preview(row, trip_id, time_zone=time_zone) for row in self.connection.execute(
+            f"SELECT s.*,d.started_at AS drive_started_at,d.end_label AS drive_end_label {stay_sql} "
+            "ORDER BY s.arrived_at,s.id LIMIT ? OFFSET ?", (*stay_args, limit, stay_offset),
+        )]
+        gps_where, gps_args = "WHERE vehicle_id=?", [vehicle_id]
+        if window.start:
+            gps_where += " AND recorded_at>=?"
+            gps_args.append(utc_iso(window.start))
+        if window.end:
+            gps_where += " AND recorded_at<?"
+            gps_args.append(utc_iso(window.end))
+        gps_present = self.connection.execute(f"SELECT 1 FROM gps_points {gps_where} LIMIT 1", gps_args).fetchone() is not None
+        return {
+            **dict(counts), "drives": drives, "stays": stays, "stay_count": stay_count, "limit": limit,
+            "drive_offset": drive_offset, "stay_offset": stay_offset, "gps_present": gps_present,
+            "period": "future" if window.start and now < window.start else
+                      "past" if window.end and now >= window.end else "current",
+        }
 
     def _with_saved_place_labels(self, vehicle_id: str, trip_id: str | None, drives: list[dict]) -> list[dict]:
         """Use one unambiguous, same-trip saved place for a coordinate label."""
@@ -1221,7 +1564,9 @@ class SQLiteStore:
             result["duration_seconds"] = max(0, int((ended - started).total_seconds()))
         except (KeyError, TypeError, ValueError):
             result["duration_seconds"] = 0
-        result["assignment_status"] = "assigned" if result.get("trip_id") else "unassigned"
+        result["assignment_status"] = (
+            "assigned" if result.get("trip_id") else "classified" if result.get("operation_id") else "unassigned"
+        )
         result.setdefault("source", "gps")
         if not result.get("start_label") and _valid_coordinates(result.get("start_latitude"), result.get("start_longitude")):
             result["start_label"] = f"{result['start_latitude']:.5f}, {result['start_longitude']:.5f}"
@@ -1378,9 +1723,8 @@ class SQLiteStore:
             raise ValueError("stop_time_range_invalid")
         if not changes: return
         changes["updated_at"] = utc_iso(now)
-        assignments = ",".join(f"{key}=?" for key in changes)
         with self.transaction() as connection:
-            current = connection.execute("SELECT vehicle_id FROM stops WHERE id=?", (stop_id,)).fetchone()
+            current = connection.execute("SELECT vehicle_id,departed_at FROM stops WHERE id=?", (stop_id,)).fetchone()
             if current is None:
                 raise ValueError("stop_not_found")
             vehicle_id = current[0]
@@ -1392,6 +1736,9 @@ class SQLiteStore:
                 drive = connection.execute("SELECT vehicle_id FROM drives WHERE id=?", (changes["drive_id"],)).fetchone()
                 if drive is None: raise ValueError("drive_not_found")
                 if drive[0] != vehicle_id: raise ValueError("vehicle_mismatch")
+            if "departed_at" in changes and changes["departed_at"] != current[1]:
+                changes["departure_estimated"] = 0
+            assignments = ",".join(f"{key}=?" for key in changes)
             cursor = connection.execute(f"UPDATE stops SET {assignments} WHERE id=?", (*changes.values(), stop_id))
             if cursor.rowcount != 1: raise ValueError("stop_not_found")
 
@@ -1547,19 +1894,88 @@ class SQLiteStore:
                 created.append(dict(connection.execute("SELECT * FROM stop_suggestions WHERE id=?", (suggestion_id,)).fetchone()))
         return created
 
-    def accept_stop_suggestion(self, suggestion_id: str, now: datetime, *, name: str = "GPS-Stopp", place_type: str = "other", trip_id: str | None = None) -> str:
-        if self.connection is None: raise RuntimeError("store is not open")
-        row = self.connection.execute("SELECT * FROM stop_suggestions WHERE id=?", (suggestion_id,)).fetchone()
-        if row is None: raise ValueError("suggestion_not_found")
-        if row["status"] != "pending": raise ValueError("suggestion_not_pending")
-        if row["departed_at"] is not None and row["departed_at"] <= row["arrived_at"]:
+    def _accept_stay(self, connection, row, now, *, name, place_type, trip_id, departure=None, estimated=False) -> str:
+        arrived_at = datetime.fromisoformat(row["arrived_at"])
+        end = departure or row["departed_at"]
+        departed_at = datetime.fromisoformat(end) if end else None
+        if departed_at is not None and departed_at <= arrived_at:
             raise ValueError("suggestion_duration_invalid")
-        selected_trip = trip_id or row["trip_id"]
-        stop = type("SuggestionStop", (), {"id": "", "vehicle_id": row["vehicle_id"], "trip_id": selected_trip, "drive_id": row["drive_id"], "name": name, "occurred_at": datetime.fromisoformat(row["arrived_at"]), "arrived_at": datetime.fromisoformat(row["arrived_at"]), "departed_at": datetime.fromisoformat(row["departed_at"]) if row["departed_at"] else None, "latitude": row["latitude"], "longitude": row["longitude"], "description": "", "stop_type": place_type, "place_type": place_type, "address": "", "source": "gps_suggestion", "automatic": True, "confirmed": True})()
-        stop_id = self.create_stop(stop, now)
-        with self.transaction() as connection:
-            connection.execute("UPDATE stop_suggestions SET status='accepted',updated_at=? WHERE id=?", (utc_iso(now), suggestion_id))
+        item = Stop(id="", vehicle_id=row["vehicle_id"], trip_id=trip_id, drive_id=row["drive_id"],
+                    name=name, occurred_at=arrived_at, arrived_at=arrived_at, departed_at=departed_at,
+                    latitude=row["latitude"], longitude=row["longitude"], stop_type=place_type,
+                    place_type=place_type, source="gps_suggestion")
+        stop_id = self._insert_stop(connection, item, now)
+        if estimated:
+            connection.execute("UPDATE stops SET departure_estimated=1 WHERE id=?", (stop_id,))
+        connection.execute("UPDATE stop_suggestions SET status='accepted',trip_id=?,updated_at=? WHERE id=?",
+                           (trip_id, utc_iso(now), row["id"]))
         return stop_id
+
+    def accept_stop_suggestion(self, suggestion_id: str, now: datetime, *, name: str = "GPS-Stopp",
+                               place_type: str = "other", trip_id: str | None = None, vehicle_id: str | None = None) -> str:
+        with self.transaction() as connection:
+            row = connection.execute("SELECT * FROM stop_suggestions WHERE id=?", (suggestion_id,)).fetchone()
+            if row is None or (vehicle_id and row["vehicle_id"] != vehicle_id):
+                raise ValueError("suggestion_not_found")
+            if row["status"] != "pending":
+                raise ValueError("suggestion_not_pending")
+            if trip_id and row["trip_id"] not in (None, trip_id):
+                raise ValueError("drive_already_assigned")
+            if trip_id and row["drive_id"]:
+                owner = connection.execute(
+                    "SELECT td.trip_id,od.operation_id FROM drives d "
+                    f"{OWNERSHIP} WHERE d.id=?", (row["drive_id"],),
+                ).fetchone()
+                if owner and (owner["operation_id"] or owner["trip_id"] not in (None, trip_id)):
+                    raise ValueError("drive_already_assigned")
+            return self._accept_stay(connection, row, now, name=name, place_type=place_type,
+                                     trip_id=trip_id or row["trip_id"])
+
+    def review_trip_stay(self, vehicle_id: str, trip_id: str, suggestion_id: str, action: str,
+                         now: datetime, *, time_zone: str, name: str = "") -> str | None:
+        """Persist one explicit decision for a currently eligible suggestion."""
+        with self.transaction() as connection:
+            trip = self._trip_for_vehicle(connection, vehicle_id, trip_id)
+            query, args = self._trip_stay_query(vehicle_id, trip_id, trip_window(trip, time_zone))
+            row = connection.execute(f"SELECT s.* {query} AND s.id=?", (*args, suggestion_id)).fetchone()
+            if row is None:
+                raise ValueError("suggestion_not_pending")
+            stamp = utc_iso(now)
+            if action == "dismiss":
+                connection.execute("UPDATE stop_suggestions SET status='dismissed',updated_at=? WHERE id=?",
+                                   (stamp, suggestion_id))
+                return None
+            preview = self._stay_preview(row, time_zone=time_zone)
+            if action == "pause":
+                previous = row["drive_id"]
+                following = self._pause_candidate(trip_id, dict(row))
+                if not following:
+                    raise ValueError("interruption_not_found")
+                interruption_id = f"{previous}:{following}"
+                result = connection.execute(
+                    "INSERT INTO interruption_links(trip_id,interruption_id,previous_drive_id,next_drive_id,status,created_at,updated_at) "
+                    "VALUES(?,?,?,?,'pause',?,?) ON CONFLICT(trip_id,interruption_id) DO UPDATE SET "
+                    "status='pause',updated_at=excluded.updated_at WHERE interruption_links.status='unassigned'",
+                    (trip_id, interruption_id, previous, following, stamp, stamp),
+                )
+                if not result.rowcount:
+                    raise ValueError("interruption_already_assigned")
+                connection.execute("UPDATE stop_suggestions SET status='accepted',trip_id=?,updated_at=? WHERE id=?",
+                                   (trip_id, stamp, suggestion_id))
+                return None
+            if action not in {"place", "overnight"}:
+                raise ValueError("suggestion_status_invalid")
+            if not name.strip():
+                raise ValueError("place_name_required")
+            place_type = "overnight" if action == "overnight" else "other"
+            stop_id = self._accept_stay(connection, row, now, name=name, place_type=place_type, trip_id=trip_id,
+                                        departure=preview["display_departed_at"], estimated=preview["departure_estimated"])
+            if action == "overnight":
+                connection.execute(
+                    "INSERT INTO overnight_details(place_id,place_kind,created_at,updated_at) VALUES(?,'overnight',?,?)",
+                    (stop_id, stamp, stamp),
+                )
+            return stop_id
 
     def dismiss_stop_suggestion(self, suggestion_id: str, now: datetime) -> None:
         with self.transaction() as connection:
@@ -1748,21 +2164,31 @@ class SQLiteStore:
 
     def tankbook_snapshot(self, vehicle_id: str, *, heater: dict | None = None) -> dict:
         events = self.list_tank_events(vehicle_id)
-        drives = self.list_drives(vehicle_id)
-        for drive in drives:
-            drive["gps_points"] = [dict(row) for row in self.connection.execute(
-                "SELECT p.recorded_at,p.latitude,p.longitude FROM drive_gps_points dgp "
-                "JOIN gps_points p ON p.id=dgp.gps_point_id WHERE dgp.drive_id=? ORDER BY dgp.ordinal",
-                (drive["id"],),
-            ).fetchall()]
+        drives: list[dict] = []
         gps_points: list[dict] = []
-        if events:
-            stamps = [event["occurred_at"] for event in events]
-            first, last = min(stamps), max(stamps)
-            gps_points = [dict(row) for row in self.connection.execute(
-                "SELECT recorded_at,latitude,longitude FROM gps_points WHERE vehicle_id=? "
-                "AND recorded_at BETWEEN ? AND ? ORDER BY recorded_at,id", (vehicle_id, first, last)
-            ).fetchall()]
+        stamps = sorted({item["occurred_at"] for item in events if item["fill_level"] == "full"})
+        if len(stamps) >= 2:
+            rows = self.connection.execute(
+                "SELECT d.* FROM drives d WHERE d.vehicle_id=? AND d.ended_at>? AND d.started_at<? "
+                "ORDER BY d.started_at,d.ended_at,d.id", (vehicle_id, stamps[0], stamps[-1]),
+            )
+            drives = [self._drive_dict(row) for row in rows]
+            for drive in drives:
+                if drive["source"] not in {"gps", "gpx"}:
+                    continue
+                drive["gps_points"] = [dict(row) for row in self.connection.execute(
+                    "SELECT p.recorded_at,p.latitude,p.longitude FROM drive_gps_points dgp "
+                    "JOIN gps_points p ON p.id=dgp.gps_point_id WHERE dgp.drive_id=? ORDER BY dgp.ordinal",
+                    (drive["id"],),
+                )]
+            for stamp in stamps:
+                boundary = datetime.fromisoformat(stamp)
+                row = self.connection.execute(
+                    "SELECT recorded_at FROM gps_points WHERE vehicle_id=? AND recorded_at BETWEEN ? AND ? LIMIT 1",
+                    (vehicle_id, utc_iso(boundary - timedelta(minutes=15)), utc_iso(boundary + timedelta(minutes=15))),
+                ).fetchone()
+                if row is not None:
+                    gps_points.append(dict(row))
         return {"events": events, "consumption": calculate_consumption(events, drives, heater=heater, gps_points=gps_points)}
 
     def delete_expense(self, expense_id: str) -> None:
@@ -1844,20 +2270,23 @@ class SQLiteStore:
                 for service_id in services:
                     connection.execute("INSERT INTO expense_service_links(expense_id,service_id) VALUES(?,?)", (expense_id, service_id))
 
-    def auto_assign_drive(self, vehicle_id: str, drive_id: str, now: datetime) -> str | None:
-        """Assign a newly detected drive only when exactly one trip is active."""
+    def auto_assign_drive(self, vehicle_id: str, drive_id: str, now: datetime, *, time_zone: str = "UTC") -> str | None:
+        """Assign a newly detected drive only to one matching active trip."""
         with self.transaction() as connection:
-            existing = connection.execute("SELECT trip_id FROM trip_drives WHERE drive_id=?", (drive_id,)).fetchone()
-            if existing is not None:
-                return existing[0]
-            trips = connection.execute("SELECT id FROM trips WHERE vehicle_id=? AND status='active' ORDER BY started_at DESC", (vehicle_id,)).fetchall()
-            if len(trips) != 1:
+            drive = connection.execute(
+                f"SELECT d.*,td.trip_id,od.operation_id FROM drives d {OWNERSHIP} WHERE d.id=? AND d.vehicle_id=?",
+                (drive_id, vehicle_id),
+            ).fetchone()
+            if drive is None or drive["operation_id"]:
                 return None
-            trip_id = trips[0][0]
-            drive = connection.execute("SELECT vehicle_id FROM drives WHERE id=?", (drive_id,)).fetchone()
-            if drive is None or drive[0] != vehicle_id:
+            if drive["trip_id"]:
+                return drive["trip_id"]
+            active = connection.execute("SELECT * FROM trips WHERE vehicle_id=? AND status='active'", (vehicle_id,))
+            matches = [trip["id"] for trip in active if trip_window(trip, time_zone).contains_drive(drive["started_at"], drive["ended_at"])]
+            if len(matches) != 1:
                 return None
-            connection.execute("INSERT INTO trip_drives(trip_id,drive_id,linked_at) VALUES(?,?,?)", (trip_id, drive_id, utc_iso(now)))
+            trip_id = matches[0]
+            self._insert_trip_links(connection, trip_id, [drive], now)
             return trip_id
 
     def expense_summary(self, trip_id: str) -> dict:
