@@ -5,178 +5,200 @@
 <pre id="result">starting</pre>
 <script type="module">
 const output = document.querySelector("#result");
-const reportError = (error) => { output.textContent = JSON.stringify({ error: String(error?.stack ?? error) }); };
+const report = result => {
+  output.textContent = JSON.stringify(result);
+  if (window.parent !== window) window.parent.postMessage(result, location.origin);
+};
+const reportError = (error) => report({ error: String(error?.stack ?? error) });
 window.addEventListener("error", event => reportError(event.error ?? event.message));
 window.addEventListener("unhandledrejection", event => reportError(event.reason));
 
-const trip = { id: "trip", title: "Test", status: "completed", start_date: "2026-12-01" };
-const expense = {
-  id: "receipt", category: "fuel", occurred_on: "2026-12-10", occurred_time: "15:00",
-  occurred_at: "2026-12-10T14:00:00Z", amount_minor: 1950, fuel_liters: 10, fuel_price_per_liter: 1.95,
-};
-const writes = [];
-const events = [];
-let failWrite = false;
-let failRefresh = false;
-let resolveWrite;
-const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-const connection = { async sendMessagePromise(message) {
-  switch (message.type.split("/")[1]) {
-    case "list_vehicles": return { vehicles: [{ vehicle_id: "camper", name: "Camper" }] };
-    case "list": return { trips: [trip], drives: [], stops: [], expenses: [] };
-    case "list_fuel_expenses": return { expenses: [expense] };
-    case "list_tankbook":
-      if (failRefresh && events.length) throw { code: 3 };
-      return { events: [...events], consumption: { intervals: { diesel: events.length ? [{
-        liters: 79.14, distance_km: 500, distance_source: "gps_drives", quality: "estimated",
-        combined_l_per_100km: 15.828, heater_quality: "unknown",
-      }] : [] } } };
-    case "create_tank_event":
-    case "update_tank_event": {
-      writes.push(message);
-      if (failWrite) throw { code: 3 };
-      if (message.amount_minor === 15652 && !message.confirm_amount_difference) {
-        throw { code: "tankbook_values_inconsistent", message: "tankbook_values_inconsistent" };
+const requestedWidth = Number(new URLSearchParams(location.search).get("width"));
+if (requestedWidth > 0) {
+  // Desktop headless Chromium can clamp the outer window to a minimum width.
+  const frame = document.createElement("iframe");
+  frame.src = location.pathname;
+  frame.width = requestedWidth;
+  frame.height = 900;
+  frame.style.border = "0";
+  window.addEventListener("message", event => {
+    if (event.origin === location.origin && event.source === frame.contentWindow) report(event.data);
+  });
+  document.body.append(frame);
+} else {
+  await run();
+}
+
+async function run() {
+  const trip = { id: "trip", title: "Test", status: "completed", start_date: "2026-12-01" };
+  const expense = {
+    id: "receipt", category: "fuel", occurred_on: "2026-12-10", occurred_time: "15:00",
+    occurred_at: "2026-12-10T14:00:00Z", amount_minor: 1950, fuel_liters: 10, fuel_price_per_liter: 1.95,
+  };
+  const writes = [];
+  const events = [];
+  let failWrite = false;
+  let failRefresh = false;
+  let resolveWrite;
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const connection = { async sendMessagePromise(message) {
+    switch (message.type.split("/")[1]) {
+      case "list_vehicles": return { vehicles: [{ vehicle_id: "camper", name: "Camper" }] };
+      case "list": return { trips: [trip], drives: [], stops: [], expenses: [] };
+      case "list_fuel_expenses": return { expenses: [expense] };
+      case "list_tankbook":
+        if (failRefresh && events.length) throw { code: 3 };
+        return { events: [...events], consumption: { intervals: { diesel: events.length ? [{
+          liters: 79.14, distance_km: 500, distance_source: "gps_drives", quality: "estimated",
+          combined_l_per_100km: 15.828, heater_quality: "unknown",
+        }] : [] } } };
+      case "create_tank_event":
+      case "update_tank_event": {
+        writes.push(message);
+        if (failWrite) throw { code: 3 };
+        if (message.amount_minor === 15652 && !message.confirm_amount_difference) {
+          throw { code: "tankbook_values_inconsistent", message: "tankbook_values_inconsistent" };
+        }
+        if (message.confirm_amount_difference) await new Promise(resolve => { resolveWrite = resolve; });
+        const { type, event_id, ...fields } = message;
+        if (event_id) Object.assign(events.find(event => event.id === event_id), fields);
+        else events.push({ id: String(events.length + 1), ...fields });
+        return event_id ? { success: true } : { event_id: events.at(-1).id };
       }
-      if (message.confirm_amount_difference) await new Promise(resolve => { resolveWrite = resolve; });
-      const { type, event_id, ...fields } = message;
-      if (event_id) Object.assign(events.find(event => event.id === event_id), fields);
-      else events.push({ id: String(events.length + 1), ...fields });
-      return event_id ? { success: true } : { event_id: events.at(-1).id };
+      default: throw new Error(`Unexpected command ${message.type}`);
     }
-    default: throw new Error(`Unexpected command ${message.type}`);
+  } };
+
+  try {
+    await import("/custom_components/camper_travel_journal/frontend/camper-travel-journal.js");
+    const card = document.createElement("camper-travel-journal-journal-card");
+    card.setConfig({ vehicle_id: "camper", modules: ["tankbook"] });
+    card.hass = { connection, locale: { language: "de-DE" } };
+    document.body.append(card);
+    const root = card.shadowRoot;
+    const wait = async (predicate, label) => {
+      for (let attempt = 0; attempt < 160; attempt++) {
+        const value = predicate();
+        if (value) return value;
+        await pause(25);
+      }
+      throw new Error(`Timed out: ${label}`);
+    };
+    const require = (condition, label) => { if (!condition) throw new Error(label); };
+    const picker = await wait(() => root.querySelector('.entry option[value="trip"]')?.parentElement, "trip picker");
+    picker.value = "trip";
+    picker.dispatchEvent(new Event("change", { bubbles: true }));
+    await wait(() => !root.querySelector(".entry button").disabled, "open trip").then(() => root.querySelector(".entry button").click());
+    const form = await wait(() => root.querySelector(".tankbook-form"), "tankbook form");
+    form.closest("details").querySelector("summary").click();
+    const field = name => form.elements.namedItem(name);
+    const set = (name, value) => {
+      const element = field(name);
+      element.value = value;
+      element.dispatchEvent(new Event(element.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
+    };
+    const submit = () => form.querySelector('button[type="submit"]').click();
+    const alert = () => form.querySelector('[role="alert"]')?.textContent;
+    const status = () => form.querySelector('[role="status"]').textContent;
+    const confirm = () => form.querySelector('[data-action="confirm-amount"]');
+    const layoutFits = () => document.documentElement.scrollWidth <= innerWidth &&
+      [...form.querySelectorAll("input, button")].every(element => element.getBoundingClientRect().right <= innerWidth);
+
+    require(field("occurred_at").value, "date and time default");
+    set("occurred_at", "");
+    submit();
+    await wait(() => alert()?.includes("Datum"), "missing date feedback");
+    require(field("occurred_at").getAttribute("aria-invalid") === "true" && writes.length === 0, "missing date marked locally");
+
+    set("occurred_at", "2026-12-09T10:00");
+    set("liters", "79,1,4");
+    set("price_per_liter", "1,979");
+    set("amount_minor", "156,52");
+    set("fill_level", "full");
+    submit();
+    await wait(() => field("liters").getAttribute("aria-invalid") === "true", "invalid quantity");
+    require(field("liters").value === "79,1,4" && writes.length === 0, "invalid quantity retained");
+
+    set("liters", "79,14");
+    submit();
+    await wait(confirm, "amount confirmation");
+    require(alert().includes("156,62") && alert().includes("156,52"), "both amounts visible");
+    require(layoutFits() && confirm().getBoundingClientRect().height >= 44, "confirmation layout and touch target");
+    require(writes.length === 1 && field("amount_minor").value === "156,52" && field("liters").value === "79,14", "discrepancy retained");
+    set("amount_minor", "156,51");
+    await wait(() => !confirm(), "confirmation invalidated after field change");
+    set("amount_minor", "156,52");
+    submit();
+    await wait(confirm, "new amount confirmation");
+
+    failRefresh = true;
+    confirm().click();
+    confirm().click();
+    await wait(() => resolveWrite && status().includes("Speicher"), "pending save feedback");
+    require(writes.length === 3 && writes[2].confirm_amount_difference, "double click submitted only once");
+    resolveWrite();
+    const refresh = await wait(() => form.querySelector('[data-action="refresh-tankbook"]'), "refresh failure handling");
+    require(status().includes("wurde gespeichert") && !field("liters").value && events.length === 1, "save survives list error");
+    require(events[0].vehicle_id === "camper" && events[0].fill_level === "full" &&
+      events[0].liters === 79.14 && events[0].price_per_liter === 1.979 && events[0].amount_minor === 15652, "exact German values");
+    require(["odometer_km", "station", "note", "expense_id"].every(key => events[0][key] == null) &&
+      !("trip_id" in events[0]), "optional values and vehicle scope");
+    failRefresh = false;
+    refresh.click();
+    await wait(() => status().includes("Tankvorgang gespeichert.") &&
+      root.querySelector(".tankbook-interval")?.textContent.includes("15,83"), "refreshed consumption");
+    require(writes.length === 3 && root.querySelectorAll(".tankbook-event").length === 1, "refresh only reads");
+
+    card.hass = { connection, locale: { language: "en-US" } };
+    await card.updateComplete;
+    set("occurred_at", "2026-12-09T11:00");
+    set("liters", "79.14");
+    set("price_per_liter", "1.979");
+    set("amount_minor", "156.62");
+    set("fill_level", "partial");
+    set("odometer_km", "1234.5");
+    set("station", "Test station");
+    set("note", "Retry fixture");
+    failWrite = true;
+    submit();
+    await wait(() => alert()?.includes("connection to Home Assistant"), "WebSocket error");
+    require(field("liters").value === "79.14" && field("odometer_km").value === "1234.5" &&
+      field("station").value === "Test station" && field("note").value === "Retry fixture" &&
+      field("amount_minor").value === "156.62" && events.length === 1, "failed write retains entire form");
+    failWrite = false;
+    set("liters", "79.14");
+    set("price_per_liter", "1.979");
+    set("amount_minor", "156.52");
+    submit();
+    await wait(confirm, "English amount discrepancy");
+    require(alert().includes("$") === false && alert().includes("156.52") && alert().includes("156.62"), "English amounts");
+    set("amount_minor", "156.62");
+    submit();
+    await wait(() => status().includes("Fill-up saved") && root.querySelectorAll(".tankbook-event").length === 2, "English partial refill");
+    require(events[1].fill_level === "partial" && events[1].amount_minor === 15662 && events[1].liters === 79.14, "exact English values");
+
+    root.querySelectorAll('.tankbook-event [data-action="edit"]')[1].click();
+    await wait(() => field("station").value === "Test station" && field("fill_level").value === "partial", "edit prefill");
+    require(field("occurred_at").value === "2026-12-09T11:00", "edit preserves displayed local time");
+    set("odometer_km", "");
+    set("station", "");
+    set("note", "");
+    submit();
+    await wait(() => status().includes("Fill-up saved") && events[1].station === null &&
+      form.querySelector('button[type="submit"]').textContent.includes("Add fill-up"), "saved edit");
+    require(events[1].odometer_km === null && events[1].note === null && writes.at(-1).event_id === events[1].id, "edit clears optional fields");
+
+    form.querySelector("button.secondary").click();
+    const expenseButton = await wait(() => root.querySelector(".fuel-expense-list article button"), "expense picker");
+    expenseButton.click();
+    await wait(() => field("liters").value === "10" && field("fuel_type").value === "other", "expense values");
+    submit();
+    await wait(() => status().includes("Fill-up saved") && root.querySelectorAll(".tankbook-event").length === 3, "saved linked expense");
+    require(events[2].expense_id === "receipt" && events[2].amount_minor === 1950, "expense link retained");
+    require(layoutFits(), "form fits viewport");
+    report({ passed: true, width: innerWidth, writes: writes.length, events: events.length });
+  } catch (error) {
+    reportError(error);
   }
-} };
-
-try {
-  await import("/custom_components/camper_travel_journal/frontend/camper-travel-journal.js");
-  const card = document.createElement("camper-travel-journal-journal-card");
-  card.setConfig({ vehicle_id: "camper", modules: ["tankbook"] });
-  card.hass = { connection, locale: { language: "de-DE" } };
-  document.body.append(card);
-  const root = card.shadowRoot;
-  const wait = async (predicate, label) => {
-    for (let attempt = 0; attempt < 160; attempt++) {
-      const value = predicate();
-      if (value) return value;
-      await pause(25);
-    }
-    throw new Error(`Timed out: ${label}`);
-  };
-  const require = (condition, label) => { if (!condition) throw new Error(label); };
-  const picker = await wait(() => root.querySelector('.entry option[value="trip"]')?.parentElement, "trip picker");
-  picker.value = "trip";
-  picker.dispatchEvent(new Event("change", { bubbles: true }));
-  await wait(() => !root.querySelector(".entry button").disabled, "open trip").then(() => root.querySelector(".entry button").click());
-  const form = await wait(() => root.querySelector(".tankbook-form"), "tankbook form");
-  form.closest("details").querySelector("summary").click();
-  const field = name => form.elements.namedItem(name);
-  const set = (name, value) => {
-    const element = field(name);
-    element.value = value;
-    element.dispatchEvent(new Event(element.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
-  };
-  const submit = () => form.querySelector('button[type="submit"]').click();
-  const alert = () => form.querySelector('[role="alert"]')?.textContent;
-  const status = () => form.querySelector('[role="status"]').textContent;
-  const confirm = () => form.querySelector('[data-action="confirm-amount"]');
-  const layoutFits = () => document.documentElement.scrollWidth <= innerWidth &&
-    [...form.querySelectorAll("input, button")].every(element => element.getBoundingClientRect().right <= innerWidth);
-
-  require(field("occurred_at").value, "date and time default");
-  set("occurred_at", "");
-  submit();
-  await wait(() => alert()?.includes("Datum"), "missing date feedback");
-  require(field("occurred_at").getAttribute("aria-invalid") === "true" && writes.length === 0, "missing date marked locally");
-
-  set("occurred_at", "2026-12-09T10:00");
-  set("liters", "79,1,4");
-  set("price_per_liter", "1,979");
-  set("amount_minor", "156,52");
-  set("fill_level", "full");
-  submit();
-  await wait(() => field("liters").getAttribute("aria-invalid") === "true", "invalid quantity");
-  require(field("liters").value === "79,1,4" && writes.length === 0, "invalid quantity retained");
-
-  set("liters", "79,14");
-  submit();
-  await wait(confirm, "amount confirmation");
-  require(alert().includes("156,62") && alert().includes("156,52"), "both amounts visible");
-  require(layoutFits() && confirm().getBoundingClientRect().height >= 44, "confirmation layout and touch target");
-  require(writes.length === 1 && field("amount_minor").value === "156,52" && field("liters").value === "79,14", "discrepancy retained");
-  set("amount_minor", "156,51");
-  await wait(() => !confirm(), "confirmation invalidated after field change");
-  set("amount_minor", "156,52");
-  submit();
-  await wait(confirm, "new amount confirmation");
-
-  failRefresh = true;
-  confirm().click();
-  confirm().click();
-  await wait(() => resolveWrite && status().includes("Speicher"), "pending save feedback");
-  require(writes.length === 3 && writes[2].confirm_amount_difference, "double click submitted only once");
-  resolveWrite();
-  const refresh = await wait(() => form.querySelector('[data-action="refresh-tankbook"]'), "refresh failure handling");
-  require(status().includes("wurde gespeichert") && !field("liters").value && events.length === 1, "save survives list error");
-  require(events[0].vehicle_id === "camper" && events[0].fill_level === "full" &&
-    events[0].liters === 79.14 && events[0].price_per_liter === 1.979 && events[0].amount_minor === 15652, "exact German values");
-  require(["odometer_km", "station", "note", "expense_id"].every(key => events[0][key] == null) &&
-    !("trip_id" in events[0]), "optional values and vehicle scope");
-  failRefresh = false;
-  refresh.click();
-  await wait(() => status().includes("Tankvorgang gespeichert.") &&
-    root.querySelector(".tankbook-interval")?.textContent.includes("15,83"), "refreshed consumption");
-  require(writes.length === 3 && root.querySelectorAll(".tankbook-event").length === 1, "refresh only reads");
-
-  card.hass = { connection, locale: { language: "en-US" } };
-  await card.updateComplete;
-  set("occurred_at", "2026-12-09T11:00");
-  set("liters", "79.14");
-  set("price_per_liter", "1.979");
-  set("amount_minor", "156.62");
-  set("fill_level", "partial");
-  set("odometer_km", "1234.5");
-  set("station", "Test station");
-  set("note", "Retry fixture");
-  failWrite = true;
-  submit();
-  await wait(() => alert()?.includes("connection to Home Assistant"), "WebSocket error");
-  require(field("liters").value === "79.14" && field("odometer_km").value === "1234.5" &&
-    field("station").value === "Test station" && field("note").value === "Retry fixture" &&
-    field("amount_minor").value === "156.62" && events.length === 1, "failed write retains entire form");
-  failWrite = false;
-  set("liters", "79.14");
-  set("price_per_liter", "1.979");
-  set("amount_minor", "156.52");
-  submit();
-  await wait(confirm, "English amount discrepancy");
-  require(alert().includes("$") === false && alert().includes("156.52") && alert().includes("156.62"), "English amounts");
-  set("amount_minor", "156.62");
-  submit();
-  await wait(() => status().includes("Fill-up saved") && root.querySelectorAll(".tankbook-event").length === 2, "English partial refill");
-  require(events[1].fill_level === "partial" && events[1].amount_minor === 15662 && events[1].liters === 79.14, "exact English values");
-
-  root.querySelectorAll('.tankbook-event [data-action="edit"]')[1].click();
-  await wait(() => field("station").value === "Test station" && field("fill_level").value === "partial", "edit prefill");
-  require(field("occurred_at").value === "2026-12-09T11:00", "edit preserves displayed local time");
-  set("odometer_km", "");
-  set("station", "");
-  set("note", "");
-  submit();
-  await wait(() => status().includes("Fill-up saved") && events[1].station === null &&
-    form.querySelector('button[type="submit"]').textContent.includes("Add fill-up"), "saved edit");
-  require(events[1].odometer_km === null && events[1].note === null && writes.at(-1).event_id === events[1].id, "edit clears optional fields");
-
-  form.querySelector("button.secondary").click();
-  const expenseButton = await wait(() => root.querySelector(".fuel-expense-list article button"), "expense picker");
-  expenseButton.click();
-  await wait(() => field("liters").value === "10" && field("fuel_type").value === "other", "expense values");
-  submit();
-  await wait(() => status().includes("Fill-up saved") && root.querySelectorAll(".tankbook-event").length === 3, "saved linked expense");
-  require(events[2].expense_id === "receipt" && events[2].amount_minor === 1950, "expense link retained");
-  require(layoutFits(), "form fits viewport");
-  output.textContent = JSON.stringify({ passed: true, width: innerWidth, writes: writes.length, events: events.length });
-} catch (error) {
-  reportError(error);
 }
 </script>

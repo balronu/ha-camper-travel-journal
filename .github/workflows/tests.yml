@@ -429,7 +429,7 @@ jobs:
           sleep 0.3
           for width in 390 1280; do
             chromium --headless --no-sandbox --disable-gpu --window-size="${width},900" --virtual-time-budget=20000 \
-              --dump-dom http://127.0.0.1:8765/frontend/tests/browser/tankbook-save.html >/tmp/camper-travel-journal-tank-save-dom.html
+              --dump-dom "http://127.0.0.1:8765/frontend/tests/browser/tankbook-save.html?width=${width}" >/tmp/camper-travel-journal-tank-save-dom.html
             WIDTH="$width" node - <<'NODE'
           const html = require('fs').readFileSync('/tmp/camper-travel-journal-tank-save-dom.html', 'utf8');
           const match = html.match(/<pre id="result">([\s\S]*?)<\/pre>/);
