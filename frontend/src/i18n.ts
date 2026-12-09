@@ -76,6 +76,69 @@ export function messages(hass?: Hass): Messages {
   return { ...(language.startsWith("de") ? de : en), ...(language.startsWith("de") ? mapLabels.de : mapLabels.en) };
 }
 
+export function tankbookFormMessages(hass?: Hass) {
+  const english = (hass?.locale?.language ?? "").toLowerCase().startsWith("en");
+  return english ? {
+    dateTime: "Date and time", fuel: "Fuel", liters: "Liters", fill: "Fill level", full: "Full refill",
+    partial: "Partial refill", unknown: "Unknown", other: "Other", odometer: "Odometer",
+    price: "Price per liter", amount: "Total paid (€)", station: "Station", note: "Note",
+    importCost: "Import from expenses", imported: "Imported from expenses",
+    add: "Add fill-up", edit: "Update fill-up", confirmAmount: "Keep entered amount and save",
+    dateError: "Enter a valid date and time.", litersError: "Enter a quantity greater than zero.",
+    priceError: "Enter a valid price per liter.", amountError: "Enter a valid amount with at most two decimal places.",
+    odometerError: "Enter a valid odometer reading.",
+    difference: (expected: string, paid: string) => `Quantity × price per liter gives ${expected}. You entered ${paid}. Check the values or confirm the amount you paid.`,
+    saved: "Fill-up saved.", refresh: "Refresh fuel log", refreshing: "Refreshing fuel log…",
+    refreshError: "The fill-up was saved. The fuel log and consumption could not be refreshed.",
+    errors: {
+      disconnected: "The connection to Home Assistant is unavailable. Reconnect and try again.",
+      permission_denied: "You do not have permission to save this fill-up.",
+      unauthorized: "You do not have permission to save this fill-up.",
+      tankbook_duplicate: "A fill-up with these details already exists.",
+      tankbook_not_found: "This fill-up no longer exists.",
+      tankbook_expense_already_linked: "This expense is already linked to a fill-up.",
+      tankbook_expense_not_fuel: "The selected expense is not a fuel expense.",
+      expense_not_found: "The selected expense no longer exists.",
+      vehicle_mismatch: "The selected expense or trip belongs to another vehicle.",
+      vehicle_not_found: "The selected vehicle no longer exists.",
+      vehicle_not_loaded: "The selected vehicle is unavailable.",
+      trip_not_found: "The selected trip no longer exists.",
+      tankbook_fuel_type_invalid: "Select a valid fuel.",
+      tankbook_fill_level_invalid: "Select a valid fill level.",
+    },
+    saveError: "The fill-up could not be saved. Check the connection and try again.",
+  } : {
+    dateTime: "Datum und Uhrzeit", fuel: "Betriebsstoff", liters: "Liter", fill: "Füllstand", full: "Volltankung",
+    partial: "Teilbetankung", unknown: "Unbekannt", other: "Sonstiges", odometer: "Kilometerstand",
+    price: "Preis/Liter", amount: "Gesamtbetrag €", station: "Tankstelle", note: "Bemerkung",
+    importCost: "Aus Kosten übernehmen", imported: "Aus Kosten übernommen",
+    add: "Tankvorgang hinzufügen", edit: "Tankvorgang aktualisieren", confirmAmount: "Eingegebenen Betrag übernehmen und speichern",
+    dateError: "Bitte ein gültiges Datum und eine Uhrzeit eingeben.", litersError: "Bitte eine Menge größer als null eingeben.",
+    priceError: "Bitte einen gültigen Literpreis eingeben.", amountError: "Bitte einen gültigen Betrag mit höchstens zwei Nachkommastellen eingeben.",
+    odometerError: "Bitte einen gültigen Kilometerstand eingeben.",
+    difference: (expected: string, paid: string) => `Liter × Literpreis ergeben ${expected}. Eingegeben sind ${paid}. Bitte prüfe die Angaben oder bestätige den tatsächlich bezahlten Betrag.`,
+    saved: "Tankvorgang gespeichert.", refresh: "Tankbuch neu laden", refreshing: "Tankbuch wird aktualisiert …",
+    refreshError: "Der Tankvorgang wurde gespeichert. Tankbuch und Verbrauch konnten nicht aktualisiert werden.",
+    errors: {
+      disconnected: "Die Verbindung zu Home Assistant fehlt. Bitte nach dem Wiederverbinden erneut versuchen.",
+      permission_denied: "Die Berechtigung zum Speichern des Tankvorgangs fehlt.",
+      unauthorized: "Die Berechtigung zum Speichern des Tankvorgangs fehlt.",
+      tankbook_duplicate: "Ein Tankvorgang mit diesen Daten ist bereits vorhanden.",
+      tankbook_not_found: "Dieser Tankvorgang existiert nicht mehr.",
+      tankbook_expense_already_linked: "Diese Ausgabe ist bereits mit einem Tankvorgang verknüpft.",
+      tankbook_expense_not_fuel: "Die gewählte Ausgabe ist keine Kraftstoffausgabe.",
+      expense_not_found: "Die gewählte Ausgabe existiert nicht mehr.",
+      vehicle_mismatch: "Die gewählte Ausgabe oder Reise gehört zu einem anderen Fahrzeug.",
+      vehicle_not_found: "Das gewählte Fahrzeug existiert nicht mehr.",
+      vehicle_not_loaded: "Das gewählte Fahrzeug ist nicht verfügbar.",
+      trip_not_found: "Die gewählte Reise existiert nicht mehr.",
+      tankbook_fuel_type_invalid: "Bitte einen gültigen Betriebsstoff auswählen.",
+      tankbook_fill_level_invalid: "Bitte einen gültigen Füllstand auswählen.",
+    },
+    saveError: "Der Tankvorgang konnte nicht gespeichert werden. Bitte prüfe die Verbindung und versuche es erneut.",
+  };
+}
+
 /** Translate backend tankbook diagnostics without exposing internal reason codes. */
 export function tankbookDiagnostic(note: string | undefined, hass?: Hass, validResult = false): { prefix: string; text: string } | undefined {
   if (!note) return undefined;

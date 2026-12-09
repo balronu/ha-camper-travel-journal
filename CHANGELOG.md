@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 0.5.1 – Tankvorgänge speichern
+
+- Das Tankformular zeigt Pflichtfeldfehler, Speicherstatus und Erfolg direkt bei den Eingaben.
+- Abweichende Belegbeträge können bestätigt werden. Liter, Literpreis und bezahlter Betrag bleiben erhalten.
+- Tankbuch und Verbrauch werden nach dem Speichern aktualisiert. Ein erneuter Abruf nach einem Verbindungsfehler löst keinen weiteren Schreibvorgang aus.
+
 ## 0.5.0 – Fahrtenverwaltung
 
 - Die Journal Card schlägt vorhandene freie Fahrten und GPS-Aufenthalte auch

@@ -2053,7 +2053,7 @@ class SQLiteStore:
         ).fetchall()
         return [dict(row) for row in rows]
 
-    def create_tank_event(self, vehicle_id: str, now: datetime, **fields) -> str:
+    def create_tank_event(self, vehicle_id: str, now: datetime, *, confirm_amount_difference: bool = False, **fields) -> str:
         """Create a vehicle-scoped tank event without creating an expense."""
         if self.connection is None:
             raise RuntimeError("store is not open")
@@ -2066,7 +2066,10 @@ class SQLiteStore:
         occurred_at = fields.get("occurred_at")
         if not isinstance(occurred_at, datetime):
             raise ValueError("tankbook_timestamp_invalid")
-        liters, price, amount = normalize_tank_values(fields.get("liters"), fields.get("price_per_liter"), fields.get("amount_minor"))
+        liters, price, amount = normalize_tank_values(
+            fields.get("liters"), fields.get("price_per_liter"), fields.get("amount_minor"),
+            confirm_amount_difference=confirm_amount_difference,
+        )
         odometer = fields.get("odometer_km")
         if odometer is not None and (not isfinite(float(odometer)) or float(odometer) < 0):
             raise ValueError("tankbook_odometer_invalid")
@@ -2128,7 +2131,7 @@ class SQLiteStore:
         ).fetchall()
         return [dict(row) for row in rows]
 
-    def update_tank_event(self, event_id: str, now: datetime, **fields) -> None:
+    def update_tank_event(self, event_id: str, now: datetime, *, confirm_amount_difference: bool = False, **fields) -> None:
         if self.connection is None:
             raise RuntimeError("store is not open")
         allowed = {"occurred_at", "odometer_km", "fuel_type", "liters", "price_per_liter", "amount_minor", "fill_level", "station", "note", "trip_id", "expense_id"}
@@ -2146,7 +2149,12 @@ class SQLiteStore:
                 raise ValueError("tankbook_fuel_type_invalid")
             if merged["fill_level"] not in FILL_LEVELS:
                 raise ValueError("tankbook_fill_level_invalid")
-            liters, price, amount = normalize_tank_values(merged["liters"], merged.get("price_per_liter"), merged.get("amount_minor"))
+            monetary_fields = ("liters", "price_per_liter", "amount_minor")
+            amounts_unchanged = all(merged[key] == current[key] for key in monetary_fields)
+            liters, price, amount = normalize_tank_values(
+                *(merged[key] for key in monetary_fields),
+                confirm_amount_difference=confirm_amount_difference or amounts_unchanged,
+            )
             if merged.get("odometer_km") is not None and (not isfinite(float(merged["odometer_km"])) or float(merged["odometer_km"]) < 0):
                 raise ValueError("tankbook_odometer_invalid")
             self._validate_tank_links(connection, current["vehicle_id"], merged.get("trip_id"), merged.get("expense_id"), event_id)

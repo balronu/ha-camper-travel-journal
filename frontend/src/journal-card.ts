@@ -1,14 +1,28 @@
 import { css, html } from "lit";
+import { live } from "lit/directives/live.js";
 import { TravelCard, defineOnce } from "./base-card";
 import { assignInterruption, createStopFromInterruption, createTankEvent, deleteDrive, deleteTankEvent, list, listFuelExpenses, listTankbook, listVehicles, subscribeDrives, unlinkTankEvent, updateTankEvent, type ConsumptionInterval, type Drive, type Expense, type Snapshot, type TankbookSnapshot, type TankEvent, type Trip, type TripInterruption, type Vehicle } from "./api";
 import { clearActiveTrip, publishActiveTrip, readActiveTrip, type TripContextDetail, ACTIVE_TRIP_CHANGED_EVENT } from "./trip-context";
 import { notifyTravelChanged, TRAVEL_DATA_CHANGED_EVENT } from "./expense-events";
-import { driveDeleteMessages, formatDateTime, formatDecimal, formatDuration, formatMoneyMinor, formatTripPeriod, messages, parseLocalizedDecimal, statusLabel, tankbookDiagnostic } from "./i18n";
+import { driveDeleteMessages, formatDateTime, formatDecimal, formatDuration, formatMoneyMinor, formatTripPeriod, messages, parseLocalizedDecimal, statusLabel, tankbookDiagnostic, tankbookFormMessages } from "./i18n";
 import { orderedJournalModules, type JournalModuleId } from "./journal-modules";
 import { driveMessages } from "./drive-management-i18n";
 import "./drive-management";
 
 type JournalConfig = { vehicle_id: string; modules?: string[]; module_order?: string[] };
+
+type TankbookForm = {
+  occurred_at: string; fuel_type: string; liters: string; price_per_liter: string;
+  amount_minor: string; odometer_km: string; fill_level: string; station: string; note: string;
+};
+
+function localTankTime(date: Date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+function newTankbookForm(): TankbookForm {
+  return { occurred_at: localTankTime(new Date()), fuel_type: "diesel", liters: "", price_per_liter: "", amount_minor: "", odometer_km: "", fill_level: "unknown", station: "", note: "" };
+}
 
 const overnightKinds = new Set(["campsite", "rv_site", "wild_camp", "overnight"]);
 
@@ -53,9 +67,13 @@ export class JournalCard extends TravelCard {
   private fuelExpenses: Expense[] = [];
   private fuelImportDialogOpen = false;
   private tankbookExpenseId = "";
-  private tankbookEditingId = "";
+  private tankbookEditing?: TankEvent;
   private tankbookSaving = false;
-  private tankbookForm = { occurred_at: "", fuel_type: "diesel", liters: "", price_per_liter: "", amount_minor: "", odometer_km: "", fill_level: "unknown", station: "", note: "" };
+  private tankbookForm = newTankbookForm();
+  private tankbookIssue?: { message: string; field?: keyof TankbookForm; confirmAmount?: boolean };
+  private tankbookStatus: "" | "saved" | "refreshing" | "refresh-failed" = "";
+  private tankbookRequest = 0;
+  private tankbookContext = 0;
 
   connectedCallback() {
     super.connectedCallback();
@@ -77,6 +95,10 @@ export class JournalCard extends TravelCard {
     this.closeTrip(false);
     this.historyOpen = false;
     this.tankbook = undefined;
+    this.tankbookContext++;
+    this.tankbookSaving = false;
+    this.fuelImportDialogOpen = false;
+    this.resetTankEventForm();
     this.watchDrives();
     void this.refreshOverview();
   }
@@ -136,40 +158,144 @@ export class JournalCard extends TravelCard {
     if (!this.hass || !tripId) return;
     const request = ++this.detailRequest;
     const detail = await list(this.hass, this.vehicleId, tripId, false);
-    const tankbook = this.tankbookEnabled() ? await listTankbook(this.hass, this.vehicleId) : undefined;
-    if (request === this.detailRequest && this.openTripId === tripId) { this.detail = detail; this.tankbook = tankbook; }
+    if (request !== this.detailRequest || this.openTripId !== tripId) return;
+    if (this.tankbookEnabled()) await this.loadTankbook();
+    if (request === this.detailRequest && this.openTripId === tripId) this.detail = detail;
   }
   private tankbookEnabled() { return orderedJournalModules(this.config.modules, this.config.module_order).includes("tankbook"); }
+  private async loadTankbook() {
+    if (!this.hass) return;
+    const context = this.tankbookContext;
+    const request = ++this.tankbookRequest;
+    const snapshot = await listTankbook(this.hass, this.vehicleId);
+    if (context === this.tankbookContext && request === this.tankbookRequest) this.tankbook = snapshot;
+  }
   private editTankEvent(event: TankEvent) {
-    this.tankbookEditingId = event.id;
+    if (this.tankbookSaving) return;
+    this.tankbookEditing = event;
     this.tankbookExpenseId = event.expense_id ?? "";
-    this.tankbookForm = { occurred_at: event.occurred_at.slice(0, 16), fuel_type: event.fuel_type, liters: String(event.liters), price_per_liter: event.price_per_liter == null ? "" : String(event.price_per_liter), amount_minor: event.amount_minor == null ? "" : String(event.amount_minor / 100), odometer_km: event.odometer_km == null ? "" : String(event.odometer_km), fill_level: event.fill_level, station: event.station ?? "", note: event.note ?? "" };
+    this.tankbookForm = {
+      occurred_at: localTankTime(new Date(event.occurred_at)), fuel_type: event.fuel_type, liters: String(event.liters),
+      price_per_liter: event.price_per_liter == null ? "" : String(event.price_per_liter),
+      amount_minor: event.amount_minor == null ? "" : String(event.amount_minor / 100),
+      odometer_km: event.odometer_km == null ? "" : String(event.odometer_km),
+      fill_level: event.fill_level, station: event.station ?? "", note: event.note ?? "",
+    };
+    this.tankbookIssue = undefined;
     this.requestUpdate();
   }
   private resetTankEventForm() {
-    this.tankbookEditingId = "";
+    this.tankbookEditing = undefined;
     this.tankbookExpenseId = "";
-    this.tankbookForm = { occurred_at: new Date().toISOString().slice(0, 16), fuel_type: "diesel", liters: "", price_per_liter: "", amount_minor: "", odometer_km: "", fill_level: "unknown", station: "", note: "" };
+    this.tankbookForm = newTankbookForm();
+    this.tankbookIssue = undefined;
+    this.tankbookStatus = "";
   }
-  private async saveTankEvent() {
-    if (!this.hass || this.tankbookSaving || !this.tankbookForm.occurred_at) return;
-    this.tankbookSaving = true; this.requestUpdate();
-    const liters = parseLocalizedDecimal(this.tankbookForm.liters);
-    const price = this.tankbookForm.price_per_liter ? parseLocalizedDecimal(this.tankbookForm.price_per_liter) : null;
-    const amount = this.tankbookForm.amount_minor ? parseLocalizedDecimal(this.tankbookForm.amount_minor) : null;
-    const odometer = this.tankbookForm.odometer_km ? parseLocalizedDecimal(this.tankbookForm.odometer_km) : null;
-    if (liters === null || liters <= 0 || (this.tankbookForm.price_per_liter && price === null) || (this.tankbookForm.amount_minor && amount === null) || (this.tankbookForm.odometer_km && odometer === null)) { this.tankbookSaving = false; this.error = messages(this.hass).amountInvalid; this.requestUpdate(); return; }
-    const data: Record<string, unknown> = { occurred_at: new Date(this.tankbookForm.occurred_at).toISOString(), fuel_type: this.tankbookForm.fuel_type, liters, fill_level: this.tankbookForm.fill_level, price_per_liter: price ?? undefined, amount_minor: amount == null ? undefined : Math.round(amount * 100), odometer_km: odometer ?? undefined, station: this.tankbookForm.station.trim() || undefined, note: this.tankbookForm.note.trim() || undefined, expense_id: this.tankbookExpenseId || undefined };
+  private changeTankField(field: keyof TankbookForm, event: Event) {
+    const input = event.currentTarget as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+    this.tankbookForm[field] = input.value;
+    if (this.tankbookIssue) {
+      this.tankbookIssue = undefined;
+      this.requestUpdate();
+    }
+  }
+  private tankbookError(message: string, field?: keyof TankbookForm, confirmAmount = false) {
+    this.tankbookIssue = { message, field, confirmAmount };
+    this.requestUpdate();
+  }
+  private async refreshSavedTankbook() {
+    if (this.tankbookStatus === "refreshing") return;
+    const context = this.tankbookContext;
+    this.tankbookStatus = "refreshing";
+    this.requestUpdate();
     try {
-      if (this.tankbookEditingId) await updateTankEvent(this.hass, this.vehicleId, this.tankbookEditingId, data);
-      else await createTankEvent(this.hass, this.vehicleId, data);
-      this.tankbook = await listTankbook(this.hass, this.vehicleId);
-      this.resetTankEventForm();
-    } catch (error) { this.error = error instanceof Error ? error.message : messages(this.hass).loadError; }
-    finally { this.tankbookSaving = false; this.requestUpdate(); }
+      await this.loadTankbook();
+      if (context === this.tankbookContext) this.tankbookStatus = "saved";
+    } catch {
+      if (context === this.tankbookContext) this.tankbookStatus = "refresh-failed";
+    } finally { this.requestUpdate(); }
+  }
+  private async saveTankEvent(confirmAmountDifference = false) {
+    if (this.tankbookSaving || this.tankbookStatus === "refreshing") return;
+    if (confirmAmountDifference && !this.tankbookIssue?.confirmAmount) return;
+    const hass = this.hass;
+    const text = tankbookFormMessages(hass);
+    if (!hass) return this.tankbookError(text.errors.disconnected);
+
+    const form = this.tankbookForm;
+    const date = new Date(form.occurred_at);
+    if (!Number.isFinite(date.getTime()) || localTankTime(date) !== form.occurred_at) {
+      return this.tankbookError(text.dateError, "occurred_at");
+    }
+    const liters = parseLocalizedDecimal(form.liters);
+    const price = parseLocalizedDecimal(form.price_per_liter);
+    const amount = parseLocalizedDecimal(form.amount_minor);
+    const amountMinor = amount === null ? null : Math.round(amount * 100);
+    const odometer = parseLocalizedDecimal(form.odometer_km);
+    if (liters === null || liters <= 0) return this.tankbookError(text.litersError, "liters");
+    if (form.price_per_liter.trim() && price === null) return this.tankbookError(text.priceError, "price_per_liter");
+    if (form.amount_minor.trim() &&
+        (amountMinor === null || !Number.isSafeInteger(amountMinor) || amountMinor / 100 !== amount)) {
+      return this.tankbookError(text.amountError, "amount_minor");
+    }
+    if (form.odometer_km.trim() && odometer === null) return this.tankbookError(text.odometerError, "odometer_km");
+
+    const original = this.tankbookEditing;
+    const occurredAt = original && localTankTime(new Date(original.occurred_at)) === form.occurred_at
+      ? original.occurred_at : date.toISOString();
+    const data = {
+      occurred_at: occurredAt, fuel_type: form.fuel_type, liters, fill_level: form.fill_level,
+      price_per_liter: price, amount_minor: amountMinor, odometer_km: odometer,
+      station: form.station.trim() || null, note: form.note.trim() || null,
+      expense_id: this.tankbookExpenseId || null,
+      ...(confirmAmountDifference ? { confirm_amount_difference: true } : {}),
+    };
+    const context = this.tankbookContext;
+    this.tankbookIssue = undefined;
+    this.tankbookStatus = "";
+    this.tankbookSaving = true;
+    this.requestUpdate();
+    try {
+      if (original) await updateTankEvent(hass, this.vehicleId, original.id, data);
+      else await createTankEvent(hass, this.vehicleId, data);
+    } catch (error) {
+      if (context !== this.tankbookContext) return;
+      const failure = error as { code?: string | number; message?: string } | null;
+      const code = String(failure?.code ?? failure?.message ?? "");
+      if (code === "tankbook_values_inconsistent" && price !== null && amountMinor !== null) {
+        const expected = new Intl.NumberFormat(hass.locale?.language, { style: "currency", currency: "EUR" }).format(liters * price);
+        this.tankbookError(text.difference(expected, formatMoneyMinor(amountMinor, "EUR", hass)), "amount_minor", true);
+      } else {
+        const validation = {
+          timestamp_invalid: [text.dateError, "occurred_at"],
+          timestamp_must_be_utc: [text.dateError, "occurred_at"],
+          tankbook_timestamp_invalid: [text.dateError, "occurred_at"],
+          tankbook_liters_invalid: [text.litersError, "liters"],
+          tankbook_liters_required: [text.litersError, "liters"],
+          tankbook_price_per_liter_invalid: [text.priceError, "price_per_liter"],
+          tankbook_amount_minor_invalid: [text.amountError, "amount_minor"],
+          tankbook_odometer_invalid: [text.odometerError, "odometer_km"],
+          tankbook_fuel_type_invalid: [text.errors.tankbook_fuel_type_invalid, "fuel_type"],
+          tankbook_fill_level_invalid: [text.errors.tankbook_fill_level_invalid, "fill_level"],
+        } satisfies Record<string, [string, keyof TankbookForm]>;
+        const fieldError = validation[code as keyof typeof validation];
+        if (fieldError) this.tankbookError(fieldError[0], fieldError[1]);
+        else if (code === "1" || code === "3" || code === "connection_lost") this.tankbookError(text.errors.disconnected);
+        else this.tankbookError(Object.hasOwn(text.errors, code) ? text.errors[code as keyof typeof text.errors] : text.saveError);
+      }
+      return;
+    } finally {
+      if (context === this.tankbookContext) {
+        this.tankbookSaving = false;
+        this.requestUpdate();
+      }
+    }
+    if (context !== this.tankbookContext) return;
+    this.resetTankEventForm();
+    await this.refreshSavedTankbook();
   }
   private async openFuelImportDialog() {
-    if (!this.hass || this.fuelImportDialogOpen) return;
+    if (!this.hass || this.fuelImportDialogOpen || this.tankbookSaving) return;
     this.fuelImportDialogOpen = true; this.fuelExpenses = []; this.requestUpdate();
     try { this.fuelExpenses = await listFuelExpenses(this.hass, this.vehicleId); }
     catch (error) { this.error = error instanceof Error ? error.message : messages(this.hass).loadError; this.fuelImportDialogOpen = false; }
@@ -180,17 +306,18 @@ export class JournalCard extends TravelCard {
     const date = expense.occurred_on || expense.occurred_at.slice(0, 10);
     const time = expense.occurred_time || expense.occurred_at.slice(11, 16);
     this.tankbookExpenseId = expense.id;
+    this.tankbookIssue = undefined;
     this.tankbookForm = { occurred_at: `${date}T${time}`, fuel_type: "other", liters: expense.fuel_liters == null ? "" : String(expense.fuel_liters), price_per_liter: expense.fuel_price_per_liter == null ? "" : String(expense.fuel_price_per_liter), amount_minor: String(expense.amount_minor / 100), odometer_km: expense.odometer_km == null ? "" : String(expense.odometer_km), fill_level: "unknown", station: "", note: expense.note ?? "" };
     this.closeFuelImportDialog();
   }
   private async unlinkTankEventLink(event: TankEvent) {
-    if (!this.hass || !event.expense_id || !window.confirm("Verknüpfung zwischen Kosten und Tankbuch wirklich lösen?")) return;
-    try { await unlinkTankEvent(this.hass, this.vehicleId, event.id); this.tankbook = await listTankbook(this.hass, this.vehicleId); this.tankbookExpenseId = ""; this.requestUpdate(); }
+    if (!this.hass || this.tankbookSaving || !event.expense_id || !window.confirm("Verknüpfung zwischen Kosten und Tankbuch wirklich lösen?")) return;
+    try { await unlinkTankEvent(this.hass, this.vehicleId, event.id); await this.loadTankbook(); this.tankbookExpenseId = ""; this.requestUpdate(); }
     catch (error) { this.error = error instanceof Error ? error.message : messages(this.hass).loadError; this.requestUpdate(); }
   }
   private async removeTankEvent(event: TankEvent) {
-    if (!this.hass || !window.confirm(`Tankvorgang vom ${formatDateTime(event.occurred_at, this.hass)} löschen?`)) return;
-    try { await deleteTankEvent(this.hass, this.vehicleId, event.id); this.tankbook = await listTankbook(this.hass, this.vehicleId); if (this.tankbookEditingId === event.id) this.resetTankEventForm(); this.requestUpdate(); } catch (error) { this.error = error instanceof Error ? error.message : messages(this.hass).loadError; this.requestUpdate(); }
+    if (!this.hass || this.tankbookSaving || !window.confirm(`Tankvorgang vom ${formatDateTime(event.occurred_at, this.hass)} löschen?`)) return;
+    try { await deleteTankEvent(this.hass, this.vehicleId, event.id); await this.loadTankbook(); if (this.tankbookEditing?.id === event.id) this.resetTankEventForm(); this.requestUpdate(); } catch (error) { this.error = error instanceof Error ? error.message : messages(this.hass).loadError; this.requestUpdate(); }
   }
   private async openTrip(tripId = this.selectedTripId) {
     if (!tripId || !this.overview?.trips.some((trip) => trip.id === tripId)) return;
@@ -294,6 +421,65 @@ export class JournalCard extends TravelCard {
     if (!current.open) return;
     this.shadowRoot?.querySelectorAll<HTMLDetailsElement>(".journal-section details").forEach((details) => { if (details !== current) details.open = false; });
   }
+  private renderTankbookForm(lang: ReturnType<typeof messages>) {
+    const text = tankbookFormMessages(this.hass);
+    const issue = this.tankbookIssue;
+    const busy = this.tankbookSaving || this.tankbookStatus === "refreshing";
+    const invalid = (field: keyof TankbookForm) => issue?.field === field;
+    const input = (field: keyof TankbookForm, label: string, type = "text", decimal = false, required = false) => html`
+      <label>${label}
+        <input name=${field} type=${type} inputmode=${decimal ? "decimal" : "text"} ?required=${required}
+          .value=${live(this.tankbookForm[field])} aria-invalid=${invalid(field)}
+          aria-describedby=${invalid(field) ? "tankbook-issue" : ""}
+          @input=${(event: Event) => this.changeTankField(field, event)}>
+      </label>`;
+    return html`
+      <form class="tankbook-form" novalidate @submit=${(event: SubmitEvent) => { event.preventDefault(); void this.saveTankEvent(); }}>
+        <fieldset class="form-grid" ?disabled=${busy}>
+          <div class="actions full-width">
+            <button type="button" class="secondary" @click=${() => void this.openFuelImportDialog()}>${text.importCost}</button>
+            ${this.tankbookExpenseId ? html`<span class="muted">${text.imported}</span>` : ""}
+          </div>
+          ${input("occurred_at", text.dateTime, "datetime-local", false, true)}
+          <label>${text.fuel}
+            <select name="fuel_type" .value=${live(this.tankbookForm.fuel_type)} aria-invalid=${invalid("fuel_type")}
+              aria-describedby=${invalid("fuel_type") ? "tankbook-issue" : ""}
+              @change=${(event: Event) => this.changeTankField("fuel_type", event)}>
+              <option value="diesel">Diesel</option><option value="adblue">AdBlue</option><option value="other">${text.other}</option>
+            </select>
+          </label>
+          ${input("liters", text.liters, "text", true, true)}
+          <label>${text.fill}
+            <select name="fill_level" .value=${live(this.tankbookForm.fill_level)} aria-invalid=${invalid("fill_level")}
+              aria-describedby=${invalid("fill_level") ? "tankbook-issue" : ""}
+              @change=${(event: Event) => this.changeTankField("fill_level", event)}>
+              <option value="full">${text.full}</option><option value="partial">${text.partial}</option><option value="unknown">${text.unknown}</option>
+            </select>
+          </label>
+          ${input("odometer_km", text.odometer, "text", true)}
+          ${input("price_per_liter", text.price, "text", true)}
+          ${input("amount_minor", text.amount, "text", true)}
+          ${input("station", text.station)}
+          <label class="full-width">${text.note}
+            <textarea name="note" .value=${live(this.tankbookForm.note)} @input=${(event: Event) => this.changeTankField("note", event)}></textarea>
+          </label>
+          ${issue ? html`<p id="tankbook-issue" class="error full-width" role="alert">${issue.message}</p>` : ""}
+          <div class="actions full-width">
+            <button type="submit">${this.tankbookEditing ? text.edit : text.add}</button>
+            ${issue?.confirmAmount ? html`<button type="button" data-action="confirm-amount" @click=${() => void this.saveTankEvent(true)}>${text.confirmAmount}</button>` : ""}
+            ${this.tankbookEditing ? html`<button type="button" class="secondary" @click=${() => { this.resetTankEventForm(); this.requestUpdate(); }}>${lang.cancel}</button>` : ""}
+          </div>
+        </fieldset>
+        <div class="tankbook-status" role="status">
+          ${this.tankbookSaving ? lang.saving : ""}
+          ${this.tankbookStatus === "saved" ? text.saved : ""}
+          ${this.tankbookStatus === "refreshing" ? `${text.saved} ${text.refreshing}` : ""}
+          ${this.tankbookStatus === "refresh-failed" ? text.refreshError : ""}
+        </div>
+        ${this.tankbookStatus === "refresh-failed" ? html`
+          <button type="button" class="secondary" data-action="refresh-tankbook" @click=${() => void this.refreshSavedTankbook()}>${text.refresh}</button>` : ""}
+      </form>`;
+  }
   private renderTankbook(lang: ReturnType<typeof messages>) {
     const events = this.tankbook?.events ?? [];
     const intervals = this.tankbook?.consumption?.intervals?.diesel ?? [];
@@ -301,7 +487,7 @@ export class JournalCard extends TravelCard {
     const qualityLabel = (quality: string) => quality === "measured" ? "gemessen" : quality === "estimated" ? "geschätzt" : quality === "incomplete" ? "unvollständig" : "nicht berechenbar";
     const sourceLabel = (source: string) => english ? (source === "odometer" ? "Distance from odometer" : source === "gps_drives" ? "Distance from GPS drives" : source === "gps_drives_incomplete" ? "GPS drives · incomplete coverage" : "No GPS driving distance") : source === "odometer" ? "Strecke aus Kilometerständen" : source === "gps_drives" ? "Strecke aus GPS-Fahrten" : source === "gps_drives_incomplete" ? "GPS-Fahrten · Abdeckung unvollständig" : "Keine GPS-Fahrstrecke";
     const qualityText = (quality: string) => english ? (quality === "measured" ? "measured" : quality === "estimated" ? "estimated" : quality === "incomplete" ? "incomplete" : "not calculable") : qualityLabel(quality);
-    return html`<div class="tankbook"><form class="form-grid tankbook-form" @submit=${(event: SubmitEvent) => { event.preventDefault(); void this.saveTankEvent(); }}><div class="actions full-width"><button type="button" class="secondary" @click=${() => void this.openFuelImportDialog()}>Aus Kosten übernehmen</button>${this.tankbookExpenseId ? html`<span class="muted">Aus Kosten übernommen</span>` : ""}</div><label>Datum/Zeit<input type="datetime-local" .value=${this.tankbookForm.occurred_at} @input=${(event: Event) => this.tankbookForm.occurred_at = (event.currentTarget as HTMLInputElement).value} required></label><label>Betriebsstoff<select .value=${this.tankbookForm.fuel_type} @change=${(event: Event) => this.tankbookForm.fuel_type = (event.currentTarget as HTMLSelectElement).value}><option value="diesel">Diesel</option><option value="adblue">AdBlue</option><option value="other">Sonstiges</option></select></label><label>Liter<input type="text" inputmode="decimal" .value=${this.tankbookForm.liters} @input=${(event: Event) => this.tankbookForm.liters = (event.currentTarget as HTMLInputElement).value} required></label><label>Füllstand<select .value=${this.tankbookForm.fill_level} @change=${(event: Event) => this.tankbookForm.fill_level = (event.currentTarget as HTMLSelectElement).value}><option value="full">Volltankung</option><option value="partial">Teilbetankung</option><option value="unknown">Unbekannt</option></select></label><label>Kilometerstand<input type="text" inputmode="decimal" .value=${this.tankbookForm.odometer_km} @input=${(event: Event) => this.tankbookForm.odometer_km = (event.currentTarget as HTMLInputElement).value}></label><label>Preis/Liter<input type="text" inputmode="decimal" .value=${this.tankbookForm.price_per_liter} @input=${(event: Event) => this.tankbookForm.price_per_liter = (event.currentTarget as HTMLInputElement).value}></label><label>Gesamtbetrag €<input type="text" inputmode="decimal" .value=${this.tankbookForm.amount_minor} @input=${(event: Event) => this.tankbookForm.amount_minor = (event.currentTarget as HTMLInputElement).value}></label><label>Tankstelle<input .value=${this.tankbookForm.station} @input=${(event: Event) => this.tankbookForm.station = (event.currentTarget as HTMLInputElement).value}></label><label class="full-width">Bemerkung<textarea .value=${this.tankbookForm.note} @input=${(event: Event) => this.tankbookForm.note = (event.currentTarget as HTMLTextAreaElement).value}></textarea></label><div class="actions full-width"><button type="submit" ?disabled=${this.tankbookSaving}>${this.tankbookEditingId ? "Tankvorgang aktualisieren" : "Tankvorgang hinzufügen"}</button>${this.tankbookEditingId ? html`<button type="button" class="secondary" @click=${() => { this.resetTankEventForm(); this.requestUpdate(); }}>Abbrechen</button>` : ""}</div></form><p class="muted">Tankausgaben werden nicht automatisch als neue Kosten gebucht. Heizungsverbrauch: unbekannt, solange keine belastbaren Webasto-Daten hinterlegt sind.</p>${intervals.map((interval: ConsumptionInterval) => { const diagnostic = tankbookDiagnostic(interval.note, this.hass, interval.combined_l_per_100km != null); return html`<article class="tankbook-interval"><strong>${interval.combined_l_per_100km == null ? (english ? "Consumption not reliably calculable" : "Verbrauch nicht zuverlässig berechenbar") : `${english ? "Estimated combined consumption" : "Geschätzter kombinierter Verbrauch"}: ${formatDecimal(interval.combined_l_per_100km, 2, this.hass)} l/100 km`}</strong><span>${sourceLabel(interval.distance_source)} · ${qualityText(interval.quality)}</span><span>${english ? "Measured diesel quantity" : "Gemessene Dieselmenge"}: ${formatDecimal(interval.liters, 3, this.hass)} l · ${interval.distance_km == null ? (english ? "No sufficient GPS distance" : "Keine ausreichende GPS-Strecke") : `${english ? "Distance" : "Strecke"}: ${formatDecimal(interval.distance_km, 1, this.hass)} km`} · ${interval.heater_quality === "unknown" ? (english ? "Heating consumption unknown" : "Heizungsverbrauch unbekannt") : (english ? "Heating consumption estimated" : "Heizungsverbrauch geschätzt")}</span>${diagnostic ? html`<span class="muted">${diagnostic.prefix}: ${diagnostic.text}</span>` : ""}</article>`; })}<div class="tankbook-events">${events.map((event) => html`<article class="tankbook-event"><div><strong>${event.fuel_type === "diesel" ? "Diesel" : event.fuel_type === "adblue" ? "AdBlue" : "Sonstiges"} · ${formatDecimal(event.liters, 3, this.hass)} l</strong><span>${formatDateTime(event.occurred_at, this.hass)} · ${event.fill_level === "full" ? "Volltankung" : event.fill_level === "partial" ? "Teilbetankung" : "Füllstand unbekannt"}</span><span>${event.odometer_km == null ? "Kilometerstand fehlt" : `${formatDecimal(event.odometer_km, 1, this.hass)} km`}${event.amount_minor == null ? " · Belegbetrag fehlt" : ` · ${formatMoneyMinor(event.amount_minor, "EUR", this.hass)}`}</span>${event.expense_id ? html`<span>Aus Kosten übernommen</span>` : ""}</div><span class="actions"><button type="button" class="secondary" data-action="edit" @click=${() => this.editTankEvent(event)}>Bearbeiten</button>${event.expense_id ? html`<button type="button" class="secondary" data-action="unlink" @click=${() => void this.unlinkTankEventLink(event)}>Verknüpfung lösen</button>` : ""}<button type="button" class="danger" data-action="delete" @click=${() => void this.removeTankEvent(event)}>Löschen</button></span></article>`)}</div>${this.renderFuelImportDialog()}</div>`;
+    return html`<div class="tankbook">${this.renderTankbookForm(lang)}<p class="muted">Tankausgaben werden nicht automatisch als neue Kosten gebucht. Heizungsverbrauch: unbekannt, solange keine belastbaren Webasto-Daten hinterlegt sind.</p>${intervals.map((interval: ConsumptionInterval) => { const diagnostic = tankbookDiagnostic(interval.note, this.hass, interval.combined_l_per_100km != null); return html`<article class="tankbook-interval"><strong>${interval.combined_l_per_100km == null ? (english ? "Consumption not reliably calculable" : "Verbrauch nicht zuverlässig berechenbar") : `${english ? "Estimated combined consumption" : "Geschätzter kombinierter Verbrauch"}: ${formatDecimal(interval.combined_l_per_100km, 2, this.hass)} l/100 km`}</strong><span>${sourceLabel(interval.distance_source)} · ${qualityText(interval.quality)}</span><span>${english ? "Measured diesel quantity" : "Gemessene Dieselmenge"}: ${formatDecimal(interval.liters, 3, this.hass)} l · ${interval.distance_km == null ? (english ? "No sufficient GPS distance" : "Keine ausreichende GPS-Strecke") : `${english ? "Distance" : "Strecke"}: ${formatDecimal(interval.distance_km, 1, this.hass)} km`} · ${interval.heater_quality === "unknown" ? (english ? "Heating consumption unknown" : "Heizungsverbrauch unbekannt") : (english ? "Heating consumption estimated" : "Heizungsverbrauch geschätzt")}</span>${diagnostic ? html`<span class="muted">${diagnostic.prefix}: ${diagnostic.text}</span>` : ""}</article>`; })}<div class="tankbook-events">${events.map((event) => html`<article class="tankbook-event"><div><strong>${event.fuel_type === "diesel" ? "Diesel" : event.fuel_type === "adblue" ? "AdBlue" : "Sonstiges"} · ${formatDecimal(event.liters, 3, this.hass)} l</strong><span>${formatDateTime(event.occurred_at, this.hass)} · ${event.fill_level === "full" ? "Volltankung" : event.fill_level === "partial" ? "Teilbetankung" : "Füllstand unbekannt"}</span><span>${event.odometer_km == null ? "Kilometerstand fehlt" : `${formatDecimal(event.odometer_km, 1, this.hass)} km`}${event.amount_minor == null ? " · Belegbetrag fehlt" : ` · ${formatMoneyMinor(event.amount_minor, "EUR", this.hass)}`}</span>${event.expense_id ? html`<span>Aus Kosten übernommen</span>` : ""}</div><span class="actions"><button type="button" class="secondary" data-action="edit" @click=${() => this.editTankEvent(event)}>Bearbeiten</button>${event.expense_id ? html`<button type="button" class="secondary" data-action="unlink" @click=${() => void this.unlinkTankEventLink(event)}>Verknüpfung lösen</button>` : ""}<button type="button" class="danger" data-action="delete" @click=${() => void this.removeTankEvent(event)}>Löschen</button></span></article>`)}</div>${this.renderFuelImportDialog()}</div>`;
   }
   private renderFuelImportDialog() {
     return html`<dialog class="fuel-import-dialog" @cancel=${(event: Event) => { event.preventDefault(); this.closeFuelImportDialog(); }}><form @submit=${(event: SubmitEvent) => event.preventDefault()}><h3>Aus Kosten übernehmen</h3><p class="muted">Vorhandene Kraftstoffausgaben des Fahrzeugs. Bereits übernommene Einträge sind sichtbar, aber nicht erneut auswählbar.</p><div class="fuel-expense-list">${this.fuelExpenses.length ? this.fuelExpenses.map((expense) => html`<article><div><strong>${expense.occurred_on || expense.occurred_at.slice(0, 10)}${expense.occurred_time ? ` · ${expense.occurred_time}` : ""}</strong><span>${expense.fuel_liters == null ? "Liter fehlen" : `${expense.fuel_liters.toFixed(3)} l`} · ${expense.fuel_price_per_liter == null ? "Literpreis fehlt" : `${expense.fuel_price_per_liter.toFixed(3)} €/l`} · ${(expense.amount_minor / 100).toFixed(2)} €</span><span>${expense.note || ""}${expense.tank_event_id ? " · Bereits übernommen" : ""}</span></div><button type="button" ?disabled=${Boolean(expense.tank_event_id)} @click=${() => this.importFuelExpense(expense)}>${expense.tank_event_id ? "Bereits übernommen" : "Übernehmen"}</button></article>`) : html`<p class="muted">Keine Kraftstoffausgaben gefunden.</p>`}</div><div class="dialog-actions"><button type="button" class="secondary" @click=${() => this.closeFuelImportDialog()}>Abbrechen</button></div></form></dialog>`;
@@ -318,7 +504,6 @@ export class JournalCard extends TravelCard {
       tankbook: [lang.module_tankbook ?? "Fuel log", "⛽"],
     };
     const [title, icon] = labels[module];
-    if (module === "tankbook") return this.section(title, icon, counts[module], this.renderTankbook(lang));
     const values: Record<string, unknown> = content;
     return this.section(title, icon, counts[module], values[module]);
   }
@@ -428,7 +613,11 @@ JournalCard.styles = [TravelCard.styles, css`
   .fuel-expense-list article { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:10px; border-radius:9px; background:var(--secondary-background-color); }
   .fuel-expense-list article > div { display:grid; gap:3px; min-width:0; }
   .fuel-expense-list span { color:var(--secondary-text-color); overflow-wrap:anywhere; }
-  .tankbook-form { padding:12px; border:1px solid var(--divider-color); border-radius:10px; }
+  .tankbook-form { display:grid; gap:8px; padding:12px; border:1px solid var(--divider-color); border-radius:10px; }
+  .tankbook-form fieldset { border:0; padding:0; margin:0; min-width:0; }
+  .tankbook-form [aria-invalid="true"] { border-color:var(--error-color,#c62828); }
+  .tankbook-form .tankbook-status:empty { display:none; }
+  .tankbook-form .actions button { white-space:normal; }
   .tankbook-event, .tankbook-interval { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:10px; margin-top:7px; border-radius:9px; background:var(--secondary-background-color); }
   .tankbook-event > div, .tankbook-interval { display:grid; gap:3px; min-width:0; }
   .tankbook-event span, .tankbook-interval span { color:var(--secondary-text-color); font-size:.88em; overflow-wrap:anywhere; }

@@ -209,6 +209,35 @@ class TankbookTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "tankbook_values_inconsistent"):
             normalize_tank_values(60, 2, 100)
 
+    def test_receipt_amount_is_preserved_in_gps_consumption(self):
+        day = datetime(2026, 12, 9, 9, tzinfo=UTC)
+        start = day - timedelta(days=1)
+        self.event(start, liters=50, fill_level="full")
+        self.event(start + timedelta(hours=12), liters=10, fill_level="partial", price=2)
+        with self.store.transaction() as connection:
+            connection.execute(
+                "INSERT INTO drives(id,vehicle_id,started_at,ended_at,distance_m,end_reason,created_at) VALUES(?,?,?,?,?,?,?)",
+                ("gps", "v1", start.isoformat(), day.isoformat(), 500000, "stop", start.isoformat()),
+            )
+        amount = 15652
+        self.assertEqual(normalize_tank_values("79,14", "1,979")[2], 15662)
+        self.assertEqual(normalize_tank_values("79.14", "1.979", amount, confirm_amount_difference=True),
+                         (79.14, 1.979, amount))
+        event_id = self.store.create_tank_event(
+            "v1", day, occurred_at=day, liters="79,14", price_per_liter="1,979",
+            amount_minor=amount, fill_level="full", confirm_amount_difference=True,
+        )
+        snapshot = self.store.tankbook_snapshot("v1")
+        self.assertEqual(snapshot["events"][0]["id"], event_id)
+        interval, = snapshot["consumption"]["intervals"]["diesel"]
+        self.assertEqual(interval["distance_source"], "gps_drives")
+        self.assertEqual(interval["fuel_cost_minor"], 17652)
+        self.assertAlmostEqual(interval["combined_l_per_100km"], 17.828)
+
+    def test_rounding_at_half_cent_requires_matching_paid_amount_or_confirmation(self):
+        self.assertEqual(normalize_tank_values(1, 1.005)[2], 101)
+        with self.assertRaisesRegex(ValueError, "tankbook_values_inconsistent"):
+            normalize_tank_values(1, 1.005, 100)
 
 if __name__ == "__main__":
     unittest.main()

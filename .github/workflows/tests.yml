@@ -421,3 +421,23 @@ jobs:
           NODE
             done
           done
+      - name: Run tankbook save regression on mobile and desktop
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/camper-travel-journal-tank-save-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          sleep 0.3
+          for width in 390 1280; do
+            chromium --headless --no-sandbox --disable-gpu --window-size="${width},900" --virtual-time-budget=20000 \
+              --dump-dom http://127.0.0.1:8765/frontend/tests/browser/tankbook-save.html >/tmp/camper-travel-journal-tank-save-dom.html
+            WIDTH="$width" node - <<'NODE'
+          const html = require('fs').readFileSync('/tmp/camper-travel-journal-tank-save-dom.html', 'utf8');
+          const match = html.match(/<pre id="result">([\s\S]*?)<\/pre>/);
+          if (!match) throw new Error('Tankbook save harness returned no result');
+          const result = JSON.parse(match[1]);
+          if (!result.passed || result.width !== Number(process.env.WIDTH) || result.events !== 3) {
+            throw new Error(JSON.stringify(result));
+          }
+          console.log(JSON.stringify(result));
+          NODE
+          done

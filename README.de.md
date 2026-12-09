@@ -1,6 +1,6 @@
 # Camper Travel Journal – Deutsch
 
-**Version v0.5.0**
+**Version v0.5.1**
 
 Die vollständige deutsche Produktdokumentation steht in der
 [deutschen Haupt-README](README.md).
@@ -12,7 +12,7 @@ Datenbank.
 
 [🇬🇧 English](README.en.md) · [🇩🇪 Deutsche Hauptdokumentation](README.md)
 
-**Version v0.5.0**
+**Version v0.5.1**
 
 Für neue Dashboards wird die zentrale Journal Card empfohlen. Im geöffneten
 Reisekontext stehen Bearbeiten, Fortsetzen, Pausieren, Beenden, Löschen und

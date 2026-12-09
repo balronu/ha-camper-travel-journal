@@ -125,7 +125,7 @@ async def _reverse_geocode(hass: HomeAssistant, runtime, latitude: float, longit
         async with session.get(
             _NOMINATIM_URL,
             params={"lat": f"{round(latitude, 3):.3f}", "lon": f"{round(longitude, 3):.3f}", "format": "jsonv2", "zoom": "10", "addressdetails": "1"},
-            headers={"User-Agent": "Camper Travel Journal/0.5.0"},
+            headers={"User-Agent": "Camper Travel Journal/0.5.1"},
             timeout=5,
         ) as response:
             if response.status != 200:
@@ -736,23 +736,24 @@ if websocket_api is not None:
         vol.Optional("note"): vol.Any(str, None),
         vol.Optional("trip_id"): vol.Any(str, None),
         vol.Optional("expense_id"): vol.Any(str, None),
+        vol.Optional("confirm_amount_difference"): bool,
     }
 
     @websocket_api.websocket_command({**_base("camper_travel_journal/create_tank_event"), **_tank_event_fields})
     @websocket_api.async_response
     async def ws_create_tank_event(hass, connection, msg):
         try:
-            fields = {key: msg[key] for key in ("odometer_km", "fuel_type", "liters", "price_per_liter", "amount_minor", "fill_level", "station", "note", "trip_id", "expense_id") if key in msg}
+            fields = {key: msg[key] for key in ("odometer_km", "fuel_type", "liters", "price_per_liter", "amount_minor", "fill_level", "station", "note", "trip_id", "expense_id", "confirm_amount_difference") if key in msg}
             fields["occurred_at"] = _timestamp(msg["occurred_at"])
             event_id = await _call(hass, msg, "create_tank_event", msg["vehicle_id"], _now(), **fields)
             connection.send_result(msg["id"], {"event_id": event_id})
         except Exception as err: _send_error(connection, msg, err)
 
-    @websocket_api.websocket_command({**_base("camper_travel_journal/update_tank_event"), vol.Required("event_id"): str, vol.Optional("occurred_at"): str, vol.Optional("odometer_km"): vol.Any(vol.Coerce(float), None), vol.Optional("fuel_type"): str, vol.Optional("liters"): vol.Coerce(float), vol.Optional("price_per_liter"): vol.Any(vol.Coerce(float), None), vol.Optional("amount_minor"): vol.Any(vol.Coerce(int), None), vol.Optional("fill_level"): str, vol.Optional("station"): vol.Any(str, None), vol.Optional("note"): vol.Any(str, None), vol.Optional("trip_id"): vol.Any(str, None), vol.Optional("expense_id"): vol.Any(str, None)})
+    @websocket_api.websocket_command({**_base("camper_travel_journal/update_tank_event"), vol.Required("event_id"): str, vol.Optional("occurred_at"): str, vol.Optional("odometer_km"): vol.Any(vol.Coerce(float), None), vol.Optional("fuel_type"): str, vol.Optional("liters"): vol.Coerce(float), vol.Optional("price_per_liter"): vol.Any(vol.Coerce(float), None), vol.Optional("amount_minor"): vol.Any(vol.Coerce(int), None), vol.Optional("fill_level"): str, vol.Optional("station"): vol.Any(str, None), vol.Optional("note"): vol.Any(str, None), vol.Optional("trip_id"): vol.Any(str, None), vol.Optional("expense_id"): vol.Any(str, None), vol.Optional("confirm_amount_difference"): bool})
     @websocket_api.async_response
     async def ws_update_tank_event(hass, connection, msg):
         try:
-            fields = {key: msg[key] for key in ("odometer_km", "fuel_type", "liters", "price_per_liter", "amount_minor", "fill_level", "station", "note", "trip_id", "expense_id") if key in msg}
+            fields = {key: msg[key] for key in ("odometer_km", "fuel_type", "liters", "price_per_liter", "amount_minor", "fill_level", "station", "note", "trip_id", "expense_id", "confirm_amount_difference") if key in msg}
             if "occurred_at" in msg: fields["occurred_at"] = _timestamp(msg["occurred_at"])
             await _call(hass, msg, "update_tank_event", msg["event_id"], _now(), **fields)
             connection.send_result(msg["id"], {"success": True})

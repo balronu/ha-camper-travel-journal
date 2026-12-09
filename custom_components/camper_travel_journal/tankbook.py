@@ -29,7 +29,13 @@ def _decimal(value: Any, field: str, *, allow_zero: bool = True) -> Decimal | No
     return result
 
 
-def normalize_tank_values(liters: Any, price_per_liter: Any = None, amount_minor: Any = None) -> tuple[float, float | None, int | None]:
+def normalize_tank_values(
+    liters: Any,
+    price_per_liter: Any = None,
+    amount_minor: Any = None,
+    *,
+    confirm_amount_difference: bool = False,
+) -> tuple[float, float | None, int | None]:
     """Validate a tank event and derive missing monetary fields safely."""
     liters_d = _decimal(liters, "liters", allow_zero=False)
     price_d = _decimal(price_per_liter, "price_per_liter")
@@ -39,13 +45,14 @@ def normalize_tank_values(liters: Any, price_per_liter: Any = None, amount_minor
     amount_major = None if amount_d is None else amount_d / Decimal("100")
     if liters_d is None:
         raise ValueError("tankbook_liters_required")
-    if amount_major is None and price_d is not None:
-        amount_major = (liters_d * price_d).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    if price_d is not None:
+        expected = (liters_d * price_d).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        if amount_major is None:
+            amount_major = expected
+        elif amount_major != expected and not confirm_amount_difference:
+            raise ValueError("tankbook_values_inconsistent")
     if price_d is None and amount_major is not None:
         price_d = amount_major / liters_d
-    if amount_major is not None and price_d is not None:
-        if abs(liters_d * price_d - amount_major) > Decimal("0.005"):
-            raise ValueError("tankbook_values_inconsistent")
     return (
         float(liters_d),
         None if price_d is None else float(price_d),
