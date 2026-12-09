@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tested stable tag, for example v0.5.0"
+        description: "Existing tested stable tag, for example v0.5.1"
         required: true
         type: string
 
@@ -22,7 +22,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
-          test "$RELEASE_TAG" = "v0.5.0"
+          test "$RELEASE_TAG" = "v0.5.1"
           test "$(git cat-file -t "refs/tags/$RELEASE_TAG")" = tag
           git merge-base --is-ancestor "refs/tags/$RELEASE_TAG^{commit}" origin/main
       - name: Create GitHub stable release

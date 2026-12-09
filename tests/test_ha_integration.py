@@ -110,6 +110,7 @@ else:
             f"/camper_travel_journal/camper-travel-journal.js?v=0.1.0-beta.{version}"
             for version in range(2, 15)
         }
+        stale_urls.add("/camper_travel_journal/camper-travel-journal.js?v=0.5.0")
         for stale in stale_urls:
             add_extra_js_url(hass, stale)
         assert await camper_travel_journal.async_setup(hass, {})
@@ -214,6 +215,58 @@ else:
             "camper_travel_journal/clear_drive_operation",
             "camper_travel_journal/review_trip_stay",
         ]
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+    async def test_tankbook_amount_confirmation_through_home_assistant_websocket(
+        hass, hass_ws_client, enable_custom_integrations
+    ):
+        """A discrepancy does not write until explicitly confirmed."""
+        tracker = "device_tracker.tankbook"
+        hass.states.async_set(tracker, "home", {"latitude": 49.0, "longitude": 7.0})
+        entry = MockConfigEntry(domain=DOMAIN, data=_data(tracker))
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        client = await hass_ws_client(hass)
+
+        async def command(message_id, name, **fields):
+            await client.send_json({
+                "id": message_id, "type": f"{DOMAIN}/{name}",
+                "vehicle_id": entry.entry_id, **fields,
+            })
+            return await client.receive_json()
+
+        data = {
+            "occurred_at": "2026-12-09T10:00:00+01:00", "fuel_type": "diesel",
+            "fill_level": "full", "liters": 79.14, "price_per_liter": 1.979,
+            "amount_minor": 15652,
+        }
+        invalid_date = await command(1, "create_tank_event", **{**data, "occurred_at": "2026-12-09"})
+        assert invalid_date["error"]["code"] == "timestamp_must_be_utc"
+        rejected = await command(2, "create_tank_event", **data)
+        assert rejected["error"]["code"] == "tankbook_values_inconsistent"
+        assert (await command(3, "list_tankbook"))["result"]["events"] == []
+
+        confirmed = await command(4, "create_tank_event", **data, confirm_amount_difference=True)
+        assert confirmed["success"]
+        event_id = confirmed["result"]["event_id"]
+        duplicate = await command(5, "create_tank_event", **data, confirm_amount_difference=True)
+        assert duplicate["error"]["code"] == "tankbook_duplicate"
+
+        [event] = (await command(6, "list_tankbook"))["result"]["events"]
+        assert event["occurred_at"] == "2026-12-09T09:00:00+00:00"
+        assert (event["liters"], event["price_per_liter"], event["amount_minor"]) == (79.14, 1.979, 15652)
+        assert all(event[key] is None for key in ("odometer_km", "station", "note", "expense_id", "trip_id"))
+        rejected_edit = await command(7, "update_tank_event", event_id=event_id, amount_minor=15500)
+        assert rejected_edit["error"]["code"] == "tankbook_values_inconsistent"
+        confirmed_edit = await command(
+            8, "update_tank_event", event_id=event_id, amount_minor=15500,
+            fill_level="partial", confirm_amount_difference=True,
+        )
+        assert confirmed_edit["success"]
+        note_edit = await command(9, "update_tank_event", event_id=event_id, note="Rabatt")
+        assert note_edit["success"]
+        [edited] = (await command(10, "list_tankbook"))["result"]["events"]
+        assert (edited["fill_level"], edited["amount_minor"], edited["note"]) == ("partial", 15500, "Rabatt")
         assert await hass.config_entries.async_unload(entry.entry_id)
 
     async def test_drive_management_websocket_workflows(hass, hass_ws_client, enable_custom_integrations):
