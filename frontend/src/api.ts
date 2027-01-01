@@ -21,7 +21,7 @@ export type TripSuggestions = { drives: Drive[]; stays: StopSuggestion[]; matchi
   free_count: number; free_distance_m: number; stay_count: number; limit: number; drive_offset: number; stay_offset: number;
   period: "future" | "current" | "past"; gps_present: boolean; recording_active: boolean; time_zone: string;
 };
-export type StayReview = "fuel_stop" | "destination" | "break_stop" | "place" | "overnight" | "pause" | "dismiss";
+export type StayReview = "disposal_stop" | "fuel_stop" | "destination" | "break_stop" | "place" | "overnight" | "pause" | "dismiss";
 export type InterruptionPlaceCandidate = { id: string; name: string; place_type: string; stop_type: string; place_kind?: string | null; arrived_at?: string | null; departed_at?: string | null };
 export type TripInterruption = { id: string; status: "unassigned" | "stop" | "overnight" | "pause" | "ignored"; previous_drive_id: string; next_drive_id: string; started_at: string; ended_at: string; duration_seconds: number; previous_end_point?: { recorded_at: string; latitude: number; longitude: number } | null; next_start_point?: { recorded_at: string; latitude: number; longitude: number } | null; existing_place_id?: string | null; existing_places?: InterruptionPlaceCandidate[] };
 export type Expense = { place_id?: string | null; stay_id?: string | null; place_name?: string; id: string; trip_id?: string; category: string; amount_minor: number; currency: string; occurred_at: string; occurred_on?: string | null; occurred_time?: string | null; created_at?: string; note?: string | null; fuel_liters?: number | null; fuel_price_per_liter?: number | null; odometer_km?: number | null; tank_event_id?: string | null; trip_title?: string | null; services?: string[] };
