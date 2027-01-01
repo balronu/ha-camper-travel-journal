@@ -8,6 +8,13 @@
 const result = document.querySelector("#result");
 const trip = { id: "trip-1", title: "Länderspiel Deutschland – Japan", description: "", destination: "Bremen", status: "active", started_at: "2026-10-13T12:00:00Z", start_date: "2026-10-13", end_date: "2026-10-14" };
 const snapshot = { trips: [trip], drives: [{ id: "d1", started_at: "2026-10-13T08:00:00Z", ended_at: "2026-10-13T10:00:00Z", distance_m: 1118700, trip_id: trip.id, assignment_status: "assigned" }, { id: "d2", started_at: "2026-10-13T11:00:00Z", ended_at: "2026-10-13T12:00:00Z", distance_m: 0, trip_id: trip.id, assignment_status: "assigned" }, { id: "d3", started_at: "2026-10-14T08:00:00Z", ended_at: "2026-10-14T10:00:00Z", distance_m: 0, trip_id: trip.id, assignment_status: "assigned" }], stops: [{ id: "overnight", name: "Reisemobilstellplatz am Kuhhirten", occurred_at: "2026-10-13T20:00:00Z", arrived_at: "2026-10-13T20:00:00Z", place_type: "rv_site", place_kind: "rv_site", stop_type: "rv_site", confirmed: true }], expenses: [], expense_summary: { total_minor: 24892, currency: "EUR", mixed_currency: false } };
+for (const kind of ["destination", "break_stop", "overnight", "fuel_stop"]) {
+  for (const n of [2,1]) {
+    const time = "2026-10-1" + n + "T12:00:00Z";
+    snapshot.stops.push({id:kind+n, name:kind+n, place_type:kind, occurred_at:time, arrived_at:time, confirmed:true});
+  }
+}
+snapshot.stops.push({id:"unconfirmed", name:"Pending", place_type:"destination", occurred_at:trip.started_at, confirmed:false});
 const connection = { async sendMessagePromise(message) { if (message.type !== "camper_travel_journal/list") throw new Error(`unexpected ${message.type}`); return message.trip_id ? snapshot : { ...snapshot, drives: [], stops: [] }; } };
 const hass = { connection, locale: { language: "de-DE" } };
 await import("/custom_components/camper_travel_journal/frontend/camper-travel-journal.js");
@@ -24,13 +31,21 @@ const grid = card.shadowRoot.querySelector(".metric-grid");
 const metrics = [...card.shadowRoot.querySelectorAll(".metric-grid > div")];
 const hostRect = card.shadowRoot.querySelector("ha-card")?.getBoundingClientRect();
 const labels = metrics.map((metric) => ({ text: metric.querySelector("span")?.textContent?.trim(), rect: metric.querySelector("span")?.getBoundingClientRect(), card: metric.getBoundingClientRect() }));
+const ordered = [["break","break_stop"],["overnight","overnight"],["destination","destination"],["fuel","fuel_stop"]].every(([key,kind]) => {
+  const section = card.shadowRoot.querySelector('.stop-overview [data-kind="' + key + '"]');
+  const items = [...(section?.querySelectorAll("li") ?? [])];
+  return items.length === (key === "overnight" ? 3 : 2) &&
+    [1,2].every(n => items[n-1].querySelector(".stop-index").textContent === String(n) &&
+      items[n-1].querySelector("b").textContent === kind+n);
+});
 result.textContent = JSON.stringify({
+  ordered,
   viewport: window.innerWidth,
   metricCount: metrics.length,
   values: metrics.map((metric) => metric.querySelector("strong")?.textContent?.trim()),
   labelsInsideCards: labels.every((item) => item.rect && item.card && item.rect.left >= item.card.left - 1 && item.rect.right <= item.card.right + 1),
-  noHorizontalOverflow: Boolean(grid && grid.scrollWidth <= grid.clientWidth + 1 && hostRect && hostRect.width <= window.innerWidth + 1),
-  overnightVisible: labels.some((item) => item.text === "Übernachtungen"),
+  noHorizontalOverflow: Boolean(card.shadowRoot.querySelector(".stop-overview").scrollWidth <= hostRect.width + 1 && grid && grid.scrollWidth <= grid.clientWidth + 1 && hostRect && hostRect.width <= window.innerWidth + 1),
+  overnightVisible: card.shadowRoot.querySelector('.stop-overview [data-kind="overnight"] summary strong')?.textContent === "Zwischenübernachtungen",
   visibleTemplateLeak: /lit\$\d|=>\s*this\.|currentTarget\.value/.test(card.shadowRoot?.textContent ?? ""),
 }, null, 2);
 </script>

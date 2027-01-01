@@ -14,10 +14,10 @@ const bundle = resolve(root, "../custom_components/camper_travel_journal/fronten
 
 describe("frontend release contract", () => {
   it("keeps backend, npm metadata and stable bundle aligned", () => {
-    expect(manifest.version).toBe("0.6.1");
+    expect(manifest.version).toBe("0.6.2");
     expect(pkg.version).toBe(manifest.version);
     expect(existsSync(bundle)).toBe(true);
-  expect(readFileSync(resolve(root, "../custom_components/camper_travel_journal/const.py"), "utf8")).toContain('FRONTEND_VERSION = "0.6.1"');
+  expect(readFileSync(resolve(root, "../custom_components/camper_travel_journal/const.py"), "utf8")).toContain('FRONTEND_VERSION = "0.6.2"');
   const journal = readFileSync(resolve(root, "src/journal-card.ts"), "utf8");
   expect(journal).toContain("Aus Kosten übernehmen");
   expect(journal).toContain("listFuelExpenses");
@@ -347,7 +347,7 @@ describe("frontend release contract", () => {
     expect(summary).toContain("EXPENSES_CHANGED_EVENT");
     expect(manager).toContain("expense-info");
     expect(manager).toContain("inline-check");
-    expect(summary).toContain("overnightCount");
+    expect(summary).toContain("stopOverview");
   });
   it("exposes beta 12 trip dates, drive management and cross-card refresh contracts", () => {
     const api = readFileSync(resolve(root, "src/api.ts"), "utf8");
