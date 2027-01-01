@@ -28,7 +28,7 @@ from .tankbook import FILL_LEVELS, FUEL_TYPES, calculate_consumption, normalize_
 from .travel import validate_amount, validate_expense_category, validate_expense_currency, validate_expense_note, validate_expense_services
 from .validation import is_coordinate_label
 
-SCHEMA_VERSION = 17
+SCHEMA_VERSION = 18
 V10_GPX_BACKFILL_MARKER = "v10_gpx_backfill"
 
 
@@ -230,6 +230,9 @@ class SQLiteStore:
                     self._migrate_v16()
                 if previous < 17 <= SCHEMA_VERSION:
                     self._migrate_v17()
+                if previous < 18 <= SCHEMA_VERSION:
+                    if "journal_completed_at" not in {row[1] for row in connection.execute("PRAGMA table_info(trips)")}:
+                        connection.execute("ALTER TABLE trips ADD COLUMN journal_completed_at TEXT")
                 if self.connection.execute(
                     "SELECT 1 FROM schema_meta WHERE key=?", (V10_GPX_BACKFILL_MARKER,)
                 ).fetchone() is None:
@@ -1131,6 +1134,8 @@ class SQLiteStore:
         allowed = {"title", "route_start", "route_end", "description", "destination", "started_at", "ended_at", "status", "start_date", "end_date"}
         changes = {key: value for key, value in fields.items() if key in allowed}
         if not changes: return
+        if changes.get("status") == "active":
+            changes["journal_completed_at"] = None
         if "started_at" in changes and isinstance(changes["started_at"], datetime): changes["started_at"] = utc_iso(changes["started_at"])
         if "ended_at" in changes and isinstance(changes["ended_at"], datetime): changes["ended_at"] = utc_iso(changes["ended_at"])
         changes["updated_at"] = utc_iso(now)
@@ -1145,6 +1150,20 @@ class SQLiteStore:
             assignments = ",".join(f"{key}=?" for key in changes)
             cursor = connection.execute(f"UPDATE trips SET {assignments} WHERE id=?", (*changes.values(), trip_id))
             if cursor.rowcount != 1: raise ValueError("trip_not_found")
+
+    def set_journal_complete(self, vehicle_id: str, trip_id: str, complete: bool, now: datetime):
+        """Mark personal entries complete independently of GPS travel dates."""
+        with self.transaction() as connection:
+            trip = self._trip_for_vehicle(connection, vehicle_id, trip_id)
+            if trip["status"] != "completed":
+                raise ValueError("trip_not_completed")
+            if bool(trip["journal_completed_at"]) == complete:
+                return
+            stamp = utc_iso(now)
+            connection.execute(
+                "UPDATE trips SET journal_completed_at=?, updated_at=? WHERE id=? AND vehicle_id=?",
+                (stamp if complete else None, stamp, trip_id, vehicle_id),
+            )
 
     def delete_trip(self, trip_id: str) -> None:
         with self.transaction() as connection:

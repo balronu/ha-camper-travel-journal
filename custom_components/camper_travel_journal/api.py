@@ -169,7 +169,7 @@ async def _lookup(hass: HomeAssistant, runtime, latitude: float, longitude: floa
             params={"lat": f"{latitude:.{precision}f}", "lon": f"{longitude:.{precision}f}",
                     "format": "jsonv2", "zoom": "18" if details else "10", "addressdetails": "1",
                     **({"extratags": "1", "accept-language": language} if details else {})},
-            headers={"User-Agent": "Camper Travel Journal/0.6.0"},
+            headers={"User-Agent": "Camper Travel Journal/0.6.1"},
             timeout=5,
         ) as response:
             if response.status != 200:
@@ -615,10 +615,17 @@ if websocket_api is not None:
             connection.send_result(msg["id"], {"trip_id": result})
         except Exception as err: _send_error(connection, msg, err)
 
-    @websocket_api.websocket_command({**_base("camper_travel_journal/update_trip"), vol.Required("trip_id"): str, vol.Optional("title"): str, vol.Optional("description"): str, vol.Optional("destination"): str, vol.Optional("route_start"): str, vol.Optional("route_end"): str, vol.Optional("started_at"): str, vol.Optional("start_date"): str, vol.Optional("end_date"): str})
+    @websocket_api.websocket_command({**_base("camper_travel_journal/update_trip"), vol.Required("trip_id"): str, vol.Optional("journal_complete"): bool, vol.Optional("title"): str, vol.Optional("description"): str, vol.Optional("destination"): str, vol.Optional("route_start"): str, vol.Optional("route_end"): str, vol.Optional("started_at"): str, vol.Optional("start_date"): str, vol.Optional("end_date"): str})
     @websocket_api.async_response
     async def ws_update_trip(hass, connection, msg):
         try:
+            if "journal_complete" in msg:
+                if set(msg) - {"id", "type", "vehicle_id", "trip_id", "journal_complete"}:
+                    raise ValueError("journal_update_must_be_separate")
+                await _call(hass, msg, "set_journal_complete", msg["vehicle_id"], msg["trip_id"],
+                            msg["journal_complete"], _now())
+                connection.send_result(msg["id"], {"success": True})
+                return
             fields = {key: msg[key] for key in ("title", "description", "destination", "route_start", "route_end") if key in msg}
             if "title" in fields and not fields["title"].strip(): raise ValueError("title_required")
             if "started_at" in msg: fields["started_at"] = _timestamp(msg["started_at"])

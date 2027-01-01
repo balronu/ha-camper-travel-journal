@@ -112,3 +112,40 @@ def test_lookup_preserves_user_input(tmp_path):
     stop, = db.list_stops("v")
     assert (stop["name"], stop["place_type"]) == ("Mein Ziel", "destination")
     db.close()
+
+
+def test_journal_status_is_independent_of_travel(tmp_path):
+    import pytest
+    from unittest.mock import patch
+    from custom_components.camper_travel_journal import storage
+
+    db = SQLiteStore(tmp_path / "entries.db")
+    with patch.object(storage, "SCHEMA_VERSION", 17):
+        db.open()
+        db.insert_vehicle("v", "Van", "device_tracker.v", NOW)
+        trip = db.create_trip("v", "Tour", NOW, NOW, status="active")
+        db.arrive_home("v", NOW + timedelta(hours=5), "Europe/Berlin")
+        db.close()
+    db.open()
+    original, = db.list_trips("v")
+    assert original["status"] == "completed" and original["journal_completed_at"] is None
+    with pytest.raises(ValueError, match="vehicle_mismatch"):
+        db.set_journal_complete("wrong", trip, True, NOW)
+    later = NOW + timedelta(days=2)
+    db.set_journal_complete("v", trip, True, later)
+    db.close()
+    db.open()
+    db.set_journal_complete("v", trip, True, later + timedelta(hours=1))
+    marked, = db.list_trips("v")
+    assert datetime.fromisoformat(marked["journal_completed_at"]) == later
+    db.set_journal_complete("v", trip, False, later)
+    reopened, = db.list_trips("v")
+    assert reopened["journal_completed_at"] is None
+    for field in ("status", "started_at", "ended_at", "start_date", "end_date"):
+        assert original[field] == marked[field] == reopened[field]
+    db.set_journal_complete("v", trip, True, later)
+    db.update_trip(trip, later, status="active", ended_at=None)
+    assert db.list_trips("v")[0]["journal_completed_at"] is None
+    with pytest.raises(ValueError, match="trip_not_completed"):
+        db.set_journal_complete("v", trip, True, later)
+    db.close()
