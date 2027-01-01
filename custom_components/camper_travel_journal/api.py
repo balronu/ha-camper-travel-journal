@@ -169,7 +169,7 @@ async def _lookup(hass: HomeAssistant, runtime, latitude: float, longitude: floa
             params={"lat": f"{latitude:.{precision}f}", "lon": f"{longitude:.{precision}f}",
                     "format": "jsonv2", "zoom": "18" if details else "10", "addressdetails": "1",
                     **({"extratags": "1", "accept-language": language} if details else {})},
-            headers={"User-Agent": "Camper Travel Journal/0.5.1"},
+            headers={"User-Agent": "Camper Travel Journal/0.6.0"},
             timeout=5,
         ) as response:
             if response.status != 200:

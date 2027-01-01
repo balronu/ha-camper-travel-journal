@@ -2609,10 +2609,10 @@ function Cl(h) {
 }
 async function Ll(h, e, s = Sl) {
   const a = { state: "not_run", durationMs: null };
-  if (!h?.connection) return { version: "0.5.1", connectionBefore: "unavailable", connectionAfter: "unavailable", authentication: a, vehicles: a, trips: a, vehicleId: un(e) };
+  if (!h?.connection) return { version: "0.6.0", connectionBefore: "unavailable", connectionAfter: "unavailable", authentication: a, vehicles: a, trips: a, vehicleId: un(e) };
   const o = dr(h), c = await pn(h, { type: "auth/current_user" }, Al, s), p = await pn(h, { type: "camper_travel_journal/list_vehicles" }, Il, s), v = p.value?.vehicles?.filter((w) => typeof w.vehicle_id == "string") ?? [], u = v.length === 1 ? v[0].vehicle_id : void 0, k = await pn(h, { type: "camper_travel_journal/list", vehicle_id: u ?? e }, Cl, s), { value: y, ...S } = c, { value: P, ...A } = p, { value: $, ...H } = k;
   return {
-    version: "0.5.1",
+    version: "0.6.0",
     connectionBefore: o,
     connectionAfter: dr(h),
     authentication: S,

@@ -1,34 +1,65 @@
 name: Stable Release
 
 on:
+  push:
+    branches: [main]
+    paths: ['docs/releases/RELEASE_NOTES_v0.6.0.md']
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tested stable tag, for example v0.5.1"
+        description: "Stable version to publish"
         required: true
+        default: v0.6.0
         type: string
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency: stable-v0.6.0
 
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    env:
+      RELEASE_TAG: ${{ inputs.tag || 'v0.6.0' }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Require annotated stable tag on main
-        env:
-          RELEASE_TAG: ${{ inputs.tag }}
-        run: |
-          test "$RELEASE_TAG" = "v0.5.1"
-          test "$(git cat-file -t "refs/tags/$RELEASE_TAG")" = tag
-          git merge-base --is-ancestor "refs/tags/$RELEASE_TAG^{commit}" origin/main
-      - name: Create GitHub stable release
+      - name: Require successful Tests and Validate for this main commit
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
         run: |
+          set -euo pipefail
+          test "$RELEASE_TAG" = "v0.6.0"
+          test "v$(jq -r .version custom_components/camper_travel_journal/manifest.json)" = "$RELEASE_TAG"
+          for workflow in tests.yml validate.yml; do
+            result=""
+            for attempt in $(seq 1 80); do
+              result=$(gh run list --workflow "$workflow" --commit "$GITHUB_SHA" --branch main --event push --limit 1 --json conclusion --jq '.[0].conclusion // ""')
+              if [ -n "$result" ]; then break; fi
+              sleep 10
+            done
+            echo "$workflow $result"
+            test "$result" = success
+          done
+      - name: Tag verified main commit and publish the stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          if ! git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' tag -a "$RELEASE_TAG" "$GITHUB_SHA" -m "Camper Travel Journal $RELEASE_TAG"
+            git push origin "refs/tags/$RELEASE_TAG"
+          fi
+          test "$(git cat-file -t "refs/tags/$RELEASE_TAG")" = tag
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$GITHUB_SHA"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then exit 0; fi
           gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
             --title "Camper Travel Journal $RELEASE_TAG" --notes-file "docs/releases/RELEASE_NOTES_$RELEASE_TAG.md"
