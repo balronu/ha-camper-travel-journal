@@ -6,7 +6,7 @@
 
 <h1 align="center">Camper Travel Journal</h1>
 <p align="center">GPS-Fahrtenverwaltung und Wohnmobil-Reisetagebuch für Home Assistant</p>
-<p align="center"><strong>Version v0.6.0</strong></p>
+<p align="center"><strong>Version v0.6.1</strong></p>
 
 <p align="center">
   <a href="https://github.com/balronu/ha-camper-travel-journal/releases/latest"><img src="https://img.shields.io/github/v/release/balronu/ha-camper-travel-journal?label=Release" alt="Release"></a>
@@ -28,6 +28,12 @@ Datenbank. Die Integration benötigt keinen externen Cloud-Dienst.
 Die Integration ist weiterhin ein aktives Projekt; Praxisvalidierung auf
 verschiedenen mobilen Browsern und in unterschiedlichen Home-Assistant-
 Installationen bleibt wichtig.
+
+## Tagebuch abschließen
+
+Bei der Heimkehr endet die Reise. In der Reiseauswahl und im Kopf der Reise steht zunächst „Reise beendet · Einträge offen“. Auch bestehende beendete Reisen erhalten diesen Hinweis.
+
+Mit „Einträge vollständig“ markierst du selbst, dass alle gewünschten Kosten, Bewertungen und Notizen eingetragen sind. „Einträge wieder öffnen“ ändert nur diese Markierung. Die GPS-Aufzeichnung für die alte Reise bleibt beendet. „Reise wieder aktivieren“ ist weiterhin eine separate Aktion und setzt die Markierung zurück.
 
 ## Spontan reisen
 
@@ -52,7 +58,7 @@ Bewertungen öffnen sich auf Wunsch, mit halben Sternen und optionalem Text.
 Die Optionen „Reisen zu Hause starten und beenden“ und „Erkannte Reisestopps
 automatisch speichern“ sind getrennt abschaltbar. Der Import älterer GPX-Dateien
 und bereits gespeicherte Reisen werden nicht automatisch neu aufgeteilt.
-Vor der Migration auf Datenbankschema 17 eine Sicherung anlegen.
+Vor der Migration auf Datenbankschema 18 eine Sicherung anlegen.
 
 ## Funktionen
 

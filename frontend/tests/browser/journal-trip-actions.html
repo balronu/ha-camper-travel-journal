@@ -16,7 +16,7 @@ const connection = { async sendMessagePromise(message) {
   if (message.type === "camper_travel_journal/route") return { vehicle_id: "camper", trip_id: message.trip_id, segments: [], total_points: 0, returned_points: 0, truncated: false, bounds: null, simplify_tolerance_m: 0, association_semantics: "synthetic" };
   if (message.type === "camper_travel_journal/list") return message.trip_id ? baseSnapshot() : { ...baseSnapshot(), trips };
   if (message.type === "camper_travel_journal/transition_trip") { trip.status = message.status; trip.ended_at = message.status === "completed" ? "2026-10-25T18:00:00Z" : null; return { trip_id: trip.id, status: trip.status }; }
-  if (message.type === "camper_travel_journal/update_trip") { trip.title = message.title; trip.destination = message.destination; trip.start_date = message.start_date; trip.end_date = message.end_date; return { trip_id: trip.id }; }
+  if (message.type === "camper_travel_journal/update_trip") { if ("journal_complete" in message) { trip.journal_completed_at = message.journal_complete ? "2026-10-27T09:00:00Z" : null; return {success:true}; } trip.title = message.title; trip.destination = message.destination; trip.start_date = message.start_date; trip.end_date = message.end_date; return { trip_id: trip.id }; }
   if (message.type === "camper_travel_journal/delete_trip") { trips.splice(0, 1); return { trip_id: trip.id }; }
   throw new Error(`unexpected ${message.type}`);
 } };
@@ -32,9 +32,14 @@ const select = card.shadowRoot.querySelector("select"); select.value = trip.id; 
 card.shadowRoot.querySelector(".entry button:not(.secondary)")?.click();
 await waitFor(() => card.shadowRoot?.querySelector(".trip-header") && embeddedManager()?.shadowRoot?.querySelector(".trip-actions"));
 const actionGrid = embeddedManager().shadowRoot.querySelector(".trip-actions-grid");
-const initial = { pausedResume: Boolean(actionButton("Reise fortsetzen")), pausedComplete: Boolean(actionButton("Abschließen")), edit: Boolean(actionButton("Bearbeiten")), switchTrip: Boolean(actionButton("Reise wechseln")), delete: Boolean(actionButton("Löschen")), order: [...(actionGrid?.querySelectorAll("button") ?? [])].map((button) => button.textContent.trim()), normalGrid: Boolean(actionGrid && getComputedStyle(actionGrid).display === "grid"), deleteSeparated: Boolean(embeddedManager().shadowRoot.querySelector(".trip-delete-action")) };
+const initial = { pausedResume: Boolean(actionButton("Reise fortsetzen")), pausedComplete: Boolean(actionButton("Reise beenden")), edit: Boolean(actionButton("Bearbeiten")), switchTrip: Boolean(actionButton("Reise wechseln")), delete: Boolean(actionButton("Löschen")), order: [...(actionGrid?.querySelectorAll("button") ?? [])].map((button) => button.textContent.trim()), normalGrid: Boolean(actionGrid && getComputedStyle(actionGrid).display === "grid"), deleteSeparated: Boolean(embeddedManager().shadowRoot.querySelector(".trip-delete-action")) };
 const layout = { display: actionGrid ? getComputedStyle(actionGrid).display : "", columns: actionGrid ? getComputedStyle(actionGrid).gridTemplateColumns : "", overflowFree: Boolean(actionGrid && actionGrid.scrollWidth <= actionGrid.clientWidth) };
-actionButton("Abschließen")?.click(); await waitFor(() => trip.status === "completed" && Boolean(actionButton("Reise wieder aktivieren")));
+actionButton("Reise beenden")?.click(); await waitFor(() => trip.status === "completed" && Boolean(actionButton("Reise wieder aktivieren")));
+actionButton("Einträge vollständig")?.click();
+await waitFor(() => actionButton("Einträge wieder öffnen") && !actionButton("Einträge wieder öffnen").disabled);
+actionButton("Einträge wieder öffnen").click();
+await waitFor(() => actionButton("Einträge vollständig") && !actionButton("Einträge vollständig").disabled);
+if (trip.status !== "completed" || trip.ended_at !== "2026-10-25T18:00:00Z") throw Error("Journal changed travel status");
 actionButton("Reise wieder aktivieren")?.click(); await waitFor(() => trip.status === "active" && Boolean(actionButton("Pausieren")));
 actionButton("Pausieren")?.click(); await waitFor(() => trip.status === "paused" && Boolean(actionButton("Reise fortsetzen")));
 actionButton("Reise fortsetzen")?.click(); await waitFor(() => trip.status === "active");
