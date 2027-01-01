@@ -1,3 +1,4 @@
+import { groupStops } from "./stop-groups";
 import { live } from "lit/directives/live.js";
 import { css, html } from "lit";
 import { TravelCard, defineOnce } from "./base-card";
@@ -43,9 +44,9 @@ export class ManagerCard extends TravelCard {
       <small>${this.de ? "Leeres Feld für Zuhause. Abweichenden Start oder Abschluss manuell auslösen." : "Leave blank for home. Use manual controls for custom endpoints."}</small>
     </details>`;
   }
+  private placeLabels = new Map<string,string>();
   private placeLabel(place: Snapshot["stops"][number]) {
-    const position = (this.snapshot?.stops ?? []).findIndex(item => item.id === place.id) + 1;
-    return [position + ". " + place.name, placeCategoryLabel(place.place_type, this.hass),
+    return [this.placeLabels.get(place.id), place.name,
       formatDateTime(place.arrived_at || place.occurred_at, this.hass), place.address].filter(Boolean).join(" · ");
   }
   private async setKind(place: Snapshot["stops"][number], kind: string, tripId: string) {
@@ -179,6 +180,10 @@ export class ManagerCard extends TravelCard {
         publishActiveTrip({ vehicleId: this.vehicleId, tripId: selectedTrip.id, source: "manager" });
       }
       this.snapshot = snapshot;
+      this.placeLabels.clear();
+      for (const group of groupStops(snapshot.stops ?? [], this.hass)) {
+        group.items.forEach((place, i) => this.placeLabels.set(place.id, group.title + " · " + (i + 1)));
+      }
       try { const vehicles = await listVehicles(this.hass); this.vehicleName = vehicles.find((vehicle) => vehicle.vehicle_id === this.vehicleId)?.name || ""; } catch { this.vehicleName = ""; }
       this.loadError = ""; this.actionError = ""; this.requestUpdate(); return true;
     } catch { this.loadError = messages(this.hass).loadError; this.requestUpdate(); return false; }
@@ -442,10 +447,8 @@ export class ManagerCard extends TravelCard {
   }
   private renderPlaces(lang: ReturnType<typeof messages>, tripId: string) {
     const places = this.snapshot?.stops ?? [];
-    const overnightKinds = new Set(["campsite", "rv_site", "wild_camp", "overnight"]);
-    const overnights = places.filter((place) => overnightKinds.has(place.place_kind || place.place_type || place.stop_type));
-    const stops = places.filter((place) => !overnightKinds.has(place.place_kind || place.place_type || place.stop_type));
-    const card = (place: Snapshot["stops"][number]) => { const labels = driveMessages(this.hass); const estimate = place.departure_estimated ? " · " + labels.departure + " (" + labels.estimated + ")" : ""; const timing = place.departed_at == null ? `${lang.staySince ?? "Seit"} ${formatTime(place.arrived_at || place.occurred_at, this.hass)} · ${lang.stayOngoing ?? "Aufenthalt läuft"}` : `${formatDateTime(place.arrived_at || place.occurred_at, this.hass)}${place.duration_seconds ? ` · ${formatDuration(place.duration_seconds, this.hass)}` : ""}`; return html`<article class="place-row"><div><strong>${place.name}</strong>
+    const groups = groupStops(places, this.hass);
+    const card = (place: Snapshot["stops"][number], index: number) => { const labels = driveMessages(this.hass); const estimate = place.departure_estimated ? " · " + labels.departure + " (" + labels.estimated + ")" : ""; const timing = place.departed_at == null ? `${lang.staySince ?? "Seit"} ${formatTime(place.arrived_at || place.occurred_at, this.hass)} · ${lang.stayOngoing ?? "Aufenthalt läuft"}` : `${formatDateTime(place.arrived_at || place.occurred_at, this.hass)}${place.duration_seconds ? ` · ${formatDuration(place.duration_seconds, this.hass)}` : ""}`; return html`<article class="place-row"><div><strong>${index + 1}. ${place.name}</strong>
       <select aria-label=${(lang.placeCategory ?? "Art") + " · " + place.name} ?disabled=${this.placeSaving}
         .value=${live(place.place_kind || place.place_type || place.stop_type)}
         @change=${(e: Event) => void this.setKind(place, (e.target as HTMLSelectElement).value, tripId)}>
@@ -453,7 +456,7 @@ export class ManagerCard extends TravelCard {
       </select>
       <span class="muted">${timing}${estimate}</span>${place.address ? html`<span class="muted">${place.address}</span>` : ""}${place.local_info ? html`<details><summary>${this.de ? "Ortsinfos" : "Place details"}</summary>${place.local_info} · © OpenStreetMap contributors</details>` : ""}${place.description ? html`<span>${place.description}</span>` : ""}${place.website_url ? html`<a href=${place.website_url} target="_blank" rel="noopener noreferrer">${lang.placeWebsiteOpen ?? "Webseite öffnen"}</a>` : ""}</div><div class="actions compact-actions"><button type="button" class="link" @click=${() => this.startExpenseCreate(tripId, place)}>+ ${lang.costs}</button><button type="button" class="link" @click=${() => this.editPlace(place)}>${lang.edit}</button><button type="button" class="link" @click=${() => void this.removePlace(place, tripId)}>${this.confirmingPlaceId === place.id ? lang.confirmDelete : lang.remove}</button><button type="button" class="link" @click=${() => this.startRating(place)}>${place.rating_overall || place.review_text ? (lang.ratingEdit ?? "Bewertung") : (lang.ratingAdd ?? "Bewerten")}</button></div></article>`; };
     const group = (title: string, items: Snapshot["stops"]) => !items.length ? "" : html`<details class="stay-group" open><summary><strong>${title}</strong><span>${items.length}</span></summary>${items.length ? html`<div class="place-list">${items.map(card)}</div>` : html`<p class="muted">${lang.noPlaces ?? "Keine Orte gespeichert."}</p>`}</details>`;
-    return html`<section class="place-section stay-management"><div class="actions compact-actions"><button type="button" @click=${() => { this.resetPlaceForm(); this.placeArrived = this.nowLocalDateTime(); this.openEditor("place-create", tripId); }}>${lang.create ?? "Hinzufügen"}</button></div>${group(lang.overnightPlaces ?? "Übernachtungsplätze", overnights)}${group(lang.places ?? "Zwischenstopps", stops)}${this.config.modules?.includes("drives") ? "" : this.renderInterruptions(lang, tripId)}${this.config.modules ? "" : this.renderSuggestions(lang, tripId)}</section>`;
+    return html`<section class="place-section stay-management"><div class="actions compact-actions"><button type="button" @click=${() => { this.resetPlaceForm(); this.placeArrived = this.nowLocalDateTime(); this.openEditor("place-create", tripId); }}>${lang.create ?? "Hinzufügen"}</button></div>${groups.map(g => group(g.title, g.items))}${this.config.modules?.includes("drives") ? "" : this.renderInterruptions(lang, tripId)}${this.config.modules ? "" : this.renderSuggestions(lang, tripId)}</section>`;
   }
   private renderEditorDialog(lang: ReturnType<typeof messages>, tripId: string) {
     if (!this.editorKind) return "";
