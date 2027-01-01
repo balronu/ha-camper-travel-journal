@@ -1,3 +1,4 @@
+import { stopOverview, stopStyles } from "./stop-groups";
 import { css, html } from "lit";
 import { live } from "lit/directives/live.js";
 import { TravelCard, defineOnce } from "./base-card";
@@ -24,7 +25,6 @@ function newTankbookForm(): TankbookForm {
   return { occurred_at: localTankTime(new Date()), fuel_type: "diesel", liters: "", price_per_liter: "", amount_minor: "", odometer_km: "", fill_level: "unknown", station: "", note: "" };
 }
 
-const overnightKinds = new Set(["campsite", "rv_site", "wild_camp", "overnight"]);
 
 /** Own the journal navigation and the context of the currently opened trip. */
 export class JournalCard extends TravelCard {
@@ -527,8 +527,7 @@ export class JournalCard extends TravelCard {
   private renderOpenTrip(lang: ReturnType<typeof messages>, trip: Trip) {
     const snapshot = this.detail;
     const home = this.hass?.locale?.language?.startsWith("de") ? "Zuhause" : "Home";
-    const confirmed = (snapshot?.stops ?? []).filter((stop) => stop.confirmed !== false);
-    const overnights = confirmed.filter((stop) => overnightKinds.has(stop.place_kind || stop.place_type || stop.stop_type));
+    const confirmed = (snapshot?.stops ?? []).filter((stop) => stop.confirmed !== false).sort((a,b) => Date.parse(a.arrived_at || a.occurred_at) - Date.parse(b.arrived_at || b.occurred_at));
     const km = (snapshot?.drives ?? []).reduce((sum, drive) => sum + drive.distance_m, 0) / 1000;
     const expense = snapshot?.expense_summary;
     const total = expense?.mixed_currency ? lang.mixedCurrency : expense?.total_minor !== undefined && expense.currency ? formatMoneyMinor(expense.total_minor, expense.currency, this.hass) : formatMoneyMinor(0, "EUR", this.hass);
@@ -541,7 +540,7 @@ export class JournalCard extends TravelCard {
       return [html`<article class="drive-item"><div class="drive-heading"><strong>${lang.drive ?? "Fahrt"}</strong><button type="button" class="drive-delete-icon" aria-label=${lang.driveDelete ?? "Fahrt löschen"} title=${lang.driveDelete ?? "Fahrt löschen"} ?disabled=${this.driveDeleting} @click=${() => this.openDriveDeleteDialog(drive)}>🗑️</button></div><span>${formatDateTime(drive.started_at, this.hass)} → ${drive.ended_at ? formatDateTime(drive.ended_at, this.hass) : (lang.notAvailable ?? "Nicht verfügbar")}</span><span>${(drive.distance_m / 1000).toFixed(1)} km · ${drive.duration_seconds ? formatDuration(drive.duration_seconds, this.hass) : "–"} · ${drive.source === "gpx" ? (lang.sourceGpx ?? "GPX-importiert") : drive.source === "manual" ? lang.sourceManual : lang.sourceGps}</span></article>`, ...(following ? [html`<article class="interruption-item"><strong>${following.status === "pause" ? (lang.drivePause ?? "Fahrtpause") : following.status === "ignored" ? (lang.interruptionIgnored ?? "Ignoriert") : assigned ? `${lang.assignedStay ?? "Aufenthalt"}: ${assigned.name}` : (lang.interruptionUnassigned ?? "Nicht zugeordnet")}</strong><span>${formatDateTime(following.started_at, this.hass)} → ${formatDateTime(following.ended_at, this.hass)} · ${formatDuration(following.duration_seconds, this.hass)}</span>${following.status === "unassigned" ? html`<button type="button" class="compact-action" @click=${() => this.openInterruptionDialog(following)}>${lang.assignStay ?? "Aufenthalt zuordnen"}</button>` : ""}</article>`] : [])];
     });
     const moduleContent = {
-      overview: html`<div class="metric-grid"><div><span>${lang.distance}</span><strong>${km.toFixed(1)} km</strong></div><div><span>${lang.drives}</span><strong>${snapshot?.drives.length ?? 0}</strong></div><div><span>${lang.stops}</span><strong>${confirmed.filter((stop) => !overnightKinds.has(stop.place_kind || stop.place_type || stop.stop_type)).length}</strong></div><div><span>${lang.overnights ?? "Übernachtungsplätze"}</span><strong>${overnights.length}</strong></div><div><span>${lang.costs}</span><strong>${total}</strong></div></div>`,
+      overview: html`<div class="metric-grid"><div><span>${lang.distance}</span><strong>${km.toFixed(1)} km</strong></div><div><span>${lang.drives}</span><strong>${snapshot?.drives.length ?? 0}</strong></div><div><span>${lang.costs}</span><strong>${total}</strong></div></div>${stopOverview(confirmed, this.hass)}`,
       drives: html`${timeline.length ? timeline : html`<p class="muted">${lang.noDrives ?? "Keine Fahrten erfasst."}</p>`}`,
       stays: html`<p class="muted">${lang.journalStopsHint ?? "Bestätigte Aufenthalte dieser Reise."}</p>${manager("places")}`,
       expenses: html`${manager("expenses")}`,
@@ -591,7 +590,7 @@ export class JournalCard extends TravelCard {
   }
 }
 
-JournalCard.styles = [TravelCard.styles, css`
+JournalCard.styles = [TravelCard.styles, stopStyles, css`
   .drive-navigation { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0 18px 8px; }
   .drive-management { padding: 8px 18px 12px; min-width: 0; }
   @media (max-width: 600px) { .drive-navigation, .drive-management { padding-inline: 14px; } }

@@ -158,7 +158,7 @@ jobs:
           const match = html.match(/<pre id="result">([\s\S]*?)<\/pre>/);
           if (!match) throw new Error('responsive harness returned no result');
           const result = JSON.parse(match[1]);
-          if (result.metricCount !== 5 || !result.labelsInsideCards || !result.noHorizontalOverflow || !result.overnightVisible || result.visibleTemplateLeak) throw new Error(`responsive metrics failed: ${JSON.stringify(result)}`);
+          if (!result.ordered || result.metricCount !== 3 || !result.labelsInsideCards || !result.noHorizontalOverflow || !result.overnightVisible || result.visibleTemplateLeak) throw new Error(`responsive metrics failed: ${JSON.stringify(result)}`);
           console.log(JSON.stringify(result));
           NODE
           done
