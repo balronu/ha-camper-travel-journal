@@ -263,13 +263,25 @@ export class ManagerCard extends TravelCard {
     } catch { this.fail(messages(this.hass).tripDeleteError); }
   }
   private async changeStatus(id: string, status: "active" | "paused" | "completed") { if (!this.hass) return; try { await transition(this.hass, this.vehicleId, id, status); this.actionError = ""; await this.refreshAfterWrite(() => notifyTravelChanged({ vehicleId: this.vehicleId, tripId: id })); } catch { this.fail(messages(this.hass).statusError); } }
+  private async setJournalComplete(trip: Snapshot["trips"][number]) {
+    if (!this.hass || this.tripSaving || trip.status !== "completed") return;
+    this.tripSaving = true;
+    this.requestUpdate();
+    try {
+      await updateTrip(this.hass, this.vehicleId, trip.id, { journal_complete: !trip.journal_completed_at });
+      this.actionError = "";
+      await this.refreshAfterWrite(() => notifyTravelChanged({ vehicleId: this.vehicleId, tripId: trip.id }));
+    } catch { this.fail(messages(this.hass).statusError); }
+    finally { this.tripSaving = false; this.requestUpdate(); }
+  }
   private switchTrip() { this.dispatchEvent(new CustomEvent("trip-switch", { bubbles: true, composed: true })); }
   private renderTripActions(lang: ReturnType<typeof messages>, trip: Snapshot["trips"][number]) {
     return html`<section class="trip-actions" aria-label=${lang.tripActions ?? "Reiseaktionen"}><div class="trip-actions-grid">
       ${trip.status === "planned" ? html`<button type="button" class="trip-action trip-action-primary" data-trip-action="start" @click=${() => this.changeStatus(trip.id, "active")}>${lang.start}</button>` : ""}
       ${trip.status === "active" ? html`<button type="button" class="trip-action trip-action-secondary" data-trip-action="pause" @click=${() => this.changeStatus(trip.id, "paused")}>${lang.pause}</button><button type="button" class="trip-action trip-action-secondary" data-trip-action="complete" @click=${() => this.changeStatus(trip.id, "completed")}>${lang.complete}</button>` : ""}
       ${trip.status === "paused" ? html`<button type="button" class="trip-action trip-action-primary" data-trip-action="resume" @click=${() => this.changeStatus(trip.id, "active")}>${lang.resume}</button><button type="button" class="trip-action trip-action-secondary" data-trip-action="complete" @click=${() => this.changeStatus(trip.id, "completed")}>${lang.complete}</button>` : ""}
-      ${trip.status === "completed" ? html`<button type="button" class="trip-action trip-action-primary" data-trip-action="reactivate" @click=${() => this.changeStatus(trip.id, "active")}>${lang.tripReactivate ?? lang.resume}</button>` : ""}
+      ${trip.status === "completed" ? html`<button type="button" class="trip-action trip-action-primary" data-trip-action="journal" ?disabled=${this.tripSaving} @click=${() => this.setJournalComplete(trip)}>${trip.journal_completed_at ? (this.de ? "Einträge wieder öffnen" : "Reopen entries") : (this.de ? "Einträge vollständig" : "Mark entries complete")}</button>
+      <button type="button" class="trip-action trip-action-secondary" data-trip-action="reactivate" @click=${() => this.changeStatus(trip.id, "active")}>${lang.tripReactivate ?? lang.resume}</button>` : ""}
       <button type="button" class="trip-action trip-action-secondary" data-trip-action="edit" @click=${() => this.startTripEdit(trip)}>${lang.edit}</button>
       <button type="button" class="trip-action trip-action-secondary" data-trip-action="switch" @click=${() => this.switchTrip()}>${lang.journalClose ?? "Reise wechseln"}</button>
     </div><div class="trip-delete-action"><button type="button" class="trip-action danger" data-trip-action="delete" @click=${() => this.removeTrip(trip.id)}>${lang.remove}</button></div></section>${this.renderTripDeleteDialog(lang)}`;

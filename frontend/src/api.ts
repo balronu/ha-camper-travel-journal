@@ -4,7 +4,7 @@ export type Hass = { connection: {
 }; locale?: { language?: string } };
 export type MapConfig = { provider: string; tile_url?: string | null; tile_attribution?: string | null };
 export type Vehicle = { vehicle_id: string; name: string; title: string; map_config?: MapConfig };
-export type Trip = { route_start?: string; route_end?: string; id: string; title: string; description: string; destination: string; status: "planned" | "active" | "paused" | "completed"; started_at: string; ended_at?: string; start_date?: string | null; end_date?: string | null };
+export type Trip = { journal_completed_at?: string | null; route_start?: string; route_end?: string; id: string; title: string; description: string; destination: string; status: "planned" | "active" | "paused" | "completed"; started_at: string; ended_at?: string; start_date?: string | null; end_date?: string | null };
 export type DriveCategory = "workshop" | "maintenance" | "supply" | "other";
 export type DriveFilter = DriveCategory | "all" | "unassigned" | "trip" | "classified";
 export type Drive = { id: string; started_at: string; ended_at?: string | null; duration_seconds?: number; distance_m: number; trip_id?: string | null; assignment_status?: "assigned" | "unassigned" | "classified"; source?: "gps" | "gpx" | "manual"; start_label?: string | null; end_label?: string | null; start_latitude?: number | null; start_longitude?: number | null; end_latitude?: number | null; end_longitude?: number | null;
