@@ -16,6 +16,7 @@ class DetectorConfig:
     stop_after: timedelta = DEFAULT_STOP_AFTER
     max_gap: timedelta = DEFAULT_MAX_GPS_GAP
     max_speed_kmh: float = DEFAULT_MAX_PLAUSIBLE_SPEED_KMH
+    include_origin: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,7 +68,8 @@ class DriveDetector:
             if moved:
                 if self.state in (DriveState.STOPPED, DriveState.GPS_GAP):
                     self.start_count += 1
-                    self.origin = self.previous
+                    self.origin = self.previous if self.config.include_origin else None
+                    self.distance_m = (result.distance_m or 0.0) if self.origin else 0.0
                     self.state = DriveState.START_CANDIDATE
                     if self.start_count >= self.config.start_samples:
                         self.state = DriveState.DRIVING

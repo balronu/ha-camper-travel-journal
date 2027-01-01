@@ -47,6 +47,7 @@ class GPSCollector:
         self._last_stored: dict[str, GPSPoint] = {}
         self._detectors = {
             vehicle_id: DriveDetector(vehicle_id, DetectorConfig(
+                include_origin=bool(home),
                 min_movement_m=float(config.get("min_movement", 25)),
                 stop_after=timedelta(minutes=int(config.get("stop_after", DEFAULT_STOP_AFTER_MINUTES))),
                 max_gap=timedelta(minutes=int(config.get("max_gap", DEFAULT_MAX_GAP_MINUTES))),
