@@ -2041,7 +2041,7 @@ class SQLiteStore:
                 connection.execute("UPDATE stop_suggestions SET status='accepted',trip_id=?,updated_at=? WHERE id=?",
                                    (trip_id, stamp, suggestion_id))
                 return None
-            if action not in {"place", "overnight", "destination", "fuel_stop", "break_stop"}:
+            if action not in {"place", "overnight", "destination", "fuel_stop", "disposal_stop", "break_stop"}:
                 raise ValueError("suggestion_status_invalid")
             if not name.strip():
                 raise ValueError("place_name_required")

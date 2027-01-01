@@ -13,7 +13,7 @@ import { notifyTravelChanged } from "./expense-events";
 
 const categories: DriveCategory[] = ["workshop", "maintenance", "supply", "other"];
 const filters: DriveFilter[] = ["all", "unassigned", "trip", "classified", ...categories];
-const reviewActions: StayReview[] = ["fuel_stop", "overnight", "destination", "break_stop", "place", "dismiss"];
+const reviewActions: StayReview[] = ["fuel_stop", "disposal_stop", "overnight", "destination", "break_stop", "place", "dismiss"];
 
 type Mode = "history" | "suggestions";
 type Editor = "trip" | "assign" | "operation";

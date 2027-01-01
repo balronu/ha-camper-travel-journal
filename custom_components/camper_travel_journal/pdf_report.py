@@ -171,6 +171,8 @@ def _place_label(category: Any, language: str) -> str:
     value = _text(category)
     if value == "destination":
         return "Reiseziel" if language == "de" else "Destination"
+    if value == "disposal_stop":
+        return "Entsorgungsstopp" if language == "de" else "Waste disposal stop"
     if value == "break_stop":
         return "Pausenstopp" if language == "de" else "Break"
     return PLACE_LABELS[language].get(value, value or "–")

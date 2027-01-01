@@ -3,11 +3,11 @@ import { repeat } from "lit/directives/repeat.js";
 import type { Hass, Stop } from "./api";
 import { formatDateTime } from "./i18n";
 
-const kinds = ["break", "overnight", "destination", "fuel", "other"] as const;
+const kinds = ["break", "overnight", "destination", "fuel", "disposal", "other"] as const;
 type Kind = typeof kinds[number];
 const titles = {
-  de: ["Pausenstopps", "Zwischenübernachtungen", "Reiseziele", "Tankstopps", "Weitere Stopps"],
-  en: ["Breaks", "Overnight stays", "Destinations", "Fuel stops", "Other stops"]
+  de: ["Pausenstopps", "Zwischenübernachtungen", "Reiseziele", "Tankstopps", "Entsorgungsstopps", "Weitere Stopps"],
+  en: ["Breaks", "Overnight stays", "Destinations", "Fuel stops", "Waste disposal stops", "Other stops"]
 };
 const overnight = new Set(["campsite", "rv_site", "wild_camp", "overnight"]);
 
@@ -15,6 +15,7 @@ function groupOf(stop: Stop): Kind {
   const type = stop.place_kind || stop.place_type || stop.stop_type;
   if (overnight.has(type)) return "overnight";
   if (type === "destination") return "destination";
+  if (type === "disposal_stop") return "disposal";
   if (type === "fuel_stop") return "fuel";
   if (type === "break_stop" || type === "pause") return "break";
   return "other";

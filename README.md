@@ -6,7 +6,7 @@
 
 <h1 align="center">Camper Travel Journal</h1>
 <p align="center">GPS-Fahrtenverwaltung und Wohnmobil-Reisetagebuch für Home Assistant</p>
-<p align="center"><strong>Version v0.6.2</strong></p>
+<p align="center"><strong>Version v0.6.3</strong></p>
 
 <p align="center">
   <a href="https://github.com/balronu/ha-camper-travel-journal/releases/latest"><img src="https://img.shields.io/github/v/release/balronu/ha-camper-travel-journal?label=Release" alt="Release"></a>
@@ -31,7 +31,7 @@ Installationen bleibt wichtig.
 
 ## Nummerierte Stopps in der Reiseübersicht
 
-Pausenstopps, Zwischenübernachtungen und Reiseziele haben jeweils eine eigene Liste. Jede Liste beginnt bei 1 und ist nach Ankunft sortiert. Tankstopps und weitere Orte erscheinen bei Bedarf separat. Die Gruppen lassen sich einzeln einklappen.
+Pausenstopps, Zwischenübernachtungen und Reiseziele haben jeweils eine eigene Liste. Jede Liste beginnt bei 1 und ist nach Ankunft sortiert. Tankstopps, Entsorgungsstopps und weitere Orte erscheinen bei Bedarf separat. Die Gruppen lassen sich einzeln einklappen.
 
 Die Nummern gelten auch bei der Bearbeitung und der Kostenzuordnung. Bei Änderungen der Stoppart oder der Ankunftszeit werden sie neu berechnet. Kosten bleiben über die interne ID mit dem richtigen Stopp verbunden. Bestehende Stopps behalten ihre Kategorie.
 

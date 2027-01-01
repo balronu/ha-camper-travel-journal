@@ -1,7 +1,7 @@
 import type { Hass } from "./api";
 
 const en = {
-  break_stop: "Break", fuel_stop: "Refuel",
+  break_stop: "Break", fuel_stop: "Refuel", disposal_stop: "Waste disposal stop",
   history: "Drive history", unassigned: "Unassigned drives", close: "Close",
   vehicle: "Vehicle", start: "Start date", end: "End date", sort: "Sort by date",
   newest: "Newest first", oldest: "Oldest first", filter: "Show", all: "All drives",
@@ -59,7 +59,7 @@ const de: typeof en = {
   workshop: "Werkstattfahrt", maintenance: "Wartungs-/Probefahrt",
   supply: "Tank-/Versorgungsfahrt", other: "Sonstige Fahrt",
   from: "Abfahrt", to: "Ankunft", unknown: "Unbekannt",
-  break_stop: "Pausenstopp", fuel_stop: "Tanken", overnight: "Übernachtungsplatz", possibleOvernight: "Mögliche Übernachtung",
+  break_stop: "Pausenstopp", fuel_stop: "Tanken", disposal_stop: "Entsorgungsstopp", overnight: "Übernachtungsplatz", possibleOvernight: "Mögliche Übernachtung",
   possibleOvernights: "mögliche Übernachtungen", possibleOvernightOne: "mögliche Übernachtung",
   overnightGap: "GPS hat einen Stillstand erkannt. Die nächste erkannte Fahrt begann am Folgetag in der Nähe.",
   place: "Ort/Zwischenstopp", pause: "Fahrtunterbrechung", dismiss: "Nicht übernehmen",

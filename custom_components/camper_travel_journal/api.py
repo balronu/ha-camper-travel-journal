@@ -133,7 +133,7 @@ def _stop_details(data):
     parts = [data.get("name"), tags.get("operator"), tags.get("opening_hours"),
              tags.get("website") or tags.get("contact:website")]
     info = " · ".join(dict.fromkeys(x.strip()[:250] for x in parts if isinstance(x, str) and x.strip()))
-    kind = {"fuel": "fuel_stop", "camp_site": "overnight", "caravan_site": "overnight",
+    kind = {"sanitary_dump_station": "disposal_stop", "fuel": "fuel_stop", "camp_site": "overnight", "caravan_site": "overnight",
             "attraction": "destination", "museum": "destination", "theme_park": "destination"}.get(data.get("type"))
     return str(data.get("display_name") or "")[:500], info, str(data.get("name") or "")[:150], kind
 
@@ -169,7 +169,7 @@ async def _lookup(hass: HomeAssistant, runtime, latitude: float, longitude: floa
             params={"lat": f"{latitude:.{precision}f}", "lon": f"{longitude:.{precision}f}",
                     "format": "jsonv2", "zoom": "18" if details else "10", "addressdetails": "1",
                     **({"extratags": "1", "accept-language": language} if details else {})},
-            headers={"User-Agent": "Camper Travel Journal/0.6.2"},
+            headers={"User-Agent": "Camper Travel Journal/0.6.3"},
             timeout=5,
         ) as response:
             if response.status != 200:
@@ -561,7 +561,7 @@ if websocket_api is not None:
 
     @websocket_api.websocket_command({
         **_base("camper_travel_journal/review_trip_stay"), vol.Required("trip_id"): str,
-        vol.Required("suggestion_id"): str, vol.Required("action"): vol.In(("place", "overnight", "pause", "dismiss", "destination", "fuel_stop", "break_stop")),
+        vol.Required("suggestion_id"): str, vol.Required("action"): vol.In(("place", "overnight", "pause", "dismiss", "destination", "fuel_stop", "disposal_stop", "break_stop")),
         vol.Optional("name", default=""): str,
     })
     @websocket_api.async_response

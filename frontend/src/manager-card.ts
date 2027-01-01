@@ -21,7 +21,7 @@ export class ManagerCard extends TravelCard {
       const end = place.departed_at ? this.placeLocalDateTime(place.departed_at).slice(0,10) : this.todayLocalDate();
       if (start > this.expenseDate || end < this.expenseDate) return false;
       const kind = place.place_kind || place.place_type || place.stop_type;
-      return this.category === "fuel" ? kind === "fuel_stop" : this.category === "camping"
+      return this.category === "water_waste" ? kind === "disposal_stop" : this.category === "fuel" ? kind === "fuel_stop" : this.category === "camping"
         ? ["overnight","rv_site","campsite","wild_camp"].includes(kind)
         : this.category === "activities" && kind === "destination";
     });
@@ -60,7 +60,7 @@ export class ManagerCard extends TravelCard {
     finally { this.placeSaving = false; this.requestUpdate(); }
   }
   private placeOptions(current: string) {
-    const kinds = ["fuel_stop", "overnight", "destination", "break_stop"];
+    const kinds = ["fuel_stop", "disposal_stop", "overnight", "destination", "break_stop"];
     if (current && !kinds.includes(current)) kinds.push(current);
     return kinds.map(kind => html`<option value=${kind} ?selected=${kind === current}>${placeCategoryLabel(kind, this.hass)}</option>`);
   }
@@ -348,7 +348,7 @@ export class ManagerCard extends TravelCard {
     if (place) {
       this.expenseDate = this.placeLocalDateTime(place.arrived_at || place.occurred_at).slice(0, 10);
       const kind = place.place_kind || place.place_type || place.stop_type;
-      this.category = kind === "fuel_stop" ? "fuel" : ["overnight", "campsite", "rv_site", "wild_camp"].includes(kind)
+      this.category = kind === "disposal_stop" ? "water_waste" : kind === "fuel_stop" ? "fuel" : ["overnight", "campsite", "rv_site", "wild_camp"].includes(kind)
         ? "camping" : kind === "destination" ? "activities" : "other";
     }
     this.matchExpensePlace();
