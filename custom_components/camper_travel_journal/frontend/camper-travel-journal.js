@@ -1,15 +1,15 @@
-const ci = globalThis, $n = ci.ShadowRoot && (ci.ShadyCSS === void 0 || ci.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, kn = /* @__PURE__ */ Symbol(), Wr = /* @__PURE__ */ new WeakMap();
-let ys = class {
-  constructor(e, r, a) {
+const ci = globalThis, $n = ci.ShadowRoot && (ci.ShadyCSS === void 0 || ci.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, kn = /* @__PURE__ */ Symbol(), Ws = /* @__PURE__ */ new WeakMap();
+let br = class {
+  constructor(e, s, a) {
     if (this._$cssResult$ = !0, a !== kn) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
-    this.cssText = e, this.t = r;
+    this.cssText = e, this.t = s;
   }
   get styleSheet() {
     let e = this.o;
-    const r = this.t;
+    const s = this.t;
     if ($n && e === void 0) {
-      const a = r !== void 0 && r.length === 1;
-      a && (e = Wr.get(r)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), a && Wr.set(r, e));
+      const a = s !== void 0 && s.length === 1;
+      a && (e = Ws.get(s)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), a && Ws.set(s, e));
     }
     return e;
   }
@@ -17,25 +17,25 @@ let ys = class {
     return this.cssText;
   }
 };
-const xs = (h) => new ys(typeof h == "string" ? h : h + "", void 0, kn), ht = (h, ...e) => {
-  const r = h.length === 1 ? h[0] : e.reduce((a, o, c) => a + ((p) => {
+const xr = (h) => new br(typeof h == "string" ? h : h + "", void 0, kn), ht = (h, ...e) => {
+  const s = h.length === 1 ? h[0] : e.reduce((a, o, c) => a + ((p) => {
     if (p._$cssResult$ === !0) return p.cssText;
     if (typeof p == "number") return p;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + p + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(o) + h[c + 1], h[0]);
-  return new ys(r, h, kn);
+  return new br(s, h, kn);
 }, go = (h, e) => {
-  if ($n) h.adoptedStyleSheets = e.map((r) => r instanceof CSSStyleSheet ? r : r.styleSheet);
-  else for (const r of e) {
+  if ($n) h.adoptedStyleSheets = e.map((s) => s instanceof CSSStyleSheet ? s : s.styleSheet);
+  else for (const s of e) {
     const a = document.createElement("style"), o = ci.litNonce;
-    o !== void 0 && a.setAttribute("nonce", o), a.textContent = r.cssText, h.appendChild(a);
+    o !== void 0 && a.setAttribute("nonce", o), a.textContent = s.cssText, h.appendChild(a);
   }
-}, jr = $n ? (h) => h : (h) => h instanceof CSSStyleSheet ? ((e) => {
-  let r = "";
-  for (const a of e.cssRules) r += a.cssText;
-  return xs(r);
+}, js = $n ? (h) => h : (h) => h instanceof CSSStyleSheet ? ((e) => {
+  let s = "";
+  for (const a of e.cssRules) s += a.cssText;
+  return xr(s);
 })(h) : h;
-const { is: vo, defineProperty: _o, getOwnPropertyDescriptor: bo, getOwnPropertyNames: yo, getOwnPropertySymbols: xo, getPrototypeOf: wo } = Object, bi = globalThis, Hr = bi.trustedTypes, $o = Hr ? Hr.emptyScript : "", ko = bi.reactiveElementPolyfillSupport, ze = (h, e) => h, _n = { toAttribute(h, e) {
+const { is: vo, defineProperty: _o, getOwnPropertyDescriptor: yo, getOwnPropertyNames: bo, getOwnPropertySymbols: xo, getPrototypeOf: wo } = Object, yi = globalThis, Hs = yi.trustedTypes, $o = Hs ? Hs.emptyScript : "", ko = yi.reactiveElementPolyfillSupport, ze = (h, e) => h, _n = { toAttribute(h, e) {
   switch (e) {
     case Boolean:
       h = h ? $o : null;
@@ -46,43 +46,43 @@ const { is: vo, defineProperty: _o, getOwnPropertyDescriptor: bo, getOwnProperty
   }
   return h;
 }, fromAttribute(h, e) {
-  let r = h;
+  let s = h;
   switch (e) {
     case Boolean:
-      r = h !== null;
+      s = h !== null;
       break;
     case Number:
-      r = h === null ? null : Number(h);
+      s = h === null ? null : Number(h);
       break;
     case Object:
     case Array:
       try {
-        r = JSON.parse(h);
+        s = JSON.parse(h);
       } catch {
-        r = null;
+        s = null;
       }
   }
-  return r;
-} }, ws = (h, e) => !vo(h, e), Gr = { attribute: !0, type: String, converter: _n, reflect: !1, useDefault: !1, hasChanged: ws };
-Symbol.metadata ??= /* @__PURE__ */ Symbol("metadata"), bi.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-let le = class extends HTMLElement {
+  return s;
+} }, wr = (h, e) => !vo(h, e), Gs = { attribute: !0, type: String, converter: _n, reflect: !1, useDefault: !1, hasChanged: wr };
+Symbol.metadata ??= /* @__PURE__ */ Symbol("metadata"), yi.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
+let he = class extends HTMLElement {
   static addInitializer(e) {
     this._$Ei(), (this.l ??= []).push(e);
   }
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(e, r = Gr) {
-    if (r.state && (r.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((r = Object.create(r)).wrapped = !0), this.elementProperties.set(e, r), !r.noAccessor) {
-      const a = /* @__PURE__ */ Symbol(), o = this.getPropertyDescriptor(e, a, r);
+  static createProperty(e, s = Gs) {
+    if (s.state && (s.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((s = Object.create(s)).wrapped = !0), this.elementProperties.set(e, s), !s.noAccessor) {
+      const a = /* @__PURE__ */ Symbol(), o = this.getPropertyDescriptor(e, a, s);
       o !== void 0 && _o(this.prototype, e, o);
     }
   }
-  static getPropertyDescriptor(e, r, a) {
-    const { get: o, set: c } = bo(this.prototype, e) ?? { get() {
-      return this[r];
+  static getPropertyDescriptor(e, s, a) {
+    const { get: o, set: c } = yo(this.prototype, e) ?? { get() {
+      return this[s];
     }, set(p) {
-      this[r] = p;
+      this[s] = p;
     } };
     return { get: o, set(p) {
       const g = o?.call(this);
@@ -90,7 +90,7 @@ let le = class extends HTMLElement {
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(e) {
-    return this.elementProperties.get(e) ?? Gr;
+    return this.elementProperties.get(e) ?? Gs;
   }
   static _$Ei() {
     if (this.hasOwnProperty(ze("elementProperties"))) return;
@@ -100,31 +100,31 @@ let le = class extends HTMLElement {
   static finalize() {
     if (this.hasOwnProperty(ze("finalized"))) return;
     if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(ze("properties"))) {
-      const r = this.properties, a = [...yo(r), ...xo(r)];
-      for (const o of a) this.createProperty(o, r[o]);
+      const s = this.properties, a = [...bo(s), ...xo(s)];
+      for (const o of a) this.createProperty(o, s[o]);
     }
     const e = this[Symbol.metadata];
     if (e !== null) {
-      const r = litPropertyMetadata.get(e);
-      if (r !== void 0) for (const [a, o] of r) this.elementProperties.set(a, o);
+      const s = litPropertyMetadata.get(e);
+      if (s !== void 0) for (const [a, o] of s) this.elementProperties.set(a, o);
     }
     this._$Eh = /* @__PURE__ */ new Map();
-    for (const [r, a] of this.elementProperties) {
-      const o = this._$Eu(r, a);
-      o !== void 0 && this._$Eh.set(o, r);
+    for (const [s, a] of this.elementProperties) {
+      const o = this._$Eu(s, a);
+      o !== void 0 && this._$Eh.set(o, s);
     }
     this.elementStyles = this.finalizeStyles(this.styles);
   }
   static finalizeStyles(e) {
-    const r = [];
+    const s = [];
     if (Array.isArray(e)) {
       const a = new Set(e.flat(1 / 0).reverse());
-      for (const o of a) r.unshift(jr(o));
-    } else e !== void 0 && r.push(jr(e));
-    return r;
+      for (const o of a) s.unshift(js(o));
+    } else e !== void 0 && s.push(js(e));
+    return s;
   }
-  static _$Eu(e, r) {
-    const a = r.attribute;
+  static _$Eu(e, s) {
+    const a = s.attribute;
     return a === !1 ? void 0 : typeof a == "string" ? a : typeof e == "string" ? e.toLowerCase() : void 0;
   }
   constructor() {
@@ -140,8 +140,8 @@ let le = class extends HTMLElement {
     this._$EO?.delete(e);
   }
   _$E_() {
-    const e = /* @__PURE__ */ new Map(), r = this.constructor.elementProperties;
-    for (const a of r.keys()) this.hasOwnProperty(a) && (e.set(a, this[a]), delete this[a]);
+    const e = /* @__PURE__ */ new Map(), s = this.constructor.elementProperties;
+    for (const a of s.keys()) this.hasOwnProperty(a) && (e.set(a, this[a]), delete this[a]);
     e.size > 0 && (this._$Ep = e);
   }
   createRenderRoot() {
@@ -156,42 +156,42 @@ let le = class extends HTMLElement {
   disconnectedCallback() {
     this._$EO?.forEach((e) => e.hostDisconnected?.());
   }
-  attributeChangedCallback(e, r, a) {
+  attributeChangedCallback(e, s, a) {
     this._$AK(e, a);
   }
-  _$ET(e, r) {
+  _$ET(e, s) {
     const a = this.constructor.elementProperties.get(e), o = this.constructor._$Eu(e, a);
     if (o !== void 0 && a.reflect === !0) {
-      const c = (a.converter?.toAttribute !== void 0 ? a.converter : _n).toAttribute(r, a.type);
+      const c = (a.converter?.toAttribute !== void 0 ? a.converter : _n).toAttribute(s, a.type);
       this._$Em = e, c == null ? this.removeAttribute(o) : this.setAttribute(o, c), this._$Em = null;
     }
   }
-  _$AK(e, r) {
+  _$AK(e, s) {
     const a = this.constructor, o = a._$Eh.get(e);
     if (o !== void 0 && this._$Em !== o) {
       const c = a.getPropertyOptions(o), p = typeof c.converter == "function" ? { fromAttribute: c.converter } : c.converter?.fromAttribute !== void 0 ? c.converter : _n;
       this._$Em = o;
-      const g = p.fromAttribute(r, c.type);
+      const g = p.fromAttribute(s, c.type);
       this[o] = g ?? this._$Ej?.get(o) ?? g, this._$Em = null;
     }
   }
-  requestUpdate(e, r, a, o = !1, c) {
+  requestUpdate(e, s, a, o = !1, c) {
     if (e !== void 0) {
       const p = this.constructor;
-      if (o === !1 && (c = this[e]), a ??= p.getPropertyOptions(e), !((a.hasChanged ?? ws)(c, r) || a.useDefault && a.reflect && c === this._$Ej?.get(e) && !this.hasAttribute(p._$Eu(e, a)))) return;
-      this.C(e, r, a);
+      if (o === !1 && (c = this[e]), a ??= p.getPropertyOptions(e), !((a.hasChanged ?? wr)(c, s) || a.useDefault && a.reflect && c === this._$Ej?.get(e) && !this.hasAttribute(p._$Eu(e, a)))) return;
+      this.C(e, s, a);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
   }
-  C(e, r, { useDefault: a, reflect: o, wrapped: c }, p) {
-    a && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(e) && (this._$Ej.set(e, p ?? r ?? this[e]), c !== !0 || p !== void 0) || (this._$AL.has(e) || (this.hasUpdated || a || (r = void 0), this._$AL.set(e, r)), o === !0 && this._$Em !== e && (this._$Eq ??= /* @__PURE__ */ new Set()).add(e));
+  C(e, s, { useDefault: a, reflect: o, wrapped: c }, p) {
+    a && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(e) && (this._$Ej.set(e, p ?? s ?? this[e]), c !== !0 || p !== void 0) || (this._$AL.has(e) || (this.hasUpdated || a || (s = void 0), this._$AL.set(e, s)), o === !0 && this._$Em !== e && (this._$Eq ??= /* @__PURE__ */ new Set()).add(e));
   }
   async _$EP() {
     this.isUpdatePending = !0;
     try {
       await this._$ES;
-    } catch (r) {
-      Promise.reject(r);
+    } catch (s) {
+      Promise.reject(s);
     }
     const e = this.scheduleUpdate();
     return e != null && await e, !this.isUpdatePending;
@@ -213,18 +213,18 @@ let le = class extends HTMLElement {
       }
     }
     let e = !1;
-    const r = this._$AL;
+    const s = this._$AL;
     try {
-      e = this.shouldUpdate(r), e ? (this.willUpdate(r), this._$EO?.forEach((a) => a.hostUpdate?.()), this.update(r)) : this._$EM();
+      e = this.shouldUpdate(s), e ? (this.willUpdate(s), this._$EO?.forEach((a) => a.hostUpdate?.()), this.update(s)) : this._$EM();
     } catch (a) {
       throw e = !1, this._$EM(), a;
     }
-    e && this._$AE(r);
+    e && this._$AE(s);
   }
   willUpdate(e) {
   }
   _$AE(e) {
-    this._$EO?.forEach((r) => r.hostUpdated?.()), this.hasUpdated || (this.hasUpdated = !0, this.firstUpdated(e)), this.updated(e);
+    this._$EO?.forEach((s) => s.hostUpdated?.()), this.hasUpdated || (this.hasUpdated = !0, this.firstUpdated(e)), this.updated(e);
   }
   _$EM() {
     this._$AL = /* @__PURE__ */ new Map(), this.isUpdatePending = !1;
@@ -239,79 +239,79 @@ let le = class extends HTMLElement {
     return !0;
   }
   update(e) {
-    this._$Eq &&= this._$Eq.forEach((r) => this._$ET(r, this[r])), this._$EM();
+    this._$Eq &&= this._$Eq.forEach((s) => this._$ET(s, this[s])), this._$EM();
   }
   updated(e) {
   }
   firstUpdated(e) {
   }
 };
-le.elementStyles = [], le.shadowRootOptions = { mode: "open" }, le[ze("elementProperties")] = /* @__PURE__ */ new Map(), le[ze("finalized")] = /* @__PURE__ */ new Map(), ko?.({ ReactiveElement: le }), (bi.reactiveElementVersions ??= []).push("2.1.2");
-const Tn = globalThis, Vr = (h) => h, gi = Tn.trustedTypes, Kr = gi ? gi.createPolicy("lit-html", { createHTML: (h) => h }) : void 0, $s = "$lit$", Bt = `lit$${Math.random().toFixed(9).slice(2)}$`, ks = "?" + Bt, To = `<${ks}>`, Xt = document, Ne = () => Xt.createComment(""), Be = (h) => h === null || typeof h != "object" && typeof h != "function", En = Array.isArray, Eo = (h) => En(h) || typeof h?.[Symbol.iterator] == "function", on = `[ \t
-\f\r]`, Ae = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Yr = /-->/g, Jr = />/g, Vt = RegExp(`>|${on}(?:([^\\s"'>=/]+)(${on}*=${on}*(?:[^ \t
-\f\r"'\`<>=]|("|')|))|$)`, "g"), Xr = /'/g, Qr = /"/g, Ts = /^(?:script|style|textarea|title)$/i, So = (h) => (e, ...r) => ({ _$litType$: h, strings: e, values: r }), f = So(1), _t = /* @__PURE__ */ Symbol.for("lit-noChange"), C = /* @__PURE__ */ Symbol.for("lit-nothing"), ts = /* @__PURE__ */ new WeakMap(), Jt = Xt.createTreeWalker(Xt, 129);
-function Es(h, e) {
+he.elementStyles = [], he.shadowRootOptions = { mode: "open" }, he[ze("elementProperties")] = /* @__PURE__ */ new Map(), he[ze("finalized")] = /* @__PURE__ */ new Map(), ko?.({ ReactiveElement: he }), (yi.reactiveElementVersions ??= []).push("2.1.2");
+const Tn = globalThis, Vs = (h) => h, gi = Tn.trustedTypes, Ks = gi ? gi.createPolicy("lit-html", { createHTML: (h) => h }) : void 0, $r = "$lit$", Bt = `lit$${Math.random().toFixed(9).slice(2)}$`, kr = "?" + Bt, To = `<${kr}>`, Xt = document, Ne = () => Xt.createComment(""), Be = (h) => h === null || typeof h != "object" && typeof h != "function", En = Array.isArray, Eo = (h) => En(h) || typeof h?.[Symbol.iterator] == "function", on = `[ \t
+\f\r]`, Ie = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Ys = /-->/g, Js = />/g, Vt = RegExp(`>|${on}(?:([^\\s"'>=/]+)(${on}*=${on}*(?:[^ \t
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Xs = /'/g, Qs = /"/g, Tr = /^(?:script|style|textarea|title)$/i, So = (h) => (e, ...s) => ({ _$litType$: h, strings: e, values: s }), f = So(1), _t = /* @__PURE__ */ Symbol.for("lit-noChange"), C = /* @__PURE__ */ Symbol.for("lit-nothing"), tr = /* @__PURE__ */ new WeakMap(), Jt = Xt.createTreeWalker(Xt, 129);
+function Er(h, e) {
   if (!En(h) || !h.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return Kr !== void 0 ? Kr.createHTML(e) : e;
+  return Ks !== void 0 ? Ks.createHTML(e) : e;
 }
 const Po = (h, e) => {
-  const r = h.length - 1, a = [];
-  let o, c = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", p = Ae;
-  for (let g = 0; g < r; g++) {
+  const s = h.length - 1, a = [];
+  let o, c = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", p = Ie;
+  for (let g = 0; g < s; g++) {
     const u = h[g];
-    let _, T, y = -1, S = 0;
-    for (; S < u.length && (p.lastIndex = S, T = p.exec(u), T !== null); ) S = p.lastIndex, p === Ae ? T[1] === "!--" ? p = Yr : T[1] !== void 0 ? p = Jr : T[2] !== void 0 ? (Ts.test(T[2]) && (o = RegExp("</" + T[2], "g")), p = Vt) : T[3] !== void 0 && (p = Vt) : p === Vt ? T[0] === ">" ? (p = o ?? Ae, y = -1) : T[1] === void 0 ? y = -2 : (y = p.lastIndex - T[2].length, _ = T[1], p = T[3] === void 0 ? Vt : T[3] === '"' ? Qr : Xr) : p === Qr || p === Xr ? p = Vt : p === Yr || p === Jr ? p = Ae : (p = Vt, o = void 0);
+    let _, T, b = -1, S = 0;
+    for (; S < u.length && (p.lastIndex = S, T = p.exec(u), T !== null); ) S = p.lastIndex, p === Ie ? T[1] === "!--" ? p = Ys : T[1] !== void 0 ? p = Js : T[2] !== void 0 ? (Tr.test(T[2]) && (o = RegExp("</" + T[2], "g")), p = Vt) : T[3] !== void 0 && (p = Vt) : p === Vt ? T[0] === ">" ? (p = o ?? Ie, b = -1) : T[1] === void 0 ? b = -2 : (b = p.lastIndex - T[2].length, _ = T[1], p = T[3] === void 0 ? Vt : T[3] === '"' ? Qs : Xs) : p === Qs || p === Xs ? p = Vt : p === Ys || p === Js ? p = Ie : (p = Vt, o = void 0);
     const P = p === Vt && h[g + 1].startsWith("/>") ? " " : "";
-    c += p === Ae ? u + To : y >= 0 ? (a.push(_), u.slice(0, y) + $s + u.slice(y) + Bt + P) : u + Bt + (y === -2 ? g : P);
+    c += p === Ie ? u + To : b >= 0 ? (a.push(_), u.slice(0, b) + $r + u.slice(b) + Bt + P) : u + Bt + (b === -2 ? g : P);
   }
-  return [Es(h, c + (h[r] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), a];
+  return [Er(h, c + (h[s] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), a];
 };
 class Fe {
-  constructor({ strings: e, _$litType$: r }, a) {
+  constructor({ strings: e, _$litType$: s }, a) {
     let o;
     this.parts = [];
     let c = 0, p = 0;
-    const g = e.length - 1, u = this.parts, [_, T] = Po(e, r);
-    if (this.el = Fe.createElement(_, a), Jt.currentNode = this.el.content, r === 2 || r === 3) {
-      const y = this.el.content.firstChild;
-      y.replaceWith(...y.childNodes);
+    const g = e.length - 1, u = this.parts, [_, T] = Po(e, s);
+    if (this.el = Fe.createElement(_, a), Jt.currentNode = this.el.content, s === 2 || s === 3) {
+      const b = this.el.content.firstChild;
+      b.replaceWith(...b.childNodes);
     }
     for (; (o = Jt.nextNode()) !== null && u.length < g; ) {
       if (o.nodeType === 1) {
-        if (o.hasAttributes()) for (const y of o.getAttributeNames()) if (y.endsWith($s)) {
-          const S = T[p++], P = o.getAttribute(y).split(Bt), A = /([.?@])?(.*)/.exec(S);
-          u.push({ type: 1, index: c, name: A[2], strings: P, ctor: A[1] === "." ? Ao : A[1] === "?" ? Io : A[1] === "@" ? Co : yi }), o.removeAttribute(y);
-        } else y.startsWith(Bt) && (u.push({ type: 6, index: c }), o.removeAttribute(y));
-        if (Ts.test(o.tagName)) {
-          const y = o.textContent.split(Bt), S = y.length - 1;
+        if (o.hasAttributes()) for (const b of o.getAttributeNames()) if (b.endsWith($r)) {
+          const S = T[p++], P = o.getAttribute(b).split(Bt), A = /([.?@])?(.*)/.exec(S);
+          u.push({ type: 1, index: c, name: A[2], strings: P, ctor: A[1] === "." ? Ao : A[1] === "?" ? Io : A[1] === "@" ? Co : bi }), o.removeAttribute(b);
+        } else b.startsWith(Bt) && (u.push({ type: 6, index: c }), o.removeAttribute(b));
+        if (Tr.test(o.tagName)) {
+          const b = o.textContent.split(Bt), S = b.length - 1;
           if (S > 0) {
             o.textContent = gi ? gi.emptyScript : "";
-            for (let P = 0; P < S; P++) o.append(y[P], Ne()), Jt.nextNode(), u.push({ type: 2, index: ++c });
-            o.append(y[S], Ne());
+            for (let P = 0; P < S; P++) o.append(b[P], Ne()), Jt.nextNode(), u.push({ type: 2, index: ++c });
+            o.append(b[S], Ne());
           }
         }
-      } else if (o.nodeType === 8) if (o.data === ks) u.push({ type: 2, index: c });
+      } else if (o.nodeType === 8) if (o.data === kr) u.push({ type: 2, index: c });
       else {
-        let y = -1;
-        for (; (y = o.data.indexOf(Bt, y + 1)) !== -1; ) u.push({ type: 7, index: c }), y += Bt.length - 1;
+        let b = -1;
+        for (; (b = o.data.indexOf(Bt, b + 1)) !== -1; ) u.push({ type: 7, index: c }), b += Bt.length - 1;
       }
       c++;
     }
   }
-  static createElement(e, r) {
+  static createElement(e, s) {
     const a = Xt.createElement("template");
     return a.innerHTML = e, a;
   }
 }
-function pe(h, e, r = h, a) {
+function fe(h, e, s = h, a) {
   if (e === _t) return e;
-  let o = a !== void 0 ? r._$Co?.[a] : r._$Cl;
+  let o = a !== void 0 ? s._$Co?.[a] : s._$Cl;
   const c = Be(e) ? void 0 : e._$litDirective$;
-  return o?.constructor !== c && (o?._$AO?.(!1), c === void 0 ? o = void 0 : (o = new c(h), o._$AT(h, r, a)), a !== void 0 ? (r._$Co ??= [])[a] = o : r._$Cl = o), o !== void 0 && (e = pe(h, o._$AS(h, e.values), o, a)), e;
+  return o?.constructor !== c && (o?._$AO?.(!1), c === void 0 ? o = void 0 : (o = new c(h), o._$AT(h, s, a)), a !== void 0 ? (s._$Co ??= [])[a] = o : s._$Cl = o), o !== void 0 && (e = fe(h, o._$AS(h, e.values), o, a)), e;
 }
 class Do {
-  constructor(e, r) {
-    this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = r;
+  constructor(e, s) {
+    this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = s;
   }
   get parentNode() {
     return this._$AM.parentNode;
@@ -320,34 +320,34 @@ class Do {
     return this._$AM._$AU;
   }
   u(e) {
-    const { el: { content: r }, parts: a } = this._$AD, o = (e?.creationScope ?? Xt).importNode(r, !0);
+    const { el: { content: s }, parts: a } = this._$AD, o = (e?.creationScope ?? Xt).importNode(s, !0);
     Jt.currentNode = o;
     let c = Jt.nextNode(), p = 0, g = 0, u = a[0];
     for (; u !== void 0; ) {
       if (p === u.index) {
         let _;
-        u.type === 2 ? _ = new fe(c, c.nextSibling, this, e) : u.type === 1 ? _ = new u.ctor(c, u.name, u.strings, this, e) : u.type === 6 && (_ = new Lo(c, this, e)), this._$AV.push(_), u = a[++g];
+        u.type === 2 ? _ = new me(c, c.nextSibling, this, e) : u.type === 1 ? _ = new u.ctor(c, u.name, u.strings, this, e) : u.type === 6 && (_ = new Lo(c, this, e)), this._$AV.push(_), u = a[++g];
       }
       p !== u?.index && (c = Jt.nextNode(), p++);
     }
     return Jt.currentNode = Xt, o;
   }
   p(e) {
-    let r = 0;
-    for (const a of this._$AV) a !== void 0 && (a.strings !== void 0 ? (a._$AI(e, a, r), r += a.strings.length - 2) : a._$AI(e[r])), r++;
+    let s = 0;
+    for (const a of this._$AV) a !== void 0 && (a.strings !== void 0 ? (a._$AI(e, a, s), s += a.strings.length - 2) : a._$AI(e[s])), s++;
   }
 }
-class fe {
+class me {
   get _$AU() {
     return this._$AM?._$AU ?? this._$Cv;
   }
-  constructor(e, r, a, o) {
-    this.type = 2, this._$AH = C, this._$AN = void 0, this._$AA = e, this._$AB = r, this._$AM = a, this.options = o, this._$Cv = o?.isConnected ?? !0;
+  constructor(e, s, a, o) {
+    this.type = 2, this._$AH = C, this._$AN = void 0, this._$AA = e, this._$AB = s, this._$AM = a, this.options = o, this._$Cv = o?.isConnected ?? !0;
   }
   get parentNode() {
     let e = this._$AA.parentNode;
-    const r = this._$AM;
-    return r !== void 0 && e?.nodeType === 11 && (e = r.parentNode), e;
+    const s = this._$AM;
+    return s !== void 0 && e?.nodeType === 11 && (e = s.parentNode), e;
   }
   get startNode() {
     return this._$AA;
@@ -355,8 +355,8 @@ class fe {
   get endNode() {
     return this._$AB;
   }
-  _$AI(e, r = this) {
-    e = pe(this, e, r), Be(e) ? e === C || e == null || e === "" ? (this._$AH !== C && this._$AR(), this._$AH = C) : e !== this._$AH && e !== _t && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : Eo(e) ? this.k(e) : this._(e);
+  _$AI(e, s = this) {
+    e = fe(this, e, s), Be(e) ? e === C || e == null || e === "" ? (this._$AH !== C && this._$AR(), this._$AH = C) : e !== this._$AH && e !== _t && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : Eo(e) ? this.k(e) : this._(e);
   }
   O(e) {
     return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -368,52 +368,52 @@ class fe {
     this._$AH !== C && Be(this._$AH) ? this._$AA.nextSibling.data = e : this.T(Xt.createTextNode(e)), this._$AH = e;
   }
   $(e) {
-    const { values: r, _$litType$: a } = e, o = typeof a == "number" ? this._$AC(e) : (a.el === void 0 && (a.el = Fe.createElement(Es(a.h, a.h[0]), this.options)), a);
-    if (this._$AH?._$AD === o) this._$AH.p(r);
+    const { values: s, _$litType$: a } = e, o = typeof a == "number" ? this._$AC(e) : (a.el === void 0 && (a.el = Fe.createElement(Er(a.h, a.h[0]), this.options)), a);
+    if (this._$AH?._$AD === o) this._$AH.p(s);
     else {
       const c = new Do(o, this), p = c.u(this.options);
-      c.p(r), this.T(p), this._$AH = c;
+      c.p(s), this.T(p), this._$AH = c;
     }
   }
   _$AC(e) {
-    let r = ts.get(e.strings);
-    return r === void 0 && ts.set(e.strings, r = new Fe(e)), r;
+    let s = tr.get(e.strings);
+    return s === void 0 && tr.set(e.strings, s = new Fe(e)), s;
   }
   k(e) {
     En(this._$AH) || (this._$AH = [], this._$AR());
-    const r = this._$AH;
+    const s = this._$AH;
     let a, o = 0;
-    for (const c of e) o === r.length ? r.push(a = new fe(this.O(Ne()), this.O(Ne()), this, this.options)) : a = r[o], a._$AI(c), o++;
-    o < r.length && (this._$AR(a && a._$AB.nextSibling, o), r.length = o);
+    for (const c of e) o === s.length ? s.push(a = new me(this.O(Ne()), this.O(Ne()), this, this.options)) : a = s[o], a._$AI(c), o++;
+    o < s.length && (this._$AR(a && a._$AB.nextSibling, o), s.length = o);
   }
-  _$AR(e = this._$AA.nextSibling, r) {
-    for (this._$AP?.(!1, !0, r); e !== this._$AB; ) {
-      const a = Vr(e).nextSibling;
-      Vr(e).remove(), e = a;
+  _$AR(e = this._$AA.nextSibling, s) {
+    for (this._$AP?.(!1, !0, s); e !== this._$AB; ) {
+      const a = Vs(e).nextSibling;
+      Vs(e).remove(), e = a;
     }
   }
   setConnected(e) {
     this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
   }
 }
-class yi {
+class bi {
   get tagName() {
     return this.element.tagName;
   }
   get _$AU() {
     return this._$AM._$AU;
   }
-  constructor(e, r, a, o, c) {
-    this.type = 1, this._$AH = C, this._$AN = void 0, this.element = e, this.name = r, this._$AM = o, this.options = c, a.length > 2 || a[0] !== "" || a[1] !== "" ? (this._$AH = Array(a.length - 1).fill(new String()), this.strings = a) : this._$AH = C;
+  constructor(e, s, a, o, c) {
+    this.type = 1, this._$AH = C, this._$AN = void 0, this.element = e, this.name = s, this._$AM = o, this.options = c, a.length > 2 || a[0] !== "" || a[1] !== "" ? (this._$AH = Array(a.length - 1).fill(new String()), this.strings = a) : this._$AH = C;
   }
-  _$AI(e, r = this, a, o) {
+  _$AI(e, s = this, a, o) {
     const c = this.strings;
     let p = !1;
-    if (c === void 0) e = pe(this, e, r, 0), p = !Be(e) || e !== this._$AH && e !== _t, p && (this._$AH = e);
+    if (c === void 0) e = fe(this, e, s, 0), p = !Be(e) || e !== this._$AH && e !== _t, p && (this._$AH = e);
     else {
       const g = e;
       let u, _;
-      for (e = c[0], u = 0; u < c.length - 1; u++) _ = pe(this, g[a + u], r, u), _ === _t && (_ = this._$AH[u]), p ||= !Be(_) || _ !== this._$AH[u], _ === C ? e = C : e !== C && (e += (_ ?? "") + c[u + 1]), this._$AH[u] = _;
+      for (e = c[0], u = 0; u < c.length - 1; u++) _ = fe(this, g[a + u], s, u), _ === _t && (_ = this._$AH[u]), p ||= !Be(_) || _ !== this._$AH[u], _ === C ? e = C : e !== C && (e += (_ ?? "") + c[u + 1]), this._$AH[u] = _;
     }
     p && !o && this.j(e);
   }
@@ -421,7 +421,7 @@ class yi {
     e === C ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
   }
 }
-class Ao extends yi {
+class Ao extends bi {
   constructor() {
     super(...arguments), this.type = 3;
   }
@@ -429,7 +429,7 @@ class Ao extends yi {
     this.element[this.name] = e === C ? void 0 : e;
   }
 }
-let Io = class extends yi {
+let Io = class extends bi {
   constructor() {
     super(...arguments), this.type = 4;
   }
@@ -437,12 +437,12 @@ let Io = class extends yi {
     this.element.toggleAttribute(this.name, !!e && e !== C);
   }
 };
-class Co extends yi {
-  constructor(e, r, a, o, c) {
-    super(e, r, a, o, c), this.type = 5;
+class Co extends bi {
+  constructor(e, s, a, o, c) {
+    super(e, s, a, o, c), this.type = 5;
   }
-  _$AI(e, r = this) {
-    if ((e = pe(this, e, r, 0) ?? C) === _t) return;
+  _$AI(e, s = this) {
+    if ((e = fe(this, e, s, 0) ?? C) === _t) return;
     const a = this._$AH, o = e === C && a !== C || e.capture !== a.capture || e.once !== a.once || e.passive !== a.passive, c = e !== C && (a === C || o);
     o && this.element.removeEventListener(this.name, this, a), c && this.element.addEventListener(this.name, this, e), this._$AH = e;
   }
@@ -451,29 +451,29 @@ class Co extends yi {
   }
 }
 class Lo {
-  constructor(e, r, a) {
-    this.element = e, this.type = 6, this._$AN = void 0, this._$AM = r, this.options = a;
+  constructor(e, s, a) {
+    this.element = e, this.type = 6, this._$AN = void 0, this._$AM = s, this.options = a;
   }
   get _$AU() {
     return this._$AM._$AU;
   }
   _$AI(e) {
-    pe(this, e);
+    fe(this, e);
   }
 }
-const Mo = { I: fe }, zo = Tn.litHtmlPolyfillSupport;
-zo?.(Fe, fe), (Tn.litHtmlVersions ??= []).push("3.3.3");
-const Oo = (h, e, r) => {
-  const a = r?.renderBefore ?? e;
+const Mo = { I: me }, zo = Tn.litHtmlPolyfillSupport;
+zo?.(Fe, me), (Tn.litHtmlVersions ??= []).push("3.3.3");
+const Oo = (h, e, s) => {
+  const a = s?.renderBefore ?? e;
   let o = a._$litPart$;
   if (o === void 0) {
-    const c = r?.renderBefore ?? null;
-    a._$litPart$ = o = new fe(e.insertBefore(Ne(), c), c, void 0, r ?? {});
+    const c = s?.renderBefore ?? null;
+    a._$litPart$ = o = new me(e.insertBefore(Ne(), c), c, void 0, s ?? {});
   }
   return o._$AI(h), o;
 };
 const Sn = globalThis;
-let Ft = class extends le {
+let Ft = class extends he {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -482,8 +482,8 @@ let Ft = class extends le {
     return this.renderOptions.renderBefore ??= e.firstChild, e;
   }
   update(e) {
-    const r = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Oo(r, this.renderRoot, this.renderOptions);
+    const s = this.render();
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Oo(s, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -499,96 +499,96 @@ Ft._$litElement$ = !0, Ft.finalized = !0, Sn.litElementHydrateSupport?.({ LitEle
 const Ro = Sn.litElementPolyfillSupport;
 Ro?.({ LitElement: Ft });
 (Sn.litElementVersions ??= []).push("4.2.2");
-const Yt = { ATTRIBUTE: 1, CHILD: 2, PROPERTY: 3, BOOLEAN_ATTRIBUTE: 4 }, Ss = (h) => (...e) => ({ _$litDirective$: h, values: e });
-let Ps = class {
+const Yt = { ATTRIBUTE: 1, CHILD: 2, PROPERTY: 3, BOOLEAN_ATTRIBUTE: 4 }, Sr = (h) => (...e) => ({ _$litDirective$: h, values: e });
+let Pr = class {
   constructor(e) {
   }
   get _$AU() {
     return this._$AM._$AU;
   }
-  _$AT(e, r, a) {
-    this._$Ct = e, this._$AM = r, this._$Ci = a;
+  _$AT(e, s, a) {
+    this._$Ct = e, this._$AM = s, this._$Ci = a;
   }
-  _$AS(e, r) {
-    return this.update(e, r);
+  _$AS(e, s) {
+    return this.update(e, s);
   }
-  update(e, r) {
-    return this.render(...r);
+  update(e, s) {
+    return this.render(...s);
   }
 };
-const { I: No } = Mo, es = (h) => h, Bo = (h) => h.strings === void 0, is = () => document.createComment(""), Ie = (h, e, r) => {
+const { I: No } = Mo, er = (h) => h, Bo = (h) => h.strings === void 0, ir = () => document.createComment(""), Ce = (h, e, s) => {
   const a = h._$AA.parentNode, o = e === void 0 ? h._$AB : e._$AA;
-  if (r === void 0) {
-    const c = a.insertBefore(is(), o), p = a.insertBefore(is(), o);
-    r = new No(c, p, h, h.options);
+  if (s === void 0) {
+    const c = a.insertBefore(ir(), o), p = a.insertBefore(ir(), o);
+    s = new No(c, p, h, h.options);
   } else {
-    const c = r._$AB.nextSibling, p = r._$AM, g = p !== h;
+    const c = s._$AB.nextSibling, p = s._$AM, g = p !== h;
     if (g) {
       let u;
-      r._$AQ?.(h), r._$AM = h, r._$AP !== void 0 && (u = h._$AU) !== p._$AU && r._$AP(u);
+      s._$AQ?.(h), s._$AM = h, s._$AP !== void 0 && (u = h._$AU) !== p._$AU && s._$AP(u);
     }
     if (c !== o || g) {
-      let u = r._$AA;
+      let u = s._$AA;
       for (; u !== c; ) {
-        const _ = es(u).nextSibling;
-        es(a).insertBefore(u, o), u = _;
+        const _ = er(u).nextSibling;
+        er(a).insertBefore(u, o), u = _;
       }
     }
   }
-  return r;
-}, Kt = (h, e, r = h) => (h._$AI(e, r), h), Fo = {}, Ds = (h, e = Fo) => h._$AH = e, Zo = (h) => h._$AH, ln = (h) => {
+  return s;
+}, Kt = (h, e, s = h) => (h._$AI(e, s), h), Fo = {}, Dr = (h, e = Fo) => h._$AH = e, Zo = (h) => h._$AH, ln = (h) => {
   h._$AR(), h._$AA.remove();
 };
-const ns = (h, e, r) => {
+const nr = (h, e, s) => {
   const a = /* @__PURE__ */ new Map();
-  for (let o = e; o <= r; o++) a.set(h[o], o);
+  for (let o = e; o <= s; o++) a.set(h[o], o);
   return a;
-}, ui = Ss(class extends Ps {
+}, ui = Sr(class extends Pr {
   constructor(h) {
     if (super(h), h.type !== Yt.CHILD) throw Error("repeat() can only be used in text expressions");
   }
-  dt(h, e, r) {
+  dt(h, e, s) {
     let a;
-    r === void 0 ? r = e : e !== void 0 && (a = e);
+    s === void 0 ? s = e : e !== void 0 && (a = e);
     const o = [], c = [];
     let p = 0;
-    for (const g of h) o[p] = a ? a(g, p) : p, c[p] = r(g, p), p++;
+    for (const g of h) o[p] = a ? a(g, p) : p, c[p] = s(g, p), p++;
     return { values: c, keys: o };
   }
-  render(h, e, r) {
-    return this.dt(h, e, r).values;
+  render(h, e, s) {
+    return this.dt(h, e, s).values;
   }
-  update(h, [e, r, a]) {
-    const o = Zo(h), { values: c, keys: p } = this.dt(e, r, a);
+  update(h, [e, s, a]) {
+    const o = Zo(h), { values: c, keys: p } = this.dt(e, s, a);
     if (!Array.isArray(o)) return this.ut = p, c;
     const g = this.ut ??= [], u = [];
-    let _, T, y = 0, S = o.length - 1, P = 0, A = c.length - 1;
-    for (; y <= S && P <= A; ) if (o[y] === null) y++;
+    let _, T, b = 0, S = o.length - 1, P = 0, A = c.length - 1;
+    for (; b <= S && P <= A; ) if (o[b] === null) b++;
     else if (o[S] === null) S--;
-    else if (g[y] === p[P]) u[P] = Kt(o[y], c[P]), y++, P++;
+    else if (g[b] === p[P]) u[P] = Kt(o[b], c[P]), b++, P++;
     else if (g[S] === p[A]) u[A] = Kt(o[S], c[A]), S--, A--;
-    else if (g[y] === p[A]) u[A] = Kt(o[y], c[A]), Ie(h, u[A + 1], o[y]), y++, A--;
-    else if (g[S] === p[P]) u[P] = Kt(o[S], c[P]), Ie(h, o[y], o[S]), S--, P++;
-    else if (_ === void 0 && (_ = ns(p, P, A), T = ns(g, y, S)), _.has(g[y])) if (_.has(g[S])) {
+    else if (g[b] === p[A]) u[A] = Kt(o[b], c[A]), Ce(h, u[A + 1], o[b]), b++, A--;
+    else if (g[S] === p[P]) u[P] = Kt(o[S], c[P]), Ce(h, o[b], o[S]), S--, P++;
+    else if (_ === void 0 && (_ = nr(p, P, A), T = nr(g, b, S)), _.has(g[b])) if (_.has(g[S])) {
       const w = T.get(p[P]), $ = w !== void 0 ? o[w] : null;
       if ($ === null) {
-        const N = Ie(h, o[y]);
+        const N = Ce(h, o[b]);
         Kt(N, c[P]), u[P] = N;
-      } else u[P] = Kt($, c[P]), Ie(h, o[y], $), o[w] = null;
+      } else u[P] = Kt($, c[P]), Ce(h, o[b], $), o[w] = null;
       P++;
     } else ln(o[S]), S--;
-    else ln(o[y]), y++;
+    else ln(o[b]), b++;
     for (; P <= A; ) {
-      const w = Ie(h, u[A + 1]);
+      const w = Ce(h, u[A + 1]);
       Kt(w, c[P]), u[P++] = w;
     }
-    for (; y <= S; ) {
-      const w = o[y++];
+    for (; b <= S; ) {
+      const w = o[b++];
       w !== null && ln(w);
     }
-    return this.ut = p, Ds(h, u), _t;
+    return this.ut = p, Dr(h, u), _t;
   }
-}), As = ["camping", "fuel", "toll", "parking", "food", "activities", "water_waste", "other"], Uo = ["electricity", "fresh_water", "grey_water", "toilet_cassette", "shower"], hi = As, qo = {
+}), Ar = ["camping", "fuel", "toll", "parking", "food", "activities", "water_waste", "other"], Uo = ["electricity", "fresh_water", "grey_water", "toilet_cassette", "shower"], hi = Ar, qo = {
   staySince: "Seit",
   stayOngoing: "Aufenthalt läuft",
   title: "Reisetagebuch",
@@ -874,7 +874,7 @@ const ns = (h, e, r) => {
   mapNoPoints: "No associated GPS points for this trip.",
   mapRouteImageAlt: "GPS route map",
   mapAttribution: "© OpenStreetMap contributors · GPS track, no road routing"
-}, rs = {
+}, sr = {
   de: {
     editorModules: "Journal-Module",
     editorModulesHint: "Sichtbare Bereiche auswählen und ihre Reihenfolge festlegen.",
@@ -1042,9 +1042,9 @@ const ns = (h, e, r) => {
 };
 function k(h) {
   const e = h?.locale?.language?.toLowerCase() ?? "de";
-  return { ...e.startsWith("de") ? qo : Wo, ...e.startsWith("de") ? rs.de : rs.en };
+  return { ...e.startsWith("de") ? qo : Wo, ...e.startsWith("de") ? sr.de : sr.en };
 }
-function ss(h) {
+function rr(h) {
   return (h?.locale?.language ?? "").toLowerCase().startsWith("en") ? {
     dateTime: "Date and time",
     fuel: "Fuel",
@@ -1069,7 +1069,7 @@ function ss(h) {
     priceError: "Enter a valid price per liter.",
     amountError: "Enter a valid amount with at most two decimal places.",
     odometerError: "Enter a valid odometer reading.",
-    difference: (r, a) => `Quantity × price per liter gives ${r}. You entered ${a}. Check the values or confirm the amount you paid.`,
+    difference: (s, a) => `Quantity × price per liter gives ${s}. You entered ${a}. Check the values or confirm the amount you paid.`,
     saved: "Fill-up saved.",
     refresh: "Refresh fuel log",
     refreshing: "Refreshing fuel log…",
@@ -1115,7 +1115,7 @@ function ss(h) {
     priceError: "Bitte einen gültigen Literpreis eingeben.",
     amountError: "Bitte einen gültigen Betrag mit höchstens zwei Nachkommastellen eingeben.",
     odometerError: "Bitte einen gültigen Kilometerstand eingeben.",
-    difference: (r, a) => `Liter × Literpreis ergeben ${r}. Eingegeben sind ${a}. Bitte prüfe die Angaben oder bestätige den tatsächlich bezahlten Betrag.`,
+    difference: (s, a) => `Liter × Literpreis ergeben ${s}. Eingegeben sind ${a}. Bitte prüfe die Angaben oder bestätige den tatsächlich bezahlten Betrag.`,
     saved: "Tankvorgang gespeichert.",
     refresh: "Tankbuch neu laden",
     refreshing: "Tankbuch wird aktualisiert …",
@@ -1139,7 +1139,7 @@ function ss(h) {
     saveError: "Der Tankvorgang konnte nicht gespeichert werden. Bitte prüfe die Verbindung und versuche es erneut."
   };
 }
-function jo(h, e, r = !1) {
+function jo(h, e, s = !1) {
   if (!h) return;
   const a = (e?.locale?.language ?? "").toLowerCase().startsWith("de"), [o, c = ""] = h.split(":", 2), p = c.split(",").filter(Boolean).map((u) => ({
     start_boundary: a ? "am Intervallbeginn" : "at the interval start",
@@ -1156,7 +1156,7 @@ function jo(h, e, r = !1) {
     distance_missing: "No suitable GPS drives available",
     odometer_invalid: "Odometer readings are implausible"
   };
-  return { prefix: r && o === "gps_distance_is_estimated" ? a ? "Hinweis" : "Note" : a ? "Grund" : "Reason", text: g[o] ?? (a ? "Verbrauch nicht zuverlässig bestimmbar" : "Consumption cannot be determined reliably") };
+  return { prefix: s && o === "gps_distance_is_estimated" ? a ? "Hinweis" : "Note" : a ? "Grund" : "Reason", text: g[o] ?? (a ? "Verbrauch nicht zuverlässig bestimmbar" : "Consumption cannot be determined reliably") };
 }
 function Ho(h) {
   return (h?.locale?.language ?? "").toLowerCase().startsWith("de") ? { label: "Fahrt löschen", title: "Fahrt löschen?", question: "Möchtest du diese Fahrt wirklich löschen?", confirm: "Fahrt löschen", effects: "Die Fahrt wird entfernt. GPS-Rohpunkte, Kosten, Aufenthalte und Reisen bleiben erhalten; dieselbe Fahrt wird nicht automatisch neu erzeugt.", date: "Datum / Uhrzeit" } : { label: "Delete drive", title: "Delete drive?", question: "Do you really want to delete this drive?", confirm: "Delete drive", effects: "The drive is removed. Raw GPS points, costs, stays, and trips remain; the same drive will not be recreated automatically.", date: "Date / time" };
@@ -1164,10 +1164,10 @@ function Ho(h) {
 function vi(h) {
   return (h?.locale?.language ?? "").toLowerCase().startsWith("de") ? "de-DE" : "en-US";
 }
-function he(h, e) {
-  const r = /^(\d{4})-(\d{2})-(\d{2})$/.exec(h);
-  if (r) {
-    const [, a, o, c] = r;
+function de(h, e) {
+  const s = /^(\d{4})-(\d{2})-(\d{2})$/.exec(h);
+  if (s) {
+    const [, a, o, c] = s;
     return vi(e).startsWith("de") ? `${c}.${o}.${a}` : `${o}/${c}/${a}`;
   }
   return new Date(h).toLocaleDateString(vi(e));
@@ -1179,34 +1179,34 @@ function _i(h, e) {
   return new Date(h).toLocaleTimeString(vi(e), { hour: "2-digit", minute: "2-digit" });
 }
 function kt(h, e) {
-  const r = Math.max(0, Math.round((h ?? 0) / 60));
-  return r < 60 ? `${r} min` : `${Math.floor(r / 60)} h ${r % 60} min`;
+  const s = Math.max(0, Math.round((h ?? 0) / 60));
+  return s < 60 ? `${s} min` : `${Math.floor(s / 60)} h ${s % 60} min`;
 }
 function Mt(h, e) {
-  return h.start_date || h.end_date ? [h.start_date, h.end_date].filter(Boolean).map((r) => he(r, e)).join(" – ") || "" : h.started_at ? `${he(h.started_at, e)}${h.ended_at ? ` – ${he(h.ended_at, e)}` : ""}` : "";
+  return h.start_date || h.end_date ? [h.start_date, h.end_date].filter(Boolean).map((s) => de(s, e)).join(" – ") || "" : h.started_at ? `${de(h.started_at, e)}${h.ended_at ? ` – ${de(h.ended_at, e)}` : ""}` : "";
 }
 function Go(h, e) {
-  const r = h.start_date || h.started_at, a = h.end_date || h.ended_at;
-  if (!r && !a) return "";
+  const s = h.start_date || h.started_at, a = h.end_date || h.ended_at;
+  if (!s && !a) return "";
   const o = (_) => {
     const T = /^(\d{4})-(\d{2})-(\d{2})$/.exec(_);
     return T ? new Date(Number(T[1]), Number(T[2]) - 1, Number(T[3])) : new Date(_);
-  }, c = o(r || a || ""), p = o(a || r || "");
+  }, c = o(s || a || ""), p = o(a || s || "");
   if (Number.isNaN(c.getTime()) || Number.isNaN(p.getTime())) return Mt(h, e);
   if (!(e?.locale?.language ?? "").toLowerCase().startsWith("de")) {
-    const _ = new Intl.DateTimeFormat("en-US", { month: "short" }), T = (S) => S.getDate(), y = (S) => S.getFullYear();
-    return y(c) === y(p) && c.getMonth() === p.getMonth() ? `${_.format(c)} ${T(c)}–${T(p)}, ${y(c)}` : y(c) === y(p) ? `${_.format(c)} ${T(c)}–${_.format(p)} ${T(p)}, ${y(c)}` : `${_.format(c)} ${T(c)}, ${y(c)}–${_.format(p)} ${T(p)}, ${y(p)}`;
+    const _ = new Intl.DateTimeFormat("en-US", { month: "short" }), T = (S) => S.getDate(), b = (S) => S.getFullYear();
+    return b(c) === b(p) && c.getMonth() === p.getMonth() ? `${_.format(c)} ${T(c)}–${T(p)}, ${b(c)}` : b(c) === b(p) ? `${_.format(c)} ${T(c)}–${_.format(p)} ${T(p)}, ${b(c)}` : `${_.format(c)} ${T(c)}, ${b(c)}–${_.format(p)} ${T(p)}, ${b(p)}`;
   }
   const u = (_) => `${String(_.getDate()).padStart(2, "0")}.${String(_.getMonth() + 1).padStart(2, "0")}.${String(_.getFullYear()).slice(-2)}`;
   return c.getFullYear() === p.getFullYear() && c.getMonth() === p.getMonth() ? `${String(c.getDate()).padStart(2, "0")}.–${u(p).slice(0, 2)}.${String(p.getMonth() + 1).padStart(2, "0")}.${String(p.getFullYear()).slice(-2)}` : `${u(c)}–${u(p)}`;
 }
-function de(h, e) {
+function ce(h, e) {
   return k(e).statuses[h] ?? h;
 }
 function hn(h, e) {
   return k(e).categories[h] ?? h;
 }
-function as(h, e) {
+function ar(h, e) {
   return ((e?.locale?.language ?? "").toLowerCase().startsWith("de") ? { electricity: "Strom / Landstrom", fresh_water: "Frischwasser auffüllen", grey_water: "Grauwasser entsorgen", toilet_cassette: "Toilettenkassette entsorgen", shower: "Dusche" } : { electricity: "Electricity / shore power", fresh_water: "Refill fresh water", grey_water: "Dispose of grey water", toilet_cassette: "Dispose of toilet cassette", shower: "Shower" })[h] ?? h;
 }
 const Vo = {
@@ -1241,81 +1241,82 @@ function Ko(h) {
   return Vo[e] ?? e;
 }
 function Oe(h, e) {
-  const r = k(e), a = {
-    other: r.placeOther,
-    restaurant: r.placeRestaurant,
-    fuel_stop: Ce(e) === "de" ? "Tanken" : "Refuel",
-    attraction: r.placeAttraction,
-    ferry: r.placeFerry,
-    campsite: r.placeCampsite,
-    rv_site: r.placeRvSite,
-    wild_camp: r.placeWildCamp,
-    parking: Ce(e) === "de" ? "Parkplatz" : "Parking",
-    overnight: Ce(e) === "de" ? "Übernachten" : "Overnight",
-    destination: Ce(e) === "de" ? "Reiseziel" : "Destination",
-    break_stop: Ce(e) === "de" ? "Pausenstopp" : "Break"
+  const s = k(e), a = {
+    other: s.placeOther,
+    restaurant: s.placeRestaurant,
+    fuel_stop: le(e) === "de" ? "Tanken" : "Refuel",
+    attraction: s.placeAttraction,
+    ferry: s.placeFerry,
+    campsite: s.placeCampsite,
+    rv_site: s.placeRvSite,
+    wild_camp: s.placeWildCamp,
+    parking: le(e) === "de" ? "Parkplatz" : "Parking",
+    overnight: le(e) === "de" ? "Übernachten" : "Overnight",
+    destination: le(e) === "de" ? "Reiseziel" : "Destination",
+    disposal_stop: le(e) === "de" ? "Entsorgungsstopp" : "Waste disposal stop",
+    break_stop: le(e) === "de" ? "Pausenstopp" : "Break"
   };
-  return h && a[h] || r.placeOther || h || "—";
+  return h && a[h] || s.placeOther || h || "—";
 }
-function Ce(h) {
+function le(h) {
   return (h?.locale?.language ?? "").toLowerCase().startsWith("de") ? "de" : "en";
 }
 function Yo(h) {
-  return As.includes(h);
+  return Ar.includes(h);
 }
-function ft(h, e, r) {
-  const a = (r?.locale?.language ?? "").toLowerCase().startsWith("de") ? "de-DE" : "en-US";
+function ft(h, e, s) {
+  const a = (s?.locale?.language ?? "").toLowerCase().startsWith("de") ? "de-DE" : "en-US";
   return new Intl.NumberFormat(a, { style: "currency", currency: e, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(h / 100);
 }
-function Lt(h, e, r) {
-  const a = (r?.locale?.language ?? "").toLowerCase().startsWith("de") ? "de-DE" : "en-US";
+function Lt(h, e, s) {
+  const a = (s?.locale?.language ?? "").toLowerCase().startsWith("de") ? "de-DE" : "en-US";
   return new Intl.NumberFormat(a, { minimumFractionDigits: e, maximumFractionDigits: e }).format(h);
 }
 function di(h) {
   const e = h.trim().replace(/\s/g, "");
   if (!e) return null;
-  const r = e.lastIndexOf(","), a = e.lastIndexOf(".");
+  const s = e.lastIndexOf(","), a = e.lastIndexOf(".");
   let o = e;
-  if (r >= 0 && a >= 0) {
-    const p = r > a ? "," : ".", g = p === "," ? "." : ",";
+  if (s >= 0 && a >= 0) {
+    const p = s > a ? "," : ".", g = p === "," ? "." : ",";
     o = e.replaceAll(g, "").replace(p, ".");
-  } else r >= 0 && (o = e.replace(",", "."));
+  } else s >= 0 && (o = e.replace(",", "."));
   if (!/^\d+(?:\.\d+)?$/.test(o)) return null;
   const c = Number(o);
   return Number.isFinite(c) ? c : null;
 }
-function os(h) {
+function or(h) {
   const e = h.trim().replace(",", ".");
   if (!/^\d+(?:\.\d{1,2})?$/.test(e)) return null;
-  const [r, a = ""] = e.split("."), o = Number(r) * 100 + Number((a + "00").slice(0, 2));
+  const [s, a = ""] = e.split("."), o = Number(s) * 100 + Number((a + "00").slice(0, 2));
   return Number.isSafeInteger(o) ? o : null;
 }
-const ls = ["break", "overnight", "destination", "fuel", "other"], Jo = {
-  de: ["Pausenstopps", "Zwischenübernachtungen", "Reiseziele", "Tankstopps", "Weitere Stopps"],
-  en: ["Breaks", "Overnight stays", "Destinations", "Fuel stops", "Other stops"]
+const lr = ["break", "overnight", "destination", "fuel", "disposal", "other"], Jo = {
+  de: ["Pausenstopps", "Zwischenübernachtungen", "Reiseziele", "Tankstopps", "Entsorgungsstopps", "Weitere Stopps"],
+  en: ["Breaks", "Overnight stays", "Destinations", "Fuel stops", "Waste disposal stops", "Other stops"]
 }, Xo = /* @__PURE__ */ new Set(["campsite", "rv_site", "wild_camp", "overnight"]);
 function Qo(h) {
   const e = h.place_kind || h.place_type || h.stop_type;
-  return Xo.has(e) ? "overnight" : e === "destination" ? "destination" : e === "fuel_stop" ? "fuel" : e === "break_stop" || e === "pause" ? "break" : "other";
+  return Xo.has(e) ? "overnight" : e === "destination" ? "destination" : e === "disposal_stop" ? "disposal" : e === "fuel_stop" ? "fuel" : e === "break_stop" || e === "pause" ? "break" : "other";
 }
-function hs(h) {
+function hr(h) {
   const e = Date.parse(h.arrived_at || h.occurred_at);
   return Number.isFinite(e) ? e : 1 / 0;
 }
-function bn(h, e) {
-  const r = Jo[e?.locale?.language?.startsWith("de") ? "de" : "en"], a = ls.map((o, c) => ({ kind: o, title: r[c], items: [] }));
+function yn(h, e) {
+  const s = Jo[e?.locale?.language?.startsWith("de") ? "de" : "en"], a = lr.map((o, c) => ({ kind: o, title: s[c], items: [] }));
   for (const o of h)
-    o.confirmed !== !1 && a[ls.indexOf(Qo(o))].items.push(o);
+    o.confirmed !== !1 && a[lr.indexOf(Qo(o))].items.push(o);
   for (const o of a)
-    o.items.sort((c, p) => hs(c) - hs(p) || c.id.localeCompare(p.id));
+    o.items.sort((c, p) => hr(c) - hr(p) || c.id.localeCompare(p.id));
   return a.filter((o, c) => c < 3 || o.items.length);
 }
-function Is(h, e) {
+function Ir(h, e) {
   return f`<div class="stop-overview">
-    ${ui(bn(h, e), (r) => r.kind, (r) => f`
-      <details open data-kind=${r.kind}>
-        <summary><strong>${r.title}</strong><span>${r.items.length}</span></summary>
-        ${r.items.length ? f`<ol>${r.items.map((a, o) => f`
+    ${ui(yn(h, e), (s) => s.kind, (s) => f`
+      <details open data-kind=${s.kind}>
+        <summary><strong>${s.title}</strong><span>${s.items.length}</span></summary>
+        ${s.items.length ? f`<ol>${s.items.map((a, o) => f`
           <li><span class="stop-index">${o + 1}</span><div>
             <b>${a.name === "GPS-Stopp" && a.address ? a.address.split(",")[0] : a.name}</b>
             <time datetime=${a.arrived_at || a.occurred_at}>${W(a.arrived_at || a.occurred_at, e)}</time>
@@ -1323,7 +1324,7 @@ function Is(h, e) {
       </details>`)}
   </div>`;
 }
-const Cs = ht`
+const Cr = ht`
   .stop-overview { display:grid; gap:8px; margin-block:12px; min-width:0 }
   .stop-overview details { border:1px solid var(--divider-color,#8884); border-radius:10px; min-width:0; padding:0 12px }
   .stop-overview summary { cursor:pointer; padding:12px 0; overflow-wrap:anywhere; line-height:1.35 }
@@ -1351,8 +1352,8 @@ class Ut extends Ft {
     return this._hass;
   }
   set hass(e) {
-    const r = this._hass?.connection !== e?.connection;
-    this._hass = e, r && this.onHassConnectionChanged(), this.requestUpdate();
+    const s = this._hass?.connection !== e?.connection;
+    this._hass = e, s && this.onHassConnectionChanged(), this.requestUpdate();
   }
   setConfig(e) {
     this.config.vehicle_id === e.vehicle_id && this.config.trip_id === e.trip_id && this.config.journal_section === e.journal_section && JSON.stringify(this.config.modules ?? null) === JSON.stringify(e.modules ?? null) && JSON.stringify(this.config.module_order ?? null) === JSON.stringify(e.module_order ?? null) || (this.config = { ...e }, this.onConfigChanged(), this.requestUpdate());
@@ -1365,14 +1366,14 @@ class Ut extends Ft {
     if (this.tagName.toLowerCase().includes("journal-card") || this.config.journal_section || this.config.trip_id || this.shadowRoot?.querySelector(".migration-notice")) return;
     const e = this.shadowRoot?.querySelector("ha-card");
     if (!e) return;
-    const r = k(this.hass), a = document.createElement("aside");
+    const s = k(this.hass), a = document.createElement("aside");
     a.className = "migration-notice", a.setAttribute("role", "note");
     const o = document.createElement("strong");
-    o.textContent = r.migrationTitle ?? "IMPORTANT: THE LOVELACE CARDS HAVE CHANGED!";
+    o.textContent = s.migrationTitle ?? "IMPORTANT: THE LOVELACE CARDS HAVE CHANGED!";
     const c = document.createElement("p");
-    c.textContent = r.migrationText ?? "Use the central journal card for new dashboards.";
+    c.textContent = s.migrationText ?? "Use the central journal card for new dashboards.";
     const p = document.createElement("a");
-    p.href = "https://github.com/balronu/ha-camper-travel-journal/blob/main/README.md#migration", p.target = "_blank", p.rel = "noreferrer", p.textContent = r.migrationLink ?? "Migration guide", a.append(o, c, p), e.prepend(a);
+    p.href = "https://github.com/balronu/ha-camper-travel-journal/blob/main/README.md#migration", p.target = "_blank", p.rel = "noreferrer", p.textContent = s.migrationLink ?? "Migration guide", a.append(o, c, p), e.prepend(a);
   }
   static getConfigElement() {
     return document.createElement("camper-travel-journal-card-editor");
@@ -1391,21 +1392,21 @@ class Ut extends Ft {
 function Ue(h, e) {
   customElements.get(h) || customElements.define(h, e);
 }
-async function R(h, e, r, a = {}) {
-  return h.connection.sendMessagePromise({ type: e, vehicle_id: r, ...a });
+async function R(h, e, s, a = {}) {
+  return h.connection.sendMessagePromise({ type: e, vehicle_id: s, ...a });
 }
-const zt = (h, e, r, a = !0) => R(h, "camper_travel_journal/list", e, {
-  ...r ? { trip_id: r } : {},
+const zt = (h, e, s, a = !0) => R(h, "camper_travel_journal/list", e, {
+  ...s ? { trip_id: s } : {},
   ...a ? {} : { include_drive_pool: !1 }
-}), Ls = (h, e, r) => h.connection.subscribeMessage?.(r, { type: "camper_travel_journal/subscribe_drives", vehicle_id: e }), tl = (h, e, r) => R(h, "camper_travel_journal/drive_history", e, r), el = (h, e, r, a = 0, o = 0) => R(h, "camper_travel_journal/trip_suggestions", e, {
-  trip_id: r,
+}), Lr = (h, e, s) => h.connection.subscribeMessage?.(s, { type: "camper_travel_journal/subscribe_drives", vehicle_id: e }), tl = (h, e, s) => R(h, "camper_travel_journal/drive_history", e, s), el = (h, e, s, a = 0, o = 0) => R(h, "camper_travel_journal/trip_suggestions", e, {
+  trip_id: s,
   drive_offset: a,
   stay_offset: o
-}), ds = (h, e, r, a, o = !1) => R(h, "camper_travel_journal/assign_selected_drives", e, {
-  trip_id: r,
+}), dr = (h, e, s, a, o = !1) => R(h, "camper_travel_journal/assign_selected_drives", e, {
+  trip_id: s,
   drive_ids: a,
   transfer_classified: o
-}), il = (h, e, r, a) => R(h, "camper_travel_journal/create_trip_from_drives", e, { ...a, drive_ids: r }), nl = (h, e, r, a, o) => a ? R(h, "camper_travel_journal/update_drive_operation", e, { ...r, operation_id: a }) : R(h, "camper_travel_journal/create_drive_operation", e, { ...r, drive_ids: o }), rl = (h, e, r) => R(h, "camper_travel_journal/clear_drive_operation", e, { operation_id: r }), sl = (h, e, r, a, o, c) => R(h, "camper_travel_journal/review_trip_stay", e, { trip_id: r, suggestion_id: a, action: o, name: c }), al = (h, e, r, a, o = 5e3) => R(h, "camper_travel_journal/route", e, { trip_id: r, drive_ids: a, max_points: o }), Ms = (h, e, r, a) => R(h, "camper_travel_journal/transition_trip", e, { trip_id: r, status: a }), ol = (h, e, r, a = "", o = "", c = "", p = "", g = "") => R(h, "camper_travel_journal/create_trip", e, { title: r, start_date: a || void 0, end_date: o || void 0, destination: c, route_start: p, route_end: g }), cs = (h, e, r, a) => R(h, "camper_travel_journal/update_trip", e, { trip_id: r, ...a }), ll = (h, e, r) => R(h, "camper_travel_journal/delete_trip", e, { trip_id: r }), hl = (h, e, r, a) => R(h, "camper_travel_journal/unlink_drive", e, { trip_id: r, drive_id: a }), dl = (h, e, r, a) => R(h, "camper_travel_journal/link_drives", e, { trip_id: r, drive_ids: a }), cl = (h, e, r) => R(h, "camper_travel_journal/create_manual_drive", e, r), ul = (h, e, r, a) => R(h, "camper_travel_journal/update_manual_drive", e, { drive_id: r, ...a }), zs = (h, e, r) => R(h, "camper_travel_journal/delete_drive", e, { drive_id: r }), pl = (h, e, r, a) => R(h, "camper_travel_journal/create_expense", e, { trip_id: r, ...a }), fl = (h, e, r, a) => R(h, "camper_travel_journal/update_expense", e, { expense_id: r, ...a }), Os = (h, e, r, a) => R(h, "camper_travel_journal/create_stop", e, { trip_id: r, ...a }), us = (h, e, r, a) => R(h, "camper_travel_journal/update_stop", e, { stop_id: r, ...a }), ml = (h, e, r) => R(h, "camper_travel_journal/delete_stop", e, { stop_id: r }), yn = (h, e, r, a, o, c) => R(h, "camper_travel_journal/assign_interruption", e, { trip_id: r, interruption_id: a, status: o, stop_id: c }), Rs = (h, e, r, a, o) => R(h, "camper_travel_journal/create_stop_from_interruption", e, { trip_id: r, interruption_id: a, ...o }), gl = (h, e, r, a) => R(h, "camper_travel_journal/update_overnight", e, { place_id: r, ...a }), vl = (h, e, r, a) => R(h, "camper_travel_journal/update_rating", e, { place_id: r, ...a }), _l = (h, e, r) => R(h, "camper_travel_journal/delete_rating", e, { place_id: r }), bl = (h, e, r) => R(h, "camper_travel_journal/generate_stop_suggestions", e, { trip_id: r, historical_only: !0 }), yl = (h, e, r, a, o, c) => R(h, "camper_travel_journal/accept_stop_suggestion", e, { suggestion_id: r, trip_id: a, name: o, place_type: c }), xl = (h, e, r) => R(h, "camper_travel_journal/dismiss_stop_suggestion", e, { suggestion_id: r }), wl = (h, e, r) => R(h, "camper_travel_journal/delete_expense", e, { expense_id: r }), $l = (h, e, r) => R(h, "camper_travel_journal/export_pdf", e, { trip_id: r }), xi = async (h) => (await h.connection.sendMessagePromise({ type: "camper_travel_journal/list_vehicles" })).vehicles ?? [], kl = (h, e, r) => R(h, "camper_travel_journal/analyze_gpx", e, { content_base64: r }), Tl = (h, e, r, a, o, c) => R(h, "camper_travel_journal/import_gpx", e, { content_base64: r, file_hash: a, drive_keys: o, trip_id: c }), El = (h, e) => R(h, "camper_travel_journal/list_tankbook", e), Sl = async (h, e) => (await R(h, "camper_travel_journal/list_fuel_expenses", e)).expenses, Pl = (h, e, r) => R(h, "camper_travel_journal/create_tank_event", e, r), Dl = (h, e, r, a) => R(h, "camper_travel_journal/update_tank_event", e, { event_id: r, ...a }), Al = (h, e, r) => R(h, "camper_travel_journal/delete_tank_event", e, { event_id: r }), Il = (h, e, r) => R(h, "camper_travel_journal/unlink_tank_event", e, { event_id: r, confirmed: !0 }), xn = "camper-travel-journal-expenses-changed", Ze = "camper-travel-journal-data-changed";
+}), il = (h, e, s, a) => R(h, "camper_travel_journal/create_trip_from_drives", e, { ...a, drive_ids: s }), nl = (h, e, s, a, o) => a ? R(h, "camper_travel_journal/update_drive_operation", e, { ...s, operation_id: a }) : R(h, "camper_travel_journal/create_drive_operation", e, { ...s, drive_ids: o }), sl = (h, e, s) => R(h, "camper_travel_journal/clear_drive_operation", e, { operation_id: s }), rl = (h, e, s, a, o, c) => R(h, "camper_travel_journal/review_trip_stay", e, { trip_id: s, suggestion_id: a, action: o, name: c }), al = (h, e, s, a, o = 5e3) => R(h, "camper_travel_journal/route", e, { trip_id: s, drive_ids: a, max_points: o }), Mr = (h, e, s, a) => R(h, "camper_travel_journal/transition_trip", e, { trip_id: s, status: a }), ol = (h, e, s, a = "", o = "", c = "", p = "", g = "") => R(h, "camper_travel_journal/create_trip", e, { title: s, start_date: a || void 0, end_date: o || void 0, destination: c, route_start: p, route_end: g }), cr = (h, e, s, a) => R(h, "camper_travel_journal/update_trip", e, { trip_id: s, ...a }), ll = (h, e, s) => R(h, "camper_travel_journal/delete_trip", e, { trip_id: s }), hl = (h, e, s, a) => R(h, "camper_travel_journal/unlink_drive", e, { trip_id: s, drive_id: a }), dl = (h, e, s, a) => R(h, "camper_travel_journal/link_drives", e, { trip_id: s, drive_ids: a }), cl = (h, e, s) => R(h, "camper_travel_journal/create_manual_drive", e, s), ul = (h, e, s, a) => R(h, "camper_travel_journal/update_manual_drive", e, { drive_id: s, ...a }), zr = (h, e, s) => R(h, "camper_travel_journal/delete_drive", e, { drive_id: s }), pl = (h, e, s, a) => R(h, "camper_travel_journal/create_expense", e, { trip_id: s, ...a }), fl = (h, e, s, a) => R(h, "camper_travel_journal/update_expense", e, { expense_id: s, ...a }), Or = (h, e, s, a) => R(h, "camper_travel_journal/create_stop", e, { trip_id: s, ...a }), ur = (h, e, s, a) => R(h, "camper_travel_journal/update_stop", e, { stop_id: s, ...a }), ml = (h, e, s) => R(h, "camper_travel_journal/delete_stop", e, { stop_id: s }), bn = (h, e, s, a, o, c) => R(h, "camper_travel_journal/assign_interruption", e, { trip_id: s, interruption_id: a, status: o, stop_id: c }), Rr = (h, e, s, a, o) => R(h, "camper_travel_journal/create_stop_from_interruption", e, { trip_id: s, interruption_id: a, ...o }), gl = (h, e, s, a) => R(h, "camper_travel_journal/update_overnight", e, { place_id: s, ...a }), vl = (h, e, s, a) => R(h, "camper_travel_journal/update_rating", e, { place_id: s, ...a }), _l = (h, e, s) => R(h, "camper_travel_journal/delete_rating", e, { place_id: s }), yl = (h, e, s) => R(h, "camper_travel_journal/generate_stop_suggestions", e, { trip_id: s, historical_only: !0 }), bl = (h, e, s, a, o, c) => R(h, "camper_travel_journal/accept_stop_suggestion", e, { suggestion_id: s, trip_id: a, name: o, place_type: c }), xl = (h, e, s) => R(h, "camper_travel_journal/dismiss_stop_suggestion", e, { suggestion_id: s }), wl = (h, e, s) => R(h, "camper_travel_journal/delete_expense", e, { expense_id: s }), $l = (h, e, s) => R(h, "camper_travel_journal/export_pdf", e, { trip_id: s }), xi = async (h) => (await h.connection.sendMessagePromise({ type: "camper_travel_journal/list_vehicles" })).vehicles ?? [], kl = (h, e, s) => R(h, "camper_travel_journal/analyze_gpx", e, { content_base64: s }), Tl = (h, e, s, a, o, c) => R(h, "camper_travel_journal/import_gpx", e, { content_base64: s, file_hash: a, drive_keys: o, trip_id: c }), El = (h, e) => R(h, "camper_travel_journal/list_tankbook", e), Sl = async (h, e) => (await R(h, "camper_travel_journal/list_fuel_expenses", e)).expenses, Pl = (h, e, s) => R(h, "camper_travel_journal/create_tank_event", e, s), Dl = (h, e, s, a) => R(h, "camper_travel_journal/update_tank_event", e, { event_id: s, ...a }), Al = (h, e, s) => R(h, "camper_travel_journal/delete_tank_event", e, { event_id: s }), Il = (h, e, s) => R(h, "camper_travel_journal/unlink_tank_event", e, { event_id: s, confirmed: !0 }), xn = "camper-travel-journal-expenses-changed", Ze = "camper-travel-journal-data-changed";
 function dn(h) {
   window.dispatchEvent(new CustomEvent(xn, { detail: h }));
 }
@@ -1433,7 +1434,7 @@ function Zt(h) {
     window.dispatchEvent(new CustomEvent(Tt, { detail: h }));
   }
 }
-function ps(h, e = "journal") {
+function pr(h, e = "journal") {
   if (!(!h || typeof window > "u")) {
     try {
       window.sessionStorage.removeItem(Pn(h));
@@ -1442,7 +1443,7 @@ function ps(h, e = "journal") {
     window.dispatchEvent(new CustomEvent(Tt, { detail: { vehicleId: h, tripId: "", source: e } }));
   }
 }
-class Ns extends Ut {
+class Nr extends Ut {
   snapshot;
   trips = [];
   selectedTripId = "";
@@ -1453,8 +1454,8 @@ class Ns extends Ut {
     e.detail?.vehicleId === this.vehicleId && this.refresh();
   };
   onActiveTripChanged = (e) => {
-    const r = e.detail;
-    r?.vehicleId !== this.vehicleId || r.tripId === this.selectedTripId || (this.selectedTripId = r.tripId, this.refresh());
+    const s = e.detail;
+    s?.vehicleId !== this.vehicleId || s.tripId === this.selectedTripId || (this.selectedTripId = s.tripId, this.refresh());
   };
   connectedCallback() {
     super.connectedCallback(), window.addEventListener(xn, this.onDataChanged), window.addEventListener(Ze, this.onDataChanged), window.addEventListener(Tt, this.onActiveTripChanged), this.refresh();
@@ -1469,8 +1470,8 @@ class Ns extends Ut {
     this.refresh();
   }
   chooseDefaultTrip(e) {
-    const r = (a, o) => (o.started_at || "").localeCompare(a.started_at || "") || o.id.localeCompare(a.id);
-    return e.filter((a) => a.status === "active").sort(r)[0] ?? [...e].sort(r)[0];
+    const s = (a, o) => (o.started_at || "").localeCompare(a.started_at || "") || o.id.localeCompare(a.id);
+    return e.filter((a) => a.status === "active").sort(s)[0] ?? [...e].sort(s)[0];
   }
   async refresh() {
     if (!this.hass || !this.vehicleId) return !1;
@@ -1478,7 +1479,7 @@ class Ns extends Ut {
     try {
       const e = await zt(this.hass, this.vehicleId);
       this.trips = e.trips;
-      const r = wi(this.vehicleId), o = e.trips.find((p) => p.id === (r || this.selectedTripId)) ?? this.chooseDefaultTrip(e.trips);
+      const s = wi(this.vehicleId), o = e.trips.find((p) => p.id === (s || this.selectedTripId)) ?? this.chooseDefaultTrip(e.trips);
       this.selectedTripId = o?.id ?? "", o && Zt({ vehicleId: this.vehicleId, tripId: o.id, source: "summary" });
       const c = o ? await zt(this.hass, this.vehicleId, o.id) : e;
       return this.snapshot = o ? { ...c, trips: [o] } : c, this.loadError = "", !0;
@@ -1489,27 +1490,27 @@ class Ns extends Ut {
     }
   }
   async setStatus(e) {
-    const r = this.snapshot?.trips[0];
-    if (!(!this.hass || !r))
+    const s = this.snapshot?.trips[0];
+    if (!(!this.hass || !s))
       try {
-        await Ms(this.hass, this.vehicleId, r.id, e), this.actionError = "", await this.refresh();
+        await Mr(this.hass, this.vehicleId, s.id, e), this.actionError = "", await this.refresh();
       } catch {
         this.actionError = k(this.hass).statusError, this.requestUpdate();
       }
   }
   async selectTrip(e) {
-    !this.hass || this.loading || !this.trips.some((r) => r.id === e) || (this.selectedTripId = e, Zt({ vehicleId: this.vehicleId, tripId: e, source: "summary" }), await this.refresh());
+    !this.hass || this.loading || !this.trips.some((s) => s.id === e) || (this.selectedTripId = e, Zt({ vehicleId: this.vehicleId, tripId: e, source: "summary" }), await this.refresh());
   }
   render() {
-    const e = k(this.hass), r = this.snapshot?.trips[0], a = this.trips, o = (this.snapshot?.drives ?? []).reduce((_, T) => _ + T.distance_m, 0) / 1e3, c = this.snapshot?.expense_summary, p = c?.mixed_currency ? e.mixedCurrency : c?.total_minor !== void 0 && c.currency ? ft(c.total_minor, c.currency, this.hass) : ft(0, "EUR", this.hass), g = this.loadError || this.actionError, u = r ? Mt(r, this.hass) : "";
-    return f`<ha-card><h2>${r?.title ?? e.title}</h2>${a.length ? f`<label class="trip-selector">${e.summaryChooseTrip}<select aria-label=${e.summaryTrip} @change=${(_) => {
+    const e = k(this.hass), s = this.snapshot?.trips[0], a = this.trips, o = (this.snapshot?.drives ?? []).reduce((_, T) => _ + T.distance_m, 0) / 1e3, c = this.snapshot?.expense_summary, p = c?.mixed_currency ? e.mixedCurrency : c?.total_minor !== void 0 && c.currency ? ft(c.total_minor, c.currency, this.hass) : ft(0, "EUR", this.hass), g = this.loadError || this.actionError, u = s ? Mt(s, this.hass) : "";
+    return f`<ha-card><h2>${s?.title ?? e.title}</h2>${a.length ? f`<label class="trip-selector">${e.summaryChooseTrip}<select aria-label=${e.summaryTrip} @change=${(_) => {
       this.selectTrip(_.currentTarget.value);
-    }} ?disabled=${this.loading}>${a.map((_) => f`<option value=${_.id} ?selected=${_.id === this.selectedTripId}>${_.title} · ${de(_.status, this.hass)} · ${Mt(_, this.hass)}</option>`)}</select></label>` : ""}${g ? f`<p class="error" role="alert">${g}</p>` : r ? f`<p class="muted">${r.destination || e.noDestination} · ${de(r.status, this.hass)} · ${u}</p><div class="grid"><div class="metric"><span class="muted">${e.distance}</span><span class="value">${Lt(o, 1, this.hass)} km</span></div><div class="metric"><span class="muted">${e.drives}</span><span class="value">${this.snapshot?.drives.length ?? 0}</span></div><div class="metric"><span class="muted">${e.costs}</span><span class="value">${p}</span></div></div>${Is(this.snapshot?.stops ?? [], this.hass)}<div class="actions">${r.status === "planned" ? f`<button @click=${() => this.setStatus("active")}>${e.start}</button>` : r.status === "paused" ? f`<button @click=${() => this.setStatus("active")}>${e.resume}</button>` : ""}${r.status === "active" ? f`<button class="secondary" @click=${() => this.setStatus("paused")}>${e.pause}</button><button @click=${() => this.setStatus("completed")}>${e.complete}</button>` : ""}</div>` : f`<p class="muted">${e.noTrip}</p>`}${this.loading ? f`<p class="muted">${e.loading}</p>` : ""}</ha-card>`;
+    }} ?disabled=${this.loading}>${a.map((_) => f`<option value=${_.id} ?selected=${_.id === this.selectedTripId}>${_.title} · ${ce(_.status, this.hass)} · ${Mt(_, this.hass)}</option>`)}</select></label>` : ""}${g ? f`<p class="error" role="alert">${g}</p>` : s ? f`<p class="muted">${s.destination || e.noDestination} · ${ce(s.status, this.hass)} · ${u}</p><div class="grid"><div class="metric"><span class="muted">${e.distance}</span><span class="value">${Lt(o, 1, this.hass)} km</span></div><div class="metric"><span class="muted">${e.drives}</span><span class="value">${this.snapshot?.drives.length ?? 0}</span></div><div class="metric"><span class="muted">${e.costs}</span><span class="value">${p}</span></div></div>${Ir(this.snapshot?.stops ?? [], this.hass)}<div class="actions">${s.status === "planned" ? f`<button @click=${() => this.setStatus("active")}>${e.start}</button>` : s.status === "paused" ? f`<button @click=${() => this.setStatus("active")}>${e.resume}</button>` : ""}${s.status === "active" ? f`<button class="secondary" @click=${() => this.setStatus("paused")}>${e.pause}</button><button @click=${() => this.setStatus("completed")}>${e.complete}</button>` : ""}</div>` : f`<p class="muted">${e.noTrip}</p>`}${this.loading ? f`<p class="muted">${e.loading}</p>` : ""}</ha-card>`;
   }
 }
-Ns.styles = [Ut.styles, Cs, ht`.trip-selector{display:grid;gap:4px;margin:12px 0;font-size:.9em}.trip-selector select{min-width:0;width:100%;box-sizing:border-box;padding:6px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:8px}.metric{min-width:0;min-height:3.7rem;padding:10px;border-radius:9px;background:var(--secondary-background-color);display:flex;flex-direction:column;justify-content:center}.metric .muted{min-width:0;overflow-wrap:anywhere;word-break:normal;line-height:1.2}.metric .value{margin-top:3px;white-space:nowrap}@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:8px;font-size:.9em}}`];
-Ue("camper-travel-journal-summary-card", Ns);
-const Le = Ss(class extends Ps {
+Nr.styles = [Ut.styles, Cr, ht`.trip-selector{display:grid;gap:4px;margin:12px 0;font-size:.9em}.trip-selector select{min-width:0;width:100%;box-sizing:border-box;padding:6px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:8px}.metric{min-width:0;min-height:3.7rem;padding:10px;border-radius:9px;background:var(--secondary-background-color);display:flex;flex-direction:column;justify-content:center}.metric .muted{min-width:0;overflow-wrap:anywhere;word-break:normal;line-height:1.2}.metric .value{margin-top:3px;white-space:nowrap}@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:8px;font-size:.9em}}`];
+Ue("camper-travel-journal-summary-card", Nr);
+const Le = Sr(class extends Pr {
   constructor(h) {
     if (super(h), h.type !== Yt.PROPERTY && h.type !== Yt.ATTRIBUTE && h.type !== Yt.BOOLEAN_ATTRIBUTE) throw Error("The `live` directive is not allowed on child or event bindings");
     if (!Bo(h)) throw Error("`live` bindings can only contain a single expression");
@@ -1519,17 +1520,18 @@ const Le = Ss(class extends Ps {
   }
   update(h, [e]) {
     if (e === _t || e === C) return e;
-    const r = h.element, a = h.name;
+    const s = h.element, a = h.name;
     if (h.type === Yt.PROPERTY) {
-      if (e === r[a]) return _t;
+      if (e === s[a]) return _t;
     } else if (h.type === Yt.BOOLEAN_ATTRIBUTE) {
-      if (!!e === r.hasAttribute(a)) return _t;
-    } else if (h.type === Yt.ATTRIBUTE && r.getAttribute(a) === e + "") return _t;
-    return Ds(h), e;
+      if (!!e === s.hasAttribute(a)) return _t;
+    } else if (h.type === Yt.ATTRIBUTE && s.getAttribute(a) === e + "") return _t;
+    return Dr(h), e;
   }
 }), Cl = {
   break_stop: "Break",
   fuel_stop: "Refuel",
+  disposal_stop: "Waste disposal stop",
   history: "Drive history",
   unassigned: "Unassigned drives",
   close: "Close",
@@ -1643,6 +1645,7 @@ const Le = Ss(class extends Ps {
   unknown: "Unbekannt",
   break_stop: "Pausenstopp",
   fuel_stop: "Tanken",
+  disposal_stop: "Entsorgungsstopp",
   overnight: "Übernachtungsplatz",
   possibleOvernight: "Mögliche Übernachtung",
   possibleOvernights: "mögliche Übernachtungen",
@@ -1714,23 +1717,23 @@ const Le = Ss(class extends Ps {
   interruption_not_found: "Für eine Fahrtunterbrechung müssen beide benachbarten Fahrten in der Reise liegen.",
   interruption_already_assigned: "Für diese Fahrtunterbrechung gibt es bereits eine Zuordnung."
 }, Dn = (h) => h?.locale?.language?.startsWith("de") ? Ll : Cl;
-function ce(h) {
+function ue(h) {
   const e = h.trim().replace(",", ".");
   if (!e) return null;
-  const r = Number(e);
-  return Number.isFinite(r) && r >= 0 ? r : null;
+  const s = Number(e);
+  return Number.isFinite(s) && s >= 0 ? s : null;
 }
-function cn(h, e, r, a) {
-  const o = { ...h, [e]: r };
+function cn(h, e, s, a) {
+  const o = { ...h, [e]: s };
   a.add(e);
-  const c = ce(o.amount), p = ce(o.liters), g = ce(o.price);
+  const c = ue(o.amount), p = ue(o.liters), g = ue(o.price);
   return c !== null && p !== null && p > 0 && !a.has("price") ? o.price = (c / p).toFixed(3) : c !== null && g !== null && g > 0 && !a.has("liters") ? o.liters = (c / g).toFixed(3) : p !== null && g !== null && p > 0 && g > 0 && !a.has("amount") && (o.amount = (Math.round(p * g * 100) / 100).toFixed(2)), o;
 }
-function fs(h) {
-  const e = ce(h.amount), r = ce(h.liters), a = ce(h.price);
+function fr(h) {
+  const e = ue(h.amount), s = ue(h.liters), a = ue(h.price);
   return {
     ...e === null ? {} : { amount_minor: Math.round(e * 100) },
-    fuel_liters: r,
+    fuel_liters: s,
     fuel_price_per_liter: a
   };
 }
@@ -1741,11 +1744,11 @@ class Et extends Ut {
   fixedPlace = !1;
   matchExpensePlace() {
     if (this.fixedPlace) return;
-    const e = (this.snapshot?.stops ?? []).filter((r) => {
-      const a = this.placeLocalDateTime(r.arrived_at || r.occurred_at).slice(0, 10), o = r.departed_at ? this.placeLocalDateTime(r.departed_at).slice(0, 10) : this.todayLocalDate();
+    const e = (this.snapshot?.stops ?? []).filter((s) => {
+      const a = this.placeLocalDateTime(s.arrived_at || s.occurred_at).slice(0, 10), o = s.departed_at ? this.placeLocalDateTime(s.departed_at).slice(0, 10) : this.todayLocalDate();
       if (a > this.expenseDate || o < this.expenseDate) return !1;
-      const c = r.place_kind || r.place_type || r.stop_type;
-      return this.category === "fuel" ? c === "fuel_stop" : this.category === "camping" ? ["overnight", "rv_site", "campsite", "wild_camp"].includes(c) : this.category === "activities" && c === "destination";
+      const c = s.place_kind || s.place_type || s.stop_type;
+      return this.category === "water_waste" ? c === "disposal_stop" : this.category === "fuel" ? c === "fuel_stop" : this.category === "camping" ? ["overnight", "rv_site", "campsite", "wild_camp"].includes(c) : this.category === "activities" && c === "destination";
     });
     this.expensePlace = e.length === 1 ? e[0].id : "";
   }
@@ -1779,11 +1782,11 @@ class Et extends Ut {
       e.address
     ].filter(Boolean).join(" · ");
   }
-  async setKind(e, r, a) {
+  async setKind(e, s, a) {
     if (!(!this.hass || this.placeSaving)) {
       this.placeSaving = !0, this.requestUpdate();
       try {
-        await us(this.hass, this.vehicleId, e.id, { place_type: r }), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: a }));
+        await ur(this.hass, this.vehicleId, e.id, { place_type: s }), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: a }));
       } catch {
         this.fail(k(this.hass).loadError);
       } finally {
@@ -1792,8 +1795,8 @@ class Et extends Ut {
     }
   }
   placeOptions(e) {
-    const r = ["fuel_stop", "overnight", "destination", "break_stop"];
-    return e && !r.includes(e) && r.push(e), r.map((a) => f`<option value=${a} ?selected=${a === e}>${Oe(a, this.hass)}</option>`);
+    const s = ["fuel_stop", "disposal_stop", "overnight", "destination", "break_stop"];
+    return e && !s.includes(e) && s.push(e), s.map((a) => f`<option value=${a} ?selected=${a === e}>${Oe(a, this.hass)}</option>`);
   }
   editorKind = "";
   editorTripId = "";
@@ -1895,16 +1898,16 @@ class Et extends Ut {
     return this.config.journal_section ?? "all";
   }
   onActiveTripChanged = (e) => {
-    const r = e.detail;
-    r?.vehicleId !== this.vehicleId || r.tripId === this.activeTripId || (this.activeTripId = r.tripId, this.selected = "", this.refresh());
+    const s = e.detail;
+    s?.vehicleId !== this.vehicleId || s.tripId === this.activeTripId || (this.activeTripId = s.tripId, this.selected = "", this.refresh());
   };
   async refreshSuggestions(e) {
     if (!(!this.hass || this.suggestionsBusy)) {
       this.suggestionsBusy = !0, this.suggestionStatus = "", this.actionError = "", this.requestUpdate();
       try {
-        const r = await bl(this.hass, this.vehicleId, e);
+        const s = await yl(this.hass, this.vehicleId, e);
         if (await this.refreshAfterWrite()) {
-          const a = this.snapshot?.stop_suggestions?.length ?? r.suggestions.length;
+          const a = this.snapshot?.stop_suggestions?.length ?? s.suggestions.length;
           this.suggestionStatus = a ? `Vorschläge aktualisiert: ${a}` : "Keine neuen offenen Vorschläge";
         }
       } catch {
@@ -1914,23 +1917,23 @@ class Et extends Ut {
       }
     }
   }
-  async acceptSuggestion(e, r) {
+  async acceptSuggestion(e, s) {
     if (this.hass) {
       if (this.suggestionEditingId !== e.id) {
         this.suggestionEditingId = e.id, this.suggestionName = "GPS-Stopp", this.suggestionType = "break_stop", this.requestUpdate();
         return;
       }
       try {
-        await yl(this.hass, this.vehicleId, e.id, r, this.suggestionName, this.suggestionType), this.suggestionEditingId = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: r }));
+        await bl(this.hass, this.vehicleId, e.id, s, this.suggestionName, this.suggestionType), this.suggestionEditingId = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: s }));
       } catch {
         this.fail(k(this.hass).loadError);
       }
     }
   }
-  async dismissSuggestion(e, r) {
+  async dismissSuggestion(e, s) {
     if (this.hass)
       try {
-        await xl(this.hass, this.vehicleId, e.id), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: r }));
+        await xl(this.hass, this.vehicleId, e.id), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: s }));
       } catch {
         this.fail(k(this.hass).loadError);
       }
@@ -1939,14 +1942,14 @@ class Et extends Ut {
     this.placeName = "", this.placeType = "break_stop", this.placeArrived = "", this.placeDeparted = "", this.placeLatitude = "", this.placeLongitude = "", this.placeDescription = "", this.placeAddress = "", this.placeWebsite = "", this.editingPlaceId = "", this.interruptionDriveId = "", this.interruptionId = "";
   }
   nowLocalDateTime() {
-    const e = /* @__PURE__ */ new Date(), r = (a) => String(a).padStart(2, "0");
-    return `${e.getFullYear()}-${r(e.getMonth() + 1)}-${r(e.getDate())}T${r(e.getHours())}:${r(e.getMinutes())}`;
+    const e = /* @__PURE__ */ new Date(), s = (a) => String(a).padStart(2, "0");
+    return `${e.getFullYear()}-${s(e.getMonth() + 1)}-${s(e.getDate())}T${s(e.getHours())}:${s(e.getMinutes())}`;
   }
   todayLocalDate() {
     return this.nowLocalDateTime().slice(0, 10);
   }
-  openEditor(e, r) {
-    this.editorKind = e, this.editorTripId = r, this.editorDirty = !1, this.discardPrompt = !1, this.actionError = "", this.requestUpdate();
+  openEditor(e, s) {
+    this.editorKind = e, this.editorTripId = s, this.editorDirty = !1, this.discardPrompt = !1, this.actionError = "", this.requestUpdate();
   }
   markEditorDirty() {
     this.editorDirty = !0, this.discardPrompt = !1;
@@ -1974,22 +1977,22 @@ class Et extends Ut {
     e && (this.deletingTrip && !e.open && e.showModal(), !this.deletingTrip && e.open && e.close());
   }
   placePayload() {
-    const e = (r) => r.trim() ? Number(r.replace(",", ".")) : void 0;
+    const e = (s) => s.trim() ? Number(s.replace(",", ".")) : void 0;
     return { name: this.placeName.trim(), place_type: this.placeType, category: this.placeType, drive_id: this.interruptionDriveId || void 0, occurred_at: new Date(this.placeArrived).toISOString(), arrived_at: new Date(this.placeArrived).toISOString(), departed_at: this.placeDeparted ? new Date(this.placeDeparted).toISOString() : void 0, latitude: e(this.placeLatitude), longitude: e(this.placeLongitude), address: this.placeAddress, description: this.placeDescription };
   }
   editPlace(e) {
     this.editingPlaceId = e.id, this.placeName = e.name, this.placeType = e.place_type || e.stop_type, this.placeArrived = e.arrived_at ? this.placeLocalDateTime(e.arrived_at) : this.placeLocalDateTime(e.occurred_at), this.placeDeparted = e.departed_at ? this.placeLocalDateTime(e.departed_at) : "", this.placeLatitude = e.latitude == null ? "" : String(e.latitude), this.placeLongitude = e.longitude == null ? "" : String(e.longitude), this.placeDescription = e.description || "", this.placeAddress = e.address || "", this.placeWebsite = e.website_url || "", this.openEditor("place-edit", this.activeTripId);
   }
   placeLocalDateTime(e) {
-    const r = new Date(e), a = (o) => String(o).padStart(2, "0");
-    return `${r.getFullYear()}-${a(r.getMonth() + 1)}-${a(r.getDate())}T${a(r.getHours())}:${a(r.getMinutes())}`;
+    const s = new Date(e), a = (o) => String(o).padStart(2, "0");
+    return `${s.getFullYear()}-${a(s.getMonth() + 1)}-${a(s.getDate())}T${a(s.getHours())}:${a(s.getMinutes())}`;
   }
-  async assignExistingInterruption(e, r = e.existing_place_id || "") {
-    if (!(!this.hass || !r || this.placeSaving)) {
+  async assignExistingInterruption(e, s = e.existing_place_id || "") {
+    if (!(!this.hass || !s || this.placeSaving)) {
       this.placeSaving = !0;
       try {
-        const a = (this.snapshot?.stops ?? []).find((g) => g.id === r), o = a?.place_kind || a?.place_type || a?.stop_type, c = e.existing_places?.find((g) => g.id === r), p = c?.place_kind || c?.place_type || c?.stop_type;
-        await yn(this.hass, this.vehicleId, this.activeTripId, e.id, ["campsite", "rv_site", "wild_camp", "overnight"].includes(o || p || "") ? "overnight" : "stop", r), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: this.activeTripId }));
+        const a = (this.snapshot?.stops ?? []).find((g) => g.id === s), o = a?.place_kind || a?.place_type || a?.stop_type, c = e.existing_places?.find((g) => g.id === s), p = c?.place_kind || c?.place_type || c?.stop_type;
+        await bn(this.hass, this.vehicleId, this.activeTripId, e.id, ["campsite", "rv_site", "wild_camp", "overnight"].includes(o || p || "") ? "overnight" : "stop", s), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: this.activeTripId }));
       } catch {
         this.fail(k(this.hass).placeSaveError ?? k(this.hass).loadError);
       } finally {
@@ -1999,23 +2002,23 @@ class Et extends Ut {
   }
   startInterruption(e) {
     this.editingPlaceId = "", this.interruptionId = e.id, this.interruptionDriveId = e.previous_drive_id, this.placeName = "", this.placeType = "break_stop", this.placeArrived = this.placeLocalDateTime(e.started_at), this.placeDeparted = this.placeLocalDateTime(e.ended_at);
-    const r = e.previous_end_point;
-    this.placeLatitude = r ? String(r.latitude) : "", this.placeLongitude = r ? String(r.longitude) : "", this.placeDescription = "", this.placeAddress = "", this.placeWebsite = "", this.selected = this.activeTripId, this.openEditor("place-create", this.activeTripId);
+    const s = e.previous_end_point;
+    this.placeLatitude = s ? String(s.latitude) : "", this.placeLongitude = s ? String(s.longitude) : "", this.placeDescription = "", this.placeAddress = "", this.placeWebsite = "", this.selected = this.activeTripId, this.openEditor("place-create", this.activeTripId);
   }
   async savePlace(e) {
     if (!this.hass || this.placeSaving || !this.placeArrived) return this.fail(k(this.hass).placeSaveError ?? k(this.hass).dateInvalid);
     this.placeSaving = !0, this.placeName.trim() || (this.placeName = Oe(this.placeType, this.hass));
     try {
-      const r = this.placePayload();
+      const s = this.placePayload();
       let a = this.editingPlaceId;
-      a ? await us(this.hass, this.vehicleId, a, r) : this.interruptionId ? a = (await Rs(this.hass, this.vehicleId, e, this.interruptionId, { name: this.placeName.trim(), place_type: this.placeType, overnight: ["campsite", "rv_site", "wild_camp", "overnight"].includes(this.placeType), address: this.placeAddress.trim(), description: this.placeDescription.trim(), website_url: this.placeWebsite.trim() || void 0 })).stop_id : a = (await Os(this.hass, this.vehicleId, e, r)).stop_id, !this.interruptionId && ["campsite", "rv_site", "wild_camp", "overnight"].includes(this.placeType) && await gl(this.hass, this.vehicleId, a, { place_kind: this.placeType, website_url: this.placeWebsite }), this.resetPlaceForm(), this.closeEditor(!0), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: e }));
+      a ? await ur(this.hass, this.vehicleId, a, s) : this.interruptionId ? a = (await Rr(this.hass, this.vehicleId, e, this.interruptionId, { name: this.placeName.trim(), place_type: this.placeType, overnight: ["campsite", "rv_site", "wild_camp", "overnight"].includes(this.placeType), address: this.placeAddress.trim(), description: this.placeDescription.trim(), website_url: this.placeWebsite.trim() || void 0 })).stop_id : a = (await Or(this.hass, this.vehicleId, e, s)).stop_id, !this.interruptionId && ["campsite", "rv_site", "wild_camp", "overnight"].includes(this.placeType) && await gl(this.hass, this.vehicleId, a, { place_kind: this.placeType, website_url: this.placeWebsite }), this.resetPlaceForm(), this.closeEditor(!0), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: e }));
     } catch {
       this.fail(k(this.hass).placeSaveError ?? k(this.hass).loadError);
     } finally {
       this.placeSaving = !1, this.requestUpdate();
     }
   }
-  async removePlace(e, r) {
+  async removePlace(e, s) {
     if (!(!this.hass || this.placeSaving)) {
       if (this.confirmingPlaceId !== e.id) {
         this.confirmingPlaceId = e.id, this.requestUpdate();
@@ -2023,7 +2026,7 @@ class Et extends Ut {
       }
       this.placeSaving = !0;
       try {
-        await ml(this.hass, this.vehicleId, e.id), this.confirmingPlaceId = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: r }));
+        await ml(this.hass, this.vehicleId, e.id), this.confirmingPlaceId = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: s }));
       } catch {
         this.fail(k(this.hass).placeDeleteError ?? k(this.hass).loadError);
       } finally {
@@ -2031,28 +2034,28 @@ class Et extends Ut {
       }
     }
   }
-  async saveRating(e, r) {
+  async saveRating(e, s) {
     if (!this.hass || this.ratingSaving) return;
     const a = [this.ratingOverall, this.ratingAccess, this.ratingSpace, this.ratingFacilities, this.ratingSurroundings];
     if (!this.ratingOverall && !this.ratingText.trim()) {
-      await this.removeRating(e, r), this.closeEditor(!0);
+      await this.removeRating(e, s), this.closeEditor(!0);
       return;
     }
     if (a.slice(1).some((o) => o && (!/^\d$/.test(o) || Number(o) < 1 || Number(o) > 5))) return this.fail(k(this.hass).ratingInvalid ?? k(this.hass).dateInvalid);
     this.ratingSaving = !0;
     try {
-      await vl(this.hass, this.vehicleId, e, { overall: this.ratingOverall ? Number(this.ratingOverall) : null, large_rv_access: this.ratingAccess ? Number(this.ratingAccess) : void 0, space_maneuvering: this.ratingSpace ? Number(this.ratingSpace) : void 0, facilities: this.ratingFacilities ? Number(this.ratingFacilities) : void 0, surroundings: this.ratingSurroundings ? Number(this.ratingSurroundings) : void 0, review_text: this.ratingText }), this.ratingPlaceId = "", this.closeEditor(!0), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: r }));
+      await vl(this.hass, this.vehicleId, e, { overall: this.ratingOverall ? Number(this.ratingOverall) : null, large_rv_access: this.ratingAccess ? Number(this.ratingAccess) : void 0, space_maneuvering: this.ratingSpace ? Number(this.ratingSpace) : void 0, facilities: this.ratingFacilities ? Number(this.ratingFacilities) : void 0, surroundings: this.ratingSurroundings ? Number(this.ratingSurroundings) : void 0, review_text: this.ratingText }), this.ratingPlaceId = "", this.closeEditor(!0), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: s }));
     } catch {
       this.fail(k(this.hass).ratingSaveError ?? k(this.hass).loadError);
     } finally {
       this.ratingSaving = !1, this.requestUpdate();
     }
   }
-  async removeRating(e, r) {
+  async removeRating(e, s) {
     if (!(!this.hass || this.ratingSaving)) {
       this.ratingSaving = !0;
       try {
-        await _l(this.hass, this.vehicleId, e), this.ratingPlaceId = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: r }));
+        await _l(this.hass, this.vehicleId, e), this.ratingPlaceId = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: s }));
       } catch {
         this.fail(k(this.hass).ratingSaveError ?? k(this.hass).loadError);
       } finally {
@@ -2080,11 +2083,11 @@ class Et extends Ut {
     try {
       const e = this.embeddedTripId() || wi(this.vehicleId);
       this.activeTripId || (this.activeTripId = e);
-      const r = !this.config.journal_section;
-      let a = await zt(this.hass, this.vehicleId, this.activeTripId || void 0, r);
+      const s = !this.config.journal_section;
+      let a = await zt(this.hass, this.vehicleId, this.activeTripId || void 0, s);
       const o = a.trips.find((c) => c.id === this.activeTripId) ?? a.trips.find((c) => c.status === "active") ?? a.trips[0];
-      o && this.activeTripId !== o.id ? (this.activeTripId = o.id, this.embeddedTripId() || Zt({ vehicleId: this.vehicleId, tripId: this.activeTripId, source: "manager" }), a = await zt(this.hass, this.vehicleId, this.activeTripId, r)) : o && !this.embeddedTripId() && Zt({ vehicleId: this.vehicleId, tripId: o.id, source: "manager" }), this.snapshot = a, this.placeLabels.clear();
-      for (const c of bn(a.stops ?? [], this.hass))
+      o && this.activeTripId !== o.id ? (this.activeTripId = o.id, this.embeddedTripId() || Zt({ vehicleId: this.vehicleId, tripId: this.activeTripId, source: "manager" }), a = await zt(this.hass, this.vehicleId, this.activeTripId, s)) : o && !this.embeddedTripId() && Zt({ vehicleId: this.vehicleId, tripId: o.id, source: "manager" }), this.snapshot = a, this.placeLabels.clear();
+      for (const c of yn(a.stops ?? [], this.hass))
         c.items.forEach((p, g) => this.placeLabels.set(p.id, c.title + " · " + (g + 1)));
       try {
         const c = await xi(this.hass);
@@ -2104,11 +2107,11 @@ class Et extends Ut {
     return await this.refresh() ? (e?.(), !0) : (this.actionError = k(this.hass).savedRefreshError, this.requestUpdate(), !1);
   }
   async readGPX(e) {
-    const r = e.currentTarget.files?.[0];
-    if (!(!r || !this.hass)) {
-      this.gpxBusy = !0, this.gpxError = "", this.gpxPreview = void 0, this.gpxName = r.name;
+    const s = e.currentTarget.files?.[0];
+    if (!(!s || !this.hass)) {
+      this.gpxBusy = !0, this.gpxError = "", this.gpxPreview = void 0, this.gpxName = s.name;
       try {
-        const a = new Uint8Array(await r.arrayBuffer());
+        const a = new Uint8Array(await s.arrayBuffer());
         let o = "";
         a.forEach((c) => {
           o += String.fromCharCode(c);
@@ -2147,20 +2150,20 @@ class Et extends Ut {
     if (!e.trim()) return this.fail(k(this.hass).categoryInvalid);
     this.editingCategory = e, e !== "fuel" && (this.editingFuel = { amount: this.editingAmount, liters: "", price: "" }), this.requestUpdate();
   }
-  setFuel(e, r, a) {
-    a ? this.editingFuel = cn(this.editingFuel, e, r, this.editingFuelManual) : (this.fuel = cn(this.fuel, e, r, this.fuelManual), this.amount = this.fuel.amount), this.markEditorDirty();
+  setFuel(e, s, a) {
+    a ? this.editingFuel = cn(this.editingFuel, e, s, this.editingFuelManual) : (this.fuel = cn(this.fuel, e, s, this.fuelManual), this.amount = this.fuel.amount), this.markEditorDirty();
   }
   gpxPeriod() {
-    const e = (this.gpxPreview?.points ?? []).map((r) => r.recorded_at).sort();
+    const e = (this.gpxPreview?.points ?? []).map((s) => s.recorded_at).sort();
     return e.length ? { start: e[0], end: e[e.length - 1] } : void 0;
   }
   gpxSelectedDistanceKm() {
-    return (this.gpxPreview?.drives ?? []).filter((e) => this.gpxSelected.has(e.key)).reduce((e, r) => e + r.distance_m, 0) / 1e3;
+    return (this.gpxPreview?.drives ?? []).filter((e) => this.gpxSelected.has(e.key)).reduce((e, s) => e + s.distance_m, 0) / 1e3;
   }
   gpxTripPeriodWarning(e) {
-    const r = this.gpxPeriod();
-    if (!r || !e || !e.start_date && !e.end_date) return !1;
-    const a = r.start.slice(0, 10), o = r.end.slice(0, 10);
+    const s = this.gpxPeriod();
+    if (!s || !e || !e.start_date && !e.end_date) return !1;
+    const a = s.start.slice(0, 10), o = s.end.slice(0, 10);
     return !!(e.start_date && a < e.start_date || e.end_date && o > e.end_date);
   }
   async addTrip() {
@@ -2169,9 +2172,9 @@ class Et extends Ut {
       if (!this.tripSaving) {
         this.tripSaving = !0, this.requestUpdate();
         try {
-          const r = (await ol(this.hass, this.vehicleId, this.tripTitle.trim() || this.defaultTitle(), this.tripStartDate, this.tripEndDate, this.destination, this.routeStart.trim(), this.routeEnd.trim())).trip_id;
+          const s = (await ol(this.hass, this.vehicleId, this.tripTitle.trim() || this.defaultTitle(), this.tripStartDate, this.tripEndDate, this.destination, this.routeStart.trim(), this.routeEnd.trim())).trip_id;
           this.actionError = "", this.tripTitle = "", this.destination = "", this.tripStartDate = "", this.tripEndDate = "", this.closeEditor(!0), await this.refreshAfterWrite(() => {
-            Y({ vehicleId: this.vehicleId, tripId: r ?? this.activeTripId }), this.dispatchEvent(new CustomEvent("trip-created", { detail: { tripId: r }, bubbles: !0, composed: !0 }));
+            Y({ vehicleId: this.vehicleId, tripId: s ?? this.activeTripId }), this.dispatchEvent(new CustomEvent("trip-created", { detail: { tripId: s }, bubbles: !0, composed: !0 }));
           });
         } catch {
           this.fail(k(this.hass).tripCreateError);
@@ -2198,7 +2201,7 @@ class Et extends Ut {
     if (this.editingStartDate && this.editingEndDate && this.editingEndDate < this.editingStartDate) return this.fail(k(this.hass).dateInvalid);
     this.tripSaving = !0, this.requestUpdate();
     try {
-      await cs(this.hass, this.vehicleId, e.id, { route_start: this.routeStart.trim(), route_end: this.routeEnd.trim(), title: this.editingTripTitle, destination: this.editingDestination, start_date: this.editingStartDate, end_date: this.editingEndDate }), this.actionError = "", this.editingTripId = "", this.closeEditor(!0), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: e.id }));
+      await cr(this.hass, this.vehicleId, e.id, { route_start: this.routeStart.trim(), route_end: this.routeEnd.trim(), title: this.editingTripTitle, destination: this.editingDestination, start_date: this.editingStartDate, end_date: this.editingEndDate }), this.actionError = "", this.editingTripId = "", this.closeEditor(!0), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: e.id }));
     } catch {
       this.fail(k(this.hass).tripEditError);
     } finally {
@@ -2206,8 +2209,8 @@ class Et extends Ut {
     }
   }
   removeTrip(e) {
-    const r = this.snapshot?.trips.find((a) => a.id === e);
-    r && (this.deletingTrip = r, this.requestUpdate());
+    const s = this.snapshot?.trips.find((a) => a.id === e);
+    s && (this.deletingTrip = s, this.requestUpdate());
   }
   cancelTripDelete() {
     this.deletingTrip = void 0, this.requestUpdate();
@@ -2221,10 +2224,10 @@ class Et extends Ut {
       this.fail(k(this.hass).tripDeleteError);
     }
   }
-  async changeStatus(e, r) {
+  async changeStatus(e, s) {
     if (this.hass)
       try {
-        await Ms(this.hass, this.vehicleId, e, r), this.actionError = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: e }));
+        await Mr(this.hass, this.vehicleId, e, s), this.actionError = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: e }));
       } catch {
         this.fail(k(this.hass).statusError);
       }
@@ -2233,7 +2236,7 @@ class Et extends Ut {
     if (!(!this.hass || this.tripSaving || e.status !== "completed")) {
       this.tripSaving = !0, this.requestUpdate();
       try {
-        await cs(this.hass, this.vehicleId, e.id, { journal_complete: !e.journal_completed_at }), this.actionError = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: e.id }));
+        await cr(this.hass, this.vehicleId, e.id, { journal_complete: !e.journal_completed_at }), this.actionError = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: e.id }));
       } catch {
         this.fail(k(this.hass).statusError);
       } finally {
@@ -2244,36 +2247,36 @@ class Et extends Ut {
   switchTrip() {
     this.dispatchEvent(new CustomEvent("trip-switch", { bubbles: !0, composed: !0 }));
   }
-  renderTripActions(e, r) {
+  renderTripActions(e, s) {
     return f`<section class="trip-actions" aria-label=${e.tripActions ?? "Reiseaktionen"}><div class="trip-actions-grid">
-      ${r.status === "planned" ? f`<button type="button" class="trip-action trip-action-primary" data-trip-action="start" @click=${() => this.changeStatus(r.id, "active")}>${e.start}</button>` : ""}
-      ${r.status === "active" ? f`<button type="button" class="trip-action trip-action-secondary" data-trip-action="pause" @click=${() => this.changeStatus(r.id, "paused")}>${e.pause}</button><button type="button" class="trip-action trip-action-secondary" data-trip-action="complete" @click=${() => this.changeStatus(r.id, "completed")}>${e.complete}</button>` : ""}
-      ${r.status === "paused" ? f`<button type="button" class="trip-action trip-action-primary" data-trip-action="resume" @click=${() => this.changeStatus(r.id, "active")}>${e.resume}</button><button type="button" class="trip-action trip-action-secondary" data-trip-action="complete" @click=${() => this.changeStatus(r.id, "completed")}>${e.complete}</button>` : ""}
-      ${r.status === "completed" ? f`<button type="button" class="trip-action trip-action-primary" data-trip-action="journal" ?disabled=${this.tripSaving} @click=${() => this.setJournalComplete(r)}>${r.journal_completed_at ? this.de ? "Einträge wieder öffnen" : "Reopen entries" : this.de ? "Einträge vollständig" : "Mark entries complete"}</button>
-      <button type="button" class="trip-action trip-action-secondary" data-trip-action="reactivate" @click=${() => this.changeStatus(r.id, "active")}>${e.tripReactivate ?? e.resume}</button>` : ""}
-      <button type="button" class="trip-action trip-action-secondary" data-trip-action="edit" @click=${() => this.startTripEdit(r)}>${e.edit}</button>
+      ${s.status === "planned" ? f`<button type="button" class="trip-action trip-action-primary" data-trip-action="start" @click=${() => this.changeStatus(s.id, "active")}>${e.start}</button>` : ""}
+      ${s.status === "active" ? f`<button type="button" class="trip-action trip-action-secondary" data-trip-action="pause" @click=${() => this.changeStatus(s.id, "paused")}>${e.pause}</button><button type="button" class="trip-action trip-action-secondary" data-trip-action="complete" @click=${() => this.changeStatus(s.id, "completed")}>${e.complete}</button>` : ""}
+      ${s.status === "paused" ? f`<button type="button" class="trip-action trip-action-primary" data-trip-action="resume" @click=${() => this.changeStatus(s.id, "active")}>${e.resume}</button><button type="button" class="trip-action trip-action-secondary" data-trip-action="complete" @click=${() => this.changeStatus(s.id, "completed")}>${e.complete}</button>` : ""}
+      ${s.status === "completed" ? f`<button type="button" class="trip-action trip-action-primary" data-trip-action="journal" ?disabled=${this.tripSaving} @click=${() => this.setJournalComplete(s)}>${s.journal_completed_at ? this.de ? "Einträge wieder öffnen" : "Reopen entries" : this.de ? "Einträge vollständig" : "Mark entries complete"}</button>
+      <button type="button" class="trip-action trip-action-secondary" data-trip-action="reactivate" @click=${() => this.changeStatus(s.id, "active")}>${e.tripReactivate ?? e.resume}</button>` : ""}
+      <button type="button" class="trip-action trip-action-secondary" data-trip-action="edit" @click=${() => this.startTripEdit(s)}>${e.edit}</button>
       <button type="button" class="trip-action trip-action-secondary" data-trip-action="switch" @click=${() => this.switchTrip()}>${e.journalClose ?? "Reise wechseln"}</button>
-    </div><div class="trip-delete-action"><button type="button" class="trip-action danger" data-trip-action="delete" @click=${() => this.removeTrip(r.id)}>${e.remove}</button></div></section>${this.renderTripDeleteDialog(e)}`;
+    </div><div class="trip-delete-action"><button type="button" class="trip-action danger" data-trip-action="delete" @click=${() => this.removeTrip(s.id)}>${e.remove}</button></div></section>${this.renderTripDeleteDialog(e)}`;
   }
   renderTripDeleteDialog(e) {
-    return this.deletingTrip ? f`<dialog class="trip-delete-dialog" aria-labelledby="trip-delete-title" @cancel=${(r) => {
-      r.preventDefault(), this.cancelTripDelete();
-    }}><form method="dialog" @submit=${(r) => {
-      r.preventDefault(), this.confirmTripDelete();
+    return this.deletingTrip ? f`<dialog class="trip-delete-dialog" aria-labelledby="trip-delete-title" @cancel=${(s) => {
+      s.preventDefault(), this.cancelTripDelete();
+    }}><form method="dialog" @submit=${(s) => {
+      s.preventDefault(), this.confirmTripDelete();
     }}><h3 id="trip-delete-title">${e.tripDeleteTitle ?? "Reise löschen?"}</h3><p>${e.tripDeleteConfirm ?? "Die Reise wird gelöscht."}</p><ul><li>${e.tripDeleteDrives ?? "Zugeordnete Fahrten bleiben erhalten."}</li><li>${e.tripDeleteLinkedData ?? "Kosten und Orte bleiben erhalten, verlieren aber ihre Reisezuordnung."}</li></ul><div class="dialog-actions"><button type="button" class="secondary" @click=${() => this.cancelTripDelete()}>${e.cancel}</button><button type="submit" class="danger">${e.remove}</button></div></form></dialog>` : "";
   }
-  async assignDrive(e, r) {
+  async assignDrive(e, s) {
     if (this.hass)
       try {
-        await dl(this.hass, this.vehicleId, e, [r]), this.actionError = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: e }));
+        await dl(this.hass, this.vehicleId, e, [s]), this.actionError = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: e }));
       } catch {
         this.fail(k(this.hass).driveAssignError);
       }
   }
-  async unassignDrive(e, r) {
+  async unassignDrive(e, s) {
     if (this.hass)
       try {
-        await hl(this.hass, this.vehicleId, e, r), this.actionError = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: e }));
+        await hl(this.hass, this.vehicleId, e, s), this.actionError = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: e }));
       } catch {
         this.fail(k(this.hass).driveAssignError);
       }
@@ -2283,11 +2286,11 @@ class Et extends Ut {
   }
   async addManualDrive(e) {
     if (!this.hass || this.manualSaving) return;
-    const r = Number(this.manualDistanceKm.replace(",", ".")), a = this.manualDurationMinutes ? Number(this.manualDurationMinutes) : void 0;
-    if (!this.manualOccurredAt || !this.manualStartLocation.trim() || !this.manualEndLocation.trim() || !Number.isFinite(r) || r < 0 || a !== void 0 && (!Number.isInteger(a) || a < 0)) return this.fail(k(this.hass).dateInvalid);
+    const s = Number(this.manualDistanceKm.replace(",", ".")), a = this.manualDurationMinutes ? Number(this.manualDurationMinutes) : void 0;
+    if (!this.manualOccurredAt || !this.manualStartLocation.trim() || !this.manualEndLocation.trim() || !Number.isFinite(s) || s < 0 || a !== void 0 && (!Number.isInteger(a) || a < 0)) return this.fail(k(this.hass).dateInvalid);
     this.manualSaving = !0;
     try {
-      await cl(this.hass, this.vehicleId, { trip_id: e, occurred_at: new Date(this.manualOccurredAt).toISOString(), start_location: this.manualStartLocation, end_location: this.manualEndLocation, distance_km: r, ...a === void 0 ? {} : { duration_minutes: a } }), this.actionError = "", this.manualStartLocation = "", this.manualEndLocation = "", this.manualDistanceKm = "", this.manualDurationMinutes = "", this.closeEditor(!0), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: e }));
+      await cl(this.hass, this.vehicleId, { trip_id: e, occurred_at: new Date(this.manualOccurredAt).toISOString(), start_location: this.manualStartLocation, end_location: this.manualEndLocation, distance_km: s, ...a === void 0 ? {} : { duration_minutes: a } }), this.actionError = "", this.manualStartLocation = "", this.manualEndLocation = "", this.manualDistanceKm = "", this.manualDurationMinutes = "", this.closeEditor(!0), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: e }));
     } catch {
       this.fail(k(this.hass).driveCreateError);
     } finally {
@@ -2295,8 +2298,8 @@ class Et extends Ut {
     }
   }
   localDateTime(e) {
-    const r = new Date(e), a = (o) => String(o).padStart(2, "0");
-    return `${r.getFullYear()}-${a(r.getMonth() + 1)}-${a(r.getDate())}T${a(r.getHours())}:${a(r.getMinutes())}`;
+    const s = new Date(e), a = (o) => String(o).padStart(2, "0");
+    return `${s.getFullYear()}-${a(s.getMonth() + 1)}-${a(s.getDate())}T${a(s.getHours())}:${a(s.getMinutes())}`;
   }
   startManualDriveCreate(e) {
     this.manualOccurredAt = this.nowLocalDateTime(), this.manualStartLocation = "", this.manualEndLocation = "", this.manualDistanceKm = "", this.manualDurationMinutes = "", this.openEditor("drive-create", e);
@@ -2307,35 +2310,35 @@ class Et extends Ut {
   cancelManualDriveEdit() {
     this.editingDriveId = "", this.closeEditor();
   }
-  async saveManualDrive(e, r) {
+  async saveManualDrive(e, s) {
     if (!this.hass || this.driveSavingId) return;
     const a = Number(this.editingDriveDistanceKm.replace(",", ".")), o = this.editingDriveDurationMinutes ? Number(this.editingDriveDurationMinutes) : void 0;
     if (!this.editingDriveOccurredAt || !this.editingDriveStartLocation.trim() || !this.editingDriveEndLocation.trim() || !Number.isFinite(a) || a < 0 || o !== void 0 && (!Number.isInteger(o) || o < 0)) return this.fail(k(this.hass).dateInvalid);
     this.driveSavingId = e.id;
     try {
-      await ul(this.hass, this.vehicleId, e.id, { occurred_at: new Date(this.editingDriveOccurredAt).toISOString(), start_location: this.editingDriveStartLocation, end_location: this.editingDriveEndLocation, distance_km: a, ...o === void 0 ? {} : { duration_minutes: o } }), this.actionError = "", this.editingDriveId = "", this.closeEditor(!0), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: r }));
+      await ul(this.hass, this.vehicleId, e.id, { occurred_at: new Date(this.editingDriveOccurredAt).toISOString(), start_location: this.editingDriveStartLocation, end_location: this.editingDriveEndLocation, distance_km: a, ...o === void 0 ? {} : { duration_minutes: o } }), this.actionError = "", this.editingDriveId = "", this.closeEditor(!0), await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: s }));
     } catch {
       this.fail(k(this.hass).driveEditError);
     } finally {
       this.driveSavingId = "", this.requestUpdate();
     }
   }
-  async removeManualDrive(e, r) {
-    const a = (this.snapshot?.drives ?? []).find((o) => o.id === r) ?? (this.snapshot?.available_drives ?? []).find((o) => o.id === r);
+  async removeManualDrive(e, s) {
+    const a = (this.snapshot?.drives ?? []).find((o) => o.id === s) ?? (this.snapshot?.available_drives ?? []).find((o) => o.id === s);
     a && this.openDriveDeleteDialog(a, e);
   }
-  openDriveDeleteDialog(e, r) {
-    this.deletingDrive = e, this.deletingDriveTripId = r, this.requestUpdate();
+  openDriveDeleteDialog(e, s) {
+    this.deletingDrive = e, this.deletingDriveTripId = s, this.requestUpdate();
   }
   closeDriveDeleteDialog() {
     this.deletingDrive = void 0, this.deletingDriveTripId = "", this.requestUpdate();
   }
   async confirmDriveDelete() {
     if (!this.hass || !this.deletingDrive || this.driveSavingId) return;
-    const e = this.deletingDrive, r = this.deletingDriveTripId;
+    const e = this.deletingDrive, s = this.deletingDriveTripId;
     this.driveSavingId = e.id;
     try {
-      await zs(this.hass, this.vehicleId, e.id), this.closeDriveDeleteDialog(), this.actionError = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: r }));
+      await zr(this.hass, this.vehicleId, e.id), this.closeDriveDeleteDialog(), this.actionError = "", await this.refreshAfterWrite(() => Y({ vehicleId: this.vehicleId, tripId: s }));
     } catch {
       this.fail(k(this.hass).driveDeleteError ?? k(this.hass).loadError);
     } finally {
@@ -2344,24 +2347,24 @@ class Et extends Ut {
   }
   async addExpense(e) {
     if (!this.hass || this.expenseSavingId) return;
-    const r = k(this.hass), a = this.category === "fuel" ? fs(this.fuel) : { amount_minor: os(this.amount) };
-    if (a.amount_minor === void 0) return this.fail(r.amountInvalid);
+    const s = k(this.hass), a = this.category === "fuel" ? fr(this.fuel) : { amount_minor: or(this.amount) };
+    if (a.amount_minor === void 0) return this.fail(s.amountInvalid);
     const o = this.expenseDate || this.todayLocalDate();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(o)) return this.fail(r.dateInvalid);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(o)) return this.fail(s.dateInvalid);
     this.expenseSavingId = "__create__";
     try {
       await pl(this.hass, this.vehicleId, e, { place_id: this.expensePlace || void 0, occurred_on: o, ...this.expenseTimeEnabled && this.expenseTime ? { occurred_time: this.expenseTime } : {}, category: this.category, services: this.category === "water_waste" ? this.expenseServices : [], currency: "EUR", note: this.expenseNote.trim() || void 0, ...a }), this.actionError = "", this.amount = "", this.expenseNote = "", this.closeEditor(!0), await this.refreshAfterWrite(() => dn({ vehicleId: this.vehicleId, tripId: e }));
     } catch {
-      this.fail(r.expenseCreateError);
+      this.fail(s.expenseCreateError);
     } finally {
       this.expenseSavingId = "", this.requestUpdate();
     }
   }
-  startExpenseCreate(e, r) {
-    if (this.fixedPlace = !!r, this.expensePlace = r?.id || "", this.amount = "", this.expenseNote = "", this.expenseServices = [], this.fuel = { amount: "", liters: "", price: "" }, this.fuelManual = /* @__PURE__ */ new Set(), this.category = hi[0], this.expenseDate = this.todayLocalDate(), this.expenseTime = "", this.expenseTimeEnabled = !1, r) {
-      this.expenseDate = this.placeLocalDateTime(r.arrived_at || r.occurred_at).slice(0, 10);
-      const a = r.place_kind || r.place_type || r.stop_type;
-      this.category = a === "fuel_stop" ? "fuel" : ["overnight", "campsite", "rv_site", "wild_camp"].includes(a) ? "camping" : a === "destination" ? "activities" : "other";
+  startExpenseCreate(e, s) {
+    if (this.fixedPlace = !!s, this.expensePlace = s?.id || "", this.amount = "", this.expenseNote = "", this.expenseServices = [], this.fuel = { amount: "", liters: "", price: "" }, this.fuelManual = /* @__PURE__ */ new Set(), this.category = hi[0], this.expenseDate = this.todayLocalDate(), this.expenseTime = "", this.expenseTimeEnabled = !1, s) {
+      this.expenseDate = this.placeLocalDateTime(s.arrived_at || s.occurred_at).slice(0, 10);
+      const a = s.place_kind || s.place_type || s.stop_type;
+      this.category = a === "disposal_stop" ? "water_waste" : a === "fuel_stop" ? "fuel" : ["overnight", "campsite", "rv_site", "wild_camp"].includes(a) ? "camping" : a === "destination" ? "activities" : "other";
     }
     this.matchExpensePlace(), this.openEditor("expense-create", e);
   }
@@ -2373,15 +2376,15 @@ class Et extends Ut {
   }
   async saveExpense(e) {
     if (!this.hass || this.expenseSavingId) return;
-    const r = k(this.hass), a = this.editingCategory === "fuel" ? fs(this.editingFuel) : { amount_minor: os(this.editingAmount) };
-    if (a.amount_minor === void 0) return this.fail(r.amountInvalid);
-    if (!this.editingCategory.trim()) return this.fail(r.categoryInvalid);
-    if (this.editingExpenseDate && !/^\d{4}-\d{2}-\d{2}$/.test(this.editingExpenseDate)) return this.fail(r.dateInvalid);
+    const s = k(this.hass), a = this.editingCategory === "fuel" ? fr(this.editingFuel) : { amount_minor: or(this.editingAmount) };
+    if (a.amount_minor === void 0) return this.fail(s.amountInvalid);
+    if (!this.editingCategory.trim()) return this.fail(s.categoryInvalid);
+    if (this.editingExpenseDate && !/^\d{4}-\d{2}-\d{2}$/.test(this.editingExpenseDate)) return this.fail(s.dateInvalid);
     this.expenseSavingId = e.id;
     try {
       await fl(this.hass, this.vehicleId, e.id, { place_id: this.expensePlace || null, category: this.editingCategory, services: this.editingCategory === "water_waste" ? this.editingExpenseServices : [], note: this.editingExpenseNote.trim() || null, ...this.editingExpenseDate ? { occurred_on: this.editingExpenseDate } : {}, occurred_time: this.editingExpenseTimeEnabled && this.editingExpenseTime ? this.editingExpenseTime : null, ...a }), this.actionError = "", this.editingExpenseId = "", this.closeEditor(!0), await this.refreshAfterWrite(() => dn({ vehicleId: this.vehicleId, tripId: e.trip_id ?? this.activeTripId }));
     } catch {
-      this.fail(r.expenseEditError);
+      this.fail(s.expenseEditError);
     } finally {
       this.expenseSavingId = "", this.requestUpdate();
     }
@@ -2403,15 +2406,15 @@ class Et extends Ut {
     }
   }
   categoryOptions(e) {
-    const r = [...hi];
-    return e && !r.includes(e) && r.unshift(e), r;
+    const s = [...hi];
+    return e && !s.includes(e) && s.unshift(e), s;
   }
   async downloadPdf(e) {
     if (!(!this.hass || this.pdfBusyTripId)) {
       this.pdfBusyTripId = e.id, this.actionError = "", this.requestUpdate();
       try {
-        const r = await $l(this.hass, this.vehicleId, e.id), a = atob(r.pdf_base64), o = Uint8Array.from(a, (g) => g.charCodeAt(0)), c = URL.createObjectURL(new Blob([o], { type: r.content_type })), p = document.createElement("a");
-        p.href = c, p.download = r.filename, p.click(), window.setTimeout(() => URL.revokeObjectURL(c), 1e3);
+        const s = await $l(this.hass, this.vehicleId, e.id), a = atob(s.pdf_base64), o = Uint8Array.from(a, (g) => g.charCodeAt(0)), c = URL.createObjectURL(new Blob([o], { type: s.content_type })), p = document.createElement("a");
+        p.href = c, p.download = s.filename, p.click(), window.setTimeout(() => URL.revokeObjectURL(c), 1e3);
       } catch {
         this.fail(k(this.hass).pdfExportError);
       } finally {
@@ -2419,67 +2422,67 @@ class Et extends Ut {
       }
     }
   }
-  renderExpense(e, r) {
-    const a = e.occurred_on ? `${he(e.occurred_on, this.hass)}${e.occurred_time ? ` ${e.occurred_time}` : ""}` : r.expenseDateUnknown ?? "Ausgabendatum unbekannt";
-    return f`<div class="expense-row"><div class="expense-info"><span class="expense-date">${a}</span>${(this.snapshot?.stops ?? []).filter((o) => o.id === (e.place_id || e.stay_id)).map((o) => f`<span class="muted">${this.placeLabel(o)}</span>`)}<strong>${hn(e.category, this.hass)}</strong><span class="expense-amount">${ft(e.amount_minor, e.currency, this.hass)}</span>${e.tank_event_id ? f`<span class="linked-label">Mit Tankbuch verknüpft</span>` : ""}${e.category === "water_waste" && e.services?.length ? f`<span class="expense-services">${e.services.map((o) => as(o, this.hass)).join(" · ")}</span>` : ""}${e.category === "fuel" && (e.fuel_liters != null || e.fuel_price_per_liter != null) ? f`<span class="fuel-details">${e.fuel_liters == null ? "" : `${e.fuel_liters.toFixed(3)} l`}${e.fuel_liters != null && e.fuel_price_per_liter != null ? " · " : ""}${e.fuel_price_per_liter == null ? "" : `${e.fuel_price_per_liter.toFixed(3)} €/l`}</span>` : ""}${e.note ? f`<span class="expense-note">${e.note}</span>` : ""}</div><span class="actions expense-actions"><button type="button" class="link" @click=${() => this.startExpenseEdit(e)} ?disabled=${!!this.expenseSavingId}>${r.edit}</button><button type="button" class="link" @click=${() => this.removeExpense(e.id)}>${this.confirmingExpenseId === e.id ? r.confirmDelete : r.remove}</button></span></div>`;
+  renderExpense(e, s) {
+    const a = e.occurred_on ? `${de(e.occurred_on, this.hass)}${e.occurred_time ? ` ${e.occurred_time}` : ""}` : s.expenseDateUnknown ?? "Ausgabendatum unbekannt";
+    return f`<div class="expense-row"><div class="expense-info"><span class="expense-date">${a}</span>${(this.snapshot?.stops ?? []).filter((o) => o.id === (e.place_id || e.stay_id)).map((o) => f`<span class="muted">${this.placeLabel(o)}</span>`)}<strong>${hn(e.category, this.hass)}</strong><span class="expense-amount">${ft(e.amount_minor, e.currency, this.hass)}</span>${e.tank_event_id ? f`<span class="linked-label">Mit Tankbuch verknüpft</span>` : ""}${e.category === "water_waste" && e.services?.length ? f`<span class="expense-services">${e.services.map((o) => ar(o, this.hass)).join(" · ")}</span>` : ""}${e.category === "fuel" && (e.fuel_liters != null || e.fuel_price_per_liter != null) ? f`<span class="fuel-details">${e.fuel_liters == null ? "" : `${e.fuel_liters.toFixed(3)} l`}${e.fuel_liters != null && e.fuel_price_per_liter != null ? " · " : ""}${e.fuel_price_per_liter == null ? "" : `${e.fuel_price_per_liter.toFixed(3)} €/l`}</span>` : ""}${e.note ? f`<span class="expense-note">${e.note}</span>` : ""}</div><span class="actions expense-actions"><button type="button" class="link" @click=${() => this.startExpenseEdit(e)} ?disabled=${!!this.expenseSavingId}>${s.edit}</button><button type="button" class="link" @click=${() => this.removeExpense(e.id)}>${this.confirmingExpenseId === e.id ? s.confirmDelete : s.remove}</button></span></div>`;
   }
-  renderDrive(e, r, a) {
-    const o = e.source === "manual" ? a.sourceManual : e.source === "gpx" ? a.sourceGpx ?? a.sourceGps : a.sourceGps, c = `${a.driveStart}: ${W(e.started_at, this.hass)} · ${a.driveEnd}: ${e.ended_at ? W(e.ended_at, this.hass) : "–"}`, p = e.trip_id === r ? f`<button type="button" class="link" @click=${() => this.unassignDrive(r, e.id)}>${a.unassign}</button>` : f`<button type="button" class="link" @click=${() => this.assignDrive(r, e.id)}>${a.assign}</button>`, g = f`${e.source === "manual" ? f`<button type="button" class="link" @click=${() => this.startManualDriveEdit(e)} ?disabled=${!!this.driveSavingId}>${a.edit}</button>` : ""}<button type="button" class="link danger-link" @click=${() => this.openDriveDeleteDialog(e, r)} ?disabled=${!!this.driveSavingId}>${a.driveDelete ?? a.remove}</button>`;
+  renderDrive(e, s, a) {
+    const o = e.source === "manual" ? a.sourceManual : e.source === "gpx" ? a.sourceGpx ?? a.sourceGps : a.sourceGps, c = `${a.driveStart}: ${W(e.started_at, this.hass)} · ${a.driveEnd}: ${e.ended_at ? W(e.ended_at, this.hass) : "–"}`, p = e.trip_id === s ? f`<button type="button" class="link" @click=${() => this.unassignDrive(s, e.id)}>${a.unassign}</button>` : f`<button type="button" class="link" @click=${() => this.assignDrive(s, e.id)}>${a.assign}</button>`, g = f`${e.source === "manual" ? f`<button type="button" class="link" @click=${() => this.startManualDriveEdit(e)} ?disabled=${!!this.driveSavingId}>${a.edit}</button>` : ""}<button type="button" class="link danger-link" @click=${() => this.openDriveDeleteDialog(e, s)} ?disabled=${!!this.driveSavingId}>${a.driveDelete ?? a.remove}</button>`;
     return f`<div class="drive-row"><div><strong>${o}</strong> · ${c}${e.start_label || e.end_label ? f`<br><span class="muted">${e.start_label || "–"} → ${e.end_label || "–"}</span>` : ""}<br><span class="muted">${(e.distance_m / 1e3).toFixed(1)} km · ${e.duration_seconds ? kt(e.duration_seconds, this.hass) : "–"} · ${e.assignment_status === "assigned" ? a.assignedDrives : a.freeDrives}</span></div><span class="actions">${g}${p}</span></div>`;
   }
   renderDriveDeleteDialog(e) {
-    const r = this.deletingDrive, o = (this.hass?.locale?.language ?? "").toLowerCase().startsWith("de") ? { title: "Fahrt löschen?", question: "Möchtest du diese Fahrt wirklich löschen?", date: "Datum", distance: "Entfernung", effects: "Die Fahrt wird entfernt. GPS-Rohpunkte, Kosten, Aufenthalte und Reisen bleiben erhalten; dieselbe Fahrt wird nicht automatisch neu erzeugt.", confirm: "Fahrt löschen" } : { title: "Delete drive?", question: "Do you really want to delete this drive?", date: "Date", distance: "Distance", effects: "The drive is removed. Raw GPS points, costs, stays, and trips remain; the same drive will not be recreated automatically.", confirm: "Delete drive" };
+    const s = this.deletingDrive, o = (this.hass?.locale?.language ?? "").toLowerCase().startsWith("de") ? { title: "Fahrt löschen?", question: "Möchtest du diese Fahrt wirklich löschen?", date: "Datum", distance: "Entfernung", effects: "Die Fahrt wird entfernt. GPS-Rohpunkte, Kosten, Aufenthalte und Reisen bleiben erhalten; dieselbe Fahrt wird nicht automatisch neu erzeugt.", confirm: "Fahrt löschen" } : { title: "Delete drive?", question: "Do you really want to delete this drive?", date: "Date", distance: "Distance", effects: "The drive is removed. Raw GPS points, costs, stays, and trips remain; the same drive will not be recreated automatically.", confirm: "Delete drive" };
     return f`<dialog class="drive-delete-dialog" @cancel=${(c) => {
       c.preventDefault(), this.closeDriveDeleteDialog();
     }}><form method="dialog" @submit=${(c) => {
       c.preventDefault(), this.confirmDriveDelete();
-    }}><h3>${o.title}</h3>${r ? f`<p>${o.question}</p><dl><dt>${o.date}</dt><dd>${W(r.started_at, this.hass)}</dd><dt>${e.driveStart ?? "Start"}</dt><dd>${W(r.started_at, this.hass)}</dd><dt>${e.driveEnd ?? "Ende"}</dt><dd>${r.ended_at ? W(r.ended_at, this.hass) : "–"}</dd><dt>${o.distance}</dt><dd>${(r.distance_m / 1e3).toFixed(1)} km</dd></dl><p class="muted">${o.effects}</p>` : ""}<div class="dialog-actions"><button type="button" class="secondary" @click=${() => this.closeDriveDeleteDialog()}>${e.cancel}</button><button type="submit" class="danger" ?disabled=${!!this.driveSavingId}>${this.driveSavingId ? e.saving : o.confirm}</button></div></form></dialog>`;
+    }}><h3>${o.title}</h3>${s ? f`<p>${o.question}</p><dl><dt>${o.date}</dt><dd>${W(s.started_at, this.hass)}</dd><dt>${e.driveStart ?? "Start"}</dt><dd>${W(s.started_at, this.hass)}</dd><dt>${e.driveEnd ?? "Ende"}</dt><dd>${s.ended_at ? W(s.ended_at, this.hass) : "–"}</dd><dt>${o.distance}</dt><dd>${(s.distance_m / 1e3).toFixed(1)} km</dd></dl><p class="muted">${o.effects}</p>` : ""}<div class="dialog-actions"><button type="button" class="secondary" @click=${() => this.closeDriveDeleteDialog()}>${e.cancel}</button><button type="submit" class="danger" ?disabled=${!!this.driveSavingId}>${this.driveSavingId ? e.saving : o.confirm}</button></div></form></dialog>`;
   }
-  renderInterruptions(e, r) {
+  renderInterruptions(e, s) {
     const a = (this.snapshot?.interruptions ?? []).filter((o) => o.status === "unassigned");
     return f`<section class="place-section"><details open><summary><strong>${e.unassignedInterruptions ?? "Nicht zugeordnete Fahrtunterbrechungen"}</strong><span>${a.length}</span></summary>${a.length ? a.map((o) => f`<article class="interruption-row"><div class="interruption-copy"><strong>${W(o.started_at, this.hass)} → ${W(o.ended_at, this.hass)}</strong><span class="muted">${kt(o.duration_seconds, this.hass)} · ${e.interruptionUnconfirmed ?? "Nicht als Aufenthalt nachgewiesen"}</span>${o.existing_places?.length ? f`<span class="candidate-label">Vorhandener Aufenthalt: ${o.existing_places.map((c) => c.name).join(", ")}</span>` : ""}</div><div class="actions compact-actions">${o.existing_places?.map((c) => f`<button type="button" class="link" @click=${() => {
       this.assignExistingInterruption(o, c.id);
     }} ?disabled=${this.placeSaving}>${e.assign ?? "Zuordnen"}: ${c.name}</button>`)}<button type="button" @click=${() => this.startInterruption(o)}>${e.recordInterruption ?? "Neuen Aufenthalt erfassen"}</button></div></article>`) : f`<p class="muted">${e.noPlaces ?? "Keine Unterbrechungen zwischen Fahrten."}</p>`}</details></section>`;
   }
-  renderGpx(e, r, a) {
-    const o = !!this.embeddedTripId(), c = r.find((u) => u.id === this.gpxTripId), p = this.gpxPeriod(), g = this.gpxTripPeriodWarning(c);
+  renderGpx(e, s, a) {
+    const o = !!this.embeddedTripId(), c = s.find((u) => u.id === this.gpxTripId), p = this.gpxPeriod(), g = this.gpxTripPeriodWarning(c);
     return f`<section class="gpx-import gpx-explicit"><h3>${e.gpxImport}</h3><p class="muted"><strong>${o ? e.gpxTargetTrip ?? "Reise" : e.gpxVehicle}:</strong> ${o ? c?.title || "" : this.vehicleName || e.editorVehicle}</p>${o ? "" : f`<label>${e.gpxTargetTrip}<select aria-label=${e.gpxTargetTrip} .value=${this.gpxTripId} @change=${(u) => {
       this.gpxTripId = u.currentTarget.value, this.requestUpdate();
-    }}><option value="">${e.gpxNoTrip}</option>${r.map((u) => f`<option value=${u.id}>${u.title} · ${de(u.status, this.hass)} · ${Mt(u, this.hass) || e.period}</option>`)}</select></label>`}<input type="file" accept=".gpx,application/gpx+xml,application/xml" @change=${(u) => this.readGPX(u)} ?disabled=${this.gpxBusy}><p class="muted">${this.gpxName || e.gpxPrivacy}</p>${this.gpxError ? f`<p class="error" role="alert">${this.gpxError}</p>` : ""}${a ? f`<div class="gpx-preview"><strong>${a.drives.length} ${e.gpxSections}, ${a.points.length} ${e.gpxPoints}</strong>${p ? f`<p class="muted">${e.gpxPeriod}: ${W(p.start, this.hass)} – ${W(p.end, this.hass)}</p>` : ""}${g ? f`<p class="warning" role="alert">${e.gpxPeriodWarning}</p>` : ""}<h3>${e.gpxSummary}</h3><p class="muted">${a.points.length} ${e.gpxPoints}, ${this.gpxSelected.size} ${e.gpxSelectedDrives}, ${this.gpxSelectedDistanceKm().toFixed(1)} ${e.gpxDistance}, ${c?.title || e.gpxNoTrip}</p><div class="gpx-drive-list">${a.drives.map((u) => f`<label><input type="checkbox" .checked=${this.gpxSelected.has(u.key)} @change=${(_) => {
+    }}><option value="">${e.gpxNoTrip}</option>${s.map((u) => f`<option value=${u.id}>${u.title} · ${ce(u.status, this.hass)} · ${Mt(u, this.hass) || e.period}</option>`)}</select></label>`}<input type="file" accept=".gpx,application/gpx+xml,application/xml" @change=${(u) => this.readGPX(u)} ?disabled=${this.gpxBusy}><p class="muted">${this.gpxName || e.gpxPrivacy}</p>${this.gpxError ? f`<p class="error" role="alert">${this.gpxError}</p>` : ""}${a ? f`<div class="gpx-preview"><strong>${a.drives.length} ${e.gpxSections}, ${a.points.length} ${e.gpxPoints}</strong>${p ? f`<p class="muted">${e.gpxPeriod}: ${W(p.start, this.hass)} – ${W(p.end, this.hass)}</p>` : ""}${g ? f`<p class="warning" role="alert">${e.gpxPeriodWarning}</p>` : ""}<h3>${e.gpxSummary}</h3><p class="muted">${a.points.length} ${e.gpxPoints}, ${this.gpxSelected.size} ${e.gpxSelectedDrives}, ${this.gpxSelectedDistanceKm().toFixed(1)} ${e.gpxDistance}, ${c?.title || e.gpxNoTrip}</p><div class="gpx-drive-list">${a.drives.map((u) => f`<label><input type="checkbox" .checked=${this.gpxSelected.has(u.key)} @change=${(_) => {
       _.currentTarget.checked ? this.gpxSelected.add(u.key) : this.gpxSelected.delete(u.key), this.requestUpdate();
     }}> ${W(u.started_at, this.hass)} – ${W(u.ended_at, this.hass)} · ${(u.distance_m / 1e3).toFixed(1)} km · ${kt(u.duration_seconds, this.hass)}</label>`)}</div>${a.warnings.length ? f`<p class="muted">${e.gpxWarnings}: ${a.warnings.map((u) => u === "gpx_gap_possible_drive_boundary" ? e.gpxGapBoundary : u).join(", ")}</p>` : ""}${a.conflicts.duplicate_file ? f`<p class="error" role="alert">${e.gpxDuplicate}</p>` : f`<button type="button" @click=${() => this.confirmGPX()} ?disabled=${this.gpxBusy || this.gpxSelected.size === 0}>${this.gpxBusy ? e.saving : e.gpxConfirm}</button>`}</div>` : ""}</section>`;
   }
-  renderPdfExport(e, r) {
-    if (!r.length) return "";
-    const a = r.some((c) => c.id === this.activeTripId) ? this.activeTripId : r[0].id, o = r.find((c) => c.id === a) ?? r[0];
+  renderPdfExport(e, s) {
+    if (!s.length) return "";
+    const a = s.some((c) => c.id === this.activeTripId) ? this.activeTripId : s[0].id, o = s.find((c) => c.id === a) ?? s[0];
     return f`<section class="pdf-export"><h3>${e.pdfExportTitle}</h3><p class="muted">${o.title} · ${Mt(o, this.hass)}</p><div class="pdf-export-row"><button type="button" @click=${() => {
       this.downloadPdf(o);
     }} ?disabled=${!!this.pdfBusyTripId}>${this.pdfBusyTripId ? e.pdfExporting : e.pdfExport}</button></div></section>`;
   }
-  renderSuggestions(e, r) {
+  renderSuggestions(e, s) {
     const a = this.snapshot?.stop_suggestions ?? [], o = this.actionError || this.loadError, c = (p) => p.departed_at ? `${W(p.arrived_at, this.hass)} – ${W(p.departed_at, this.hass)}` : `${e.staySince ?? "Seit"} ${_i(p.arrived_at, this.hass)} · ${e.stayOngoing ?? "Aufenthalt läuft"}`;
     return f`<section class="place-section"><h3>${e.gpsSuggestions ?? "GPS-Stoppvorschläge"}</h3><button type="button" ?disabled=${this.suggestionsBusy} aria-busy=${this.suggestionsBusy ? "true" : "false"} @click=${() => {
-      this.refreshSuggestions(r);
+      this.refreshSuggestions(s);
     }}>${this.suggestionsBusy ? "Vorschläge werden aktualisiert …" : e.generateSuggestions ?? "Vorschläge aktualisieren"}</button>${this.suggestionStatus ? f`<p class="muted" role="status">${this.suggestionStatus}</p>` : ""}${o ? f`<p class="error" role="alert">${o}</p>` : ""}${a.length ? f`<ul>${a.map((p) => f`<li>${c(p)}${this.suggestionEditingId === p.id ? f`<div class="form-grid"><input aria-label=${e.placeName ?? "Name"} .value=${this.suggestionName} @input=${(g) => this.suggestionName = g.currentTarget.value}><select aria-label=${e.placeCategory ?? "Kategorie"} .value=${this.suggestionType} @change=${(g) => this.suggestionType = g.currentTarget.value}>${this.placeOptions(this.suggestionType)}</select></div>` : ""} <button type="button" @click=${() => {
-      this.acceptSuggestion(p, r);
+      this.acceptSuggestion(p, s);
     }}>${this.suggestionEditingId === p.id ? e.save ?? "Speichern" : e.accept ?? "Übernehmen"}</button><button type="button" class="secondary" @click=${() => {
-      this.dismissSuggestion(p, r);
+      this.dismissSuggestion(p, s);
     }}>${e.dismiss ?? "Verwerfen"}</button></li>`)}</ul>` : f`<p class="muted">${e.noSuggestions ?? "Keine offenen Vorschläge."}</p>`}</section>`;
   }
-  starPicker(e, r, a) {
-    return f`<fieldset class="star-picker"><legend>${e}</legend><div role="radiogroup" aria-label=${e}>${[1, 2, 3, 4, 5].map((o) => f`<button type="button" class="star-button" role="radio" aria-label=${`${o}/5`} aria-checked=${r === String(o)} ?data-selected=${r === String(o)} @click=${() => {
+  starPicker(e, s, a) {
+    return f`<fieldset class="star-picker"><legend>${e}</legend><div role="radiogroup" aria-label=${e}>${[1, 2, 3, 4, 5].map((o) => f`<button type="button" class="star-button" role="radio" aria-label=${`${o}/5`} aria-checked=${s === String(o)} ?data-selected=${s === String(o)} @click=${() => {
       a(String(o)), this.requestUpdate();
     }} @keydown=${(c) => {
       (c.key === "ArrowRight" || c.key === "ArrowUp") && (c.preventDefault(), a(String(Math.min(5, o + 1))), this.requestUpdate()), (c.key === "ArrowLeft" || c.key === "ArrowDown") && (c.preventDefault(), a(String(Math.max(1, o - 1))), this.requestUpdate());
-    }}>${r && Number(r) >= o ? "★" : "☆"}</button>`)}</div></fieldset>`;
+    }}>${s && Number(s) >= o ? "★" : "☆"}</button>`)}</div></fieldset>`;
   }
   scorePicker() {
     const e = Number(this.ratingOverall);
     return f`<fieldset class="score" style="min-width:0;grid-column:1/-1" aria-label=${k(this.hass).ratingOverall}><legend>${this.de ? "Bewertung" : "Rating"} · ${e ? e.toLocaleString(this.de ? "de" : "en") + " / 5" : "—"}</legend>
-      <div style="display:flex;max-width:290px">${[1, 2, 3, 4, 5].map((r) => f`<span style="display:flex;position:relative;flex:1">
+      <div style="display:flex;max-width:290px">${[1, 2, 3, 4, 5].map((s) => f`<span style="display:flex;position:relative;flex:1">
         <span aria-hidden="true" style="position:absolute;inset:0;text-align:center;line-height:44px;font-size:34px;color:var(--secondary-text-color)">☆</span>
-        <span aria-hidden="true" style="position:absolute;inset:0;text-align:center;line-height:44px;font-size:34px;color:var(--accent-color,#e99c18);clip-path:inset(0 ${e >= r ? 0 : e === r - 0.5 ? 50 : 100}% 0 0)">★</span>
-        ${[r - 0.5, r].map((a) => f`<button type="button" aria-label=${a + "/5"} aria-pressed=${e === a}
+        <span aria-hidden="true" style="position:absolute;inset:0;text-align:center;line-height:44px;font-size:34px;color:var(--accent-color,#e99c18);clip-path:inset(0 ${e >= s ? 0 : e === s - 0.5 ? 50 : 100}% 0 0)">★</span>
+        ${[s - 0.5, s].map((a) => f`<button type="button" aria-label=${a + "/5"} aria-pressed=${e === a}
           style="position:relative;flex:1;min-width:0;height:44px;background:transparent;padding:0;border:none"
           @click=${() => {
       this.ratingOverall = e === a ? "" : String(a), this.markEditorDirty(), this.requestUpdate();
@@ -2488,46 +2491,46 @@ class Et extends Ut {
       <small>${this.de ? "Linke Hälfte für einen halben Stern. Erneut antippen zum Löschen." : "Left half for half a star. Tap again to clear."}</small>
     </fieldset>`;
   }
-  renderPlaces(e, r) {
-    const a = this.snapshot?.stops ?? [], o = bn(a, this.hass), c = (g, u) => {
-      const _ = Dn(this.hass), T = g.departure_estimated ? " · " + _.departure + " (" + _.estimated + ")" : "", y = g.departed_at == null ? `${e.staySince ?? "Seit"} ${_i(g.arrived_at || g.occurred_at, this.hass)} · ${e.stayOngoing ?? "Aufenthalt läuft"}` : `${W(g.arrived_at || g.occurred_at, this.hass)}${g.duration_seconds ? ` · ${kt(g.duration_seconds, this.hass)}` : ""}`;
+  renderPlaces(e, s) {
+    const a = this.snapshot?.stops ?? [], o = yn(a, this.hass), c = (g, u) => {
+      const _ = Dn(this.hass), T = g.departure_estimated ? " · " + _.departure + " (" + _.estimated + ")" : "", b = g.departed_at == null ? `${e.staySince ?? "Seit"} ${_i(g.arrived_at || g.occurred_at, this.hass)} · ${e.stayOngoing ?? "Aufenthalt läuft"}` : `${W(g.arrived_at || g.occurred_at, this.hass)}${g.duration_seconds ? ` · ${kt(g.duration_seconds, this.hass)}` : ""}`;
       return f`<article class="place-row"><div><strong>${u + 1}. ${g.name}</strong>
       <select aria-label=${(e.placeCategory ?? "Art") + " · " + g.name} ?disabled=${this.placeSaving}
         .value=${Le(g.place_kind || g.place_type || g.stop_type)}
         @change=${(S) => {
-        this.setKind(g, S.target.value, r);
+        this.setKind(g, S.target.value, s);
       }}>
         ${this.placeOptions(g.place_kind || g.place_type || g.stop_type)}
       </select>
-      <span class="muted">${y}${T}</span>${g.address ? f`<span class="muted">${g.address}</span>` : ""}${g.local_info ? f`<details><summary>${this.de ? "Ortsinfos" : "Place details"}</summary>${g.local_info} · © OpenStreetMap contributors</details>` : ""}${g.description ? f`<span>${g.description}</span>` : ""}${g.website_url ? f`<a href=${g.website_url} target="_blank" rel="noopener noreferrer">${e.placeWebsiteOpen ?? "Webseite öffnen"}</a>` : ""}</div><div class="actions compact-actions"><button type="button" class="link" @click=${() => this.startExpenseCreate(r, g)}>+ ${e.costs}</button><button type="button" class="link" @click=${() => this.editPlace(g)}>${e.edit}</button><button type="button" class="link" @click=${() => {
-        this.removePlace(g, r);
+      <span class="muted">${b}${T}</span>${g.address ? f`<span class="muted">${g.address}</span>` : ""}${g.local_info ? f`<details><summary>${this.de ? "Ortsinfos" : "Place details"}</summary>${g.local_info} · © OpenStreetMap contributors</details>` : ""}${g.description ? f`<span>${g.description}</span>` : ""}${g.website_url ? f`<a href=${g.website_url} target="_blank" rel="noopener noreferrer">${e.placeWebsiteOpen ?? "Webseite öffnen"}</a>` : ""}</div><div class="actions compact-actions"><button type="button" class="link" @click=${() => this.startExpenseCreate(s, g)}>+ ${e.costs}</button><button type="button" class="link" @click=${() => this.editPlace(g)}>${e.edit}</button><button type="button" class="link" @click=${() => {
+        this.removePlace(g, s);
       }}>${this.confirmingPlaceId === g.id ? e.confirmDelete : e.remove}</button><button type="button" class="link" @click=${() => this.startRating(g)}>${g.rating_overall || g.review_text ? e.ratingEdit ?? "Bewertung" : e.ratingAdd ?? "Bewerten"}</button></div></article>`;
     }, p = (g, u) => u.length ? f`<details class="stay-group" open><summary><strong>${g}</strong><span>${u.length}</span></summary>${u.length ? f`<div class="place-list">${u.map(c)}</div>` : f`<p class="muted">${e.noPlaces ?? "Keine Orte gespeichert."}</p>`}</details>` : "";
     return f`<section class="place-section stay-management"><div class="actions compact-actions"><button type="button" @click=${() => {
-      this.resetPlaceForm(), this.placeArrived = this.nowLocalDateTime(), this.openEditor("place-create", r);
-    }}>${e.create ?? "Hinzufügen"}</button></div>${o.map((g) => p(g.title, g.items))}${this.config.modules?.includes("drives") ? "" : this.renderInterruptions(e, r)}${this.config.modules ? "" : this.renderSuggestions(e, r)}</section>`;
+      this.resetPlaceForm(), this.placeArrived = this.nowLocalDateTime(), this.openEditor("place-create", s);
+    }}>${e.create ?? "Hinzufügen"}</button></div>${o.map((g) => p(g.title, g.items))}${this.config.modules?.includes("drives") ? "" : this.renderInterruptions(e, s)}${this.config.modules ? "" : this.renderSuggestions(e, s)}</section>`;
   }
-  renderEditorDialog(e, r) {
+  renderEditorDialog(e, s) {
     if (!this.editorKind) return "";
     const a = this.editorKind === "trip-edit", o = this.editorKind === "drive-edit", c = this.editorKind === "place-edit", p = this.editorKind === "expense-edit", g = this.editorKind === "rating-edit", u = a ? e.edit : this.editorKind === "trip-create" ? e.newTrip : o ? e.edit : this.editorKind === "drive-create" ? e.manualDrive : c ? e.edit : this.editorKind === "place-create" ? e.places ?? "Ort hinzufügen" : p ? e.edit : this.editorKind === "expense-create" ? e.expenses : e.ratingEdit ?? "Bewertung", _ = this.actionError || this.loadError, T = () => this.closeEditor();
-    return f`<dialog class="editor-dialog" aria-labelledby="editor-dialog-title" @cancel=${(y) => {
-      y.preventDefault(), T();
+    return f`<dialog class="editor-dialog" aria-labelledby="editor-dialog-title" @cancel=${(b) => {
+      b.preventDefault(), T();
     }}>
-      <form @submit=${(y) => {
-      if (y.preventDefault(), this.editorKind === "trip-create") this.addTrip();
+      <form @submit=${(b) => {
+      if (b.preventDefault(), this.editorKind === "trip-create") this.addTrip();
       else if (a) {
         const S = this.snapshot?.trips.find((P) => P.id === this.editingTripId);
         S && this.saveTrip(S);
-      } else if (this.editorKind === "drive-create") this.addManualDrive(r);
+      } else if (this.editorKind === "drive-create") this.addManualDrive(s);
       else if (o) {
         const S = [...this.snapshot?.drives ?? [], ...this.snapshot?.available_drives ?? []].find((P) => P.id === this.editingDriveId);
-        S && this.saveManualDrive(S, r);
-      } else if (this.editorKind === "place-create" || c) this.savePlace(r);
-      else if (this.editorKind === "expense-create") this.addExpense(r);
+        S && this.saveManualDrive(S, s);
+      } else if (this.editorKind === "place-create" || c) this.savePlace(s);
+      else if (this.editorKind === "expense-create") this.addExpense(s);
       else if (p) {
         const S = (this.snapshot?.expenses ?? []).find((P) => P.id === this.editingExpenseId);
         S && this.saveExpense(S);
-      } else g && this.ratingPlaceId && this.saveRating(this.ratingPlaceId, r);
+      } else g && this.ratingPlaceId && this.saveRating(this.ratingPlaceId, s);
     }}>
         <h3 id="editor-dialog-title">${u}</h3>
         ${this.discardPrompt ? f`<div class="warning" role="alert"><strong>${e.unsavedTripChange ?? "Ungespeicherte Änderungen verwerfen?"}</strong><div class="actions"><button type="button" @click=${() => {
@@ -2536,65 +2539,65 @@ class Et extends Ut {
       this.editingTripId = "", this.editingDriveId = "", this.editingExpenseId = "", this.resetPlaceForm(), this.ratingPlaceId = "", this.closeEditor(!0);
     }}>${e.confirmDelete ?? "Verwerfen"}</button></div></div>` : f`
           ${_ ? f`<p class="error" role="alert">${_}</p>` : ""}
-          ${this.editorKind === "trip-create" ? f`<label>${e.tripName}<input name="trip-title" placeholder=${this.defaultTitle()} .value=${this.tripTitle} @input=${(y) => {
-      this.tripTitle = y.currentTarget.value, this.markEditorDirty();
-    }}></label><label>${e.destination}<input .value=${this.destination} @input=${(y) => {
-      this.destination = y.currentTarget.value, this.markEditorDirty();
-    }}></label><label>${e.startDate}<input type="date" .value=${this.tripStartDate} @input=${(y) => {
-      this.tripStartDate = y.currentTarget.value, this.requestUpdate(), this.markEditorDirty();
-    }}></label><label>${e.endDate}<input type="date" .value=${this.tripEndDate} @input=${(y) => {
-      this.tripEndDate = y.currentTarget.value, this.markEditorDirty();
+          ${this.editorKind === "trip-create" ? f`<label>${e.tripName}<input name="trip-title" placeholder=${this.defaultTitle()} .value=${this.tripTitle} @input=${(b) => {
+      this.tripTitle = b.currentTarget.value, this.markEditorDirty();
+    }}></label><label>${e.destination}<input .value=${this.destination} @input=${(b) => {
+      this.destination = b.currentTarget.value, this.markEditorDirty();
+    }}></label><label>${e.startDate}<input type="date" .value=${this.tripStartDate} @input=${(b) => {
+      this.tripStartDate = b.currentTarget.value, this.requestUpdate(), this.markEditorDirty();
+    }}></label><label>${e.endDate}<input type="date" .value=${this.tripEndDate} @input=${(b) => {
+      this.tripEndDate = b.currentTarget.value, this.markEditorDirty();
     }}></label>` : ""}
-          ${a ? f`<label>${e.tripName}<input name="trip-title" required .value=${this.editingTripTitle} @input=${(y) => {
-      this.editingTripTitle = y.currentTarget.value, this.markEditorDirty();
-    }}></label><label>${e.destination}<input .value=${this.editingDestination} @input=${(y) => {
-      this.editingDestination = y.currentTarget.value, this.markEditorDirty();
-    }}></label><label>${e.startDate}<input type="date" .value=${this.editingStartDate} @input=${(y) => {
-      this.editingStartDate = y.currentTarget.value, this.markEditorDirty();
-    }}></label><label>${e.endDate}<input type="date" .value=${this.editingEndDate} @input=${(y) => {
-      this.editingEndDate = y.currentTarget.value, this.markEditorDirty();
+          ${a ? f`<label>${e.tripName}<input name="trip-title" required .value=${this.editingTripTitle} @input=${(b) => {
+      this.editingTripTitle = b.currentTarget.value, this.markEditorDirty();
+    }}></label><label>${e.destination}<input .value=${this.editingDestination} @input=${(b) => {
+      this.editingDestination = b.currentTarget.value, this.markEditorDirty();
+    }}></label><label>${e.startDate}<input type="date" .value=${this.editingStartDate} @input=${(b) => {
+      this.editingStartDate = b.currentTarget.value, this.markEditorDirty();
+    }}></label><label>${e.endDate}<input type="date" .value=${this.editingEndDate} @input=${(b) => {
+      this.editingEndDate = b.currentTarget.value, this.markEditorDirty();
     }}></label>` : ""}
           ${a || this.editorKind === "trip-create" ? this.routeFields() : ""}
           ${this.editorKind === "drive-create" ? this.renderDriveEditorFields(e, !1) : o ? this.renderDriveEditorFields(e, !0) : ""}
           ${this.editorKind === "place-create" || c ? this.renderPlaceEditorFields(e) : ""}
           ${this.editorKind === "expense-create" ? this.renderExpenseEditorFields(e, !1) : p ? this.renderExpenseEditorFields(e, !0) : ""}
-          ${g ? f`${this.scorePicker()}<details><summary>${this.de ? "Einzelbewertungen" : "Details"}</summary>${this.starPicker(e.ratingAccess ?? "Anfahrt", this.ratingAccess, (y) => {
-      this.ratingAccess = y, this.markEditorDirty();
-    })}${this.starPicker(e.ratingSpace ?? "Platzgröße", this.ratingSpace, (y) => {
-      this.ratingSpace = y, this.markEditorDirty();
-    })}${this.starPicker(e.ratingFacilities ?? "Ausstattung", this.ratingFacilities, (y) => {
-      this.ratingFacilities = y, this.markEditorDirty();
-    })}${this.starPicker(e.ratingSurroundings ?? "Umgebung", this.ratingSurroundings, (y) => {
-      this.ratingSurroundings = y, this.markEditorDirty();
-    })}</details><label>${e.ratingComment ?? "Kommentar"}<textarea .value=${this.ratingText} @input=${(y) => {
-      this.ratingText = y.currentTarget.value, this.markEditorDirty();
+          ${g ? f`${this.scorePicker()}<details><summary>${this.de ? "Einzelbewertungen" : "Details"}</summary>${this.starPicker(e.ratingAccess ?? "Anfahrt", this.ratingAccess, (b) => {
+      this.ratingAccess = b, this.markEditorDirty();
+    })}${this.starPicker(e.ratingSpace ?? "Platzgröße", this.ratingSpace, (b) => {
+      this.ratingSpace = b, this.markEditorDirty();
+    })}${this.starPicker(e.ratingFacilities ?? "Ausstattung", this.ratingFacilities, (b) => {
+      this.ratingFacilities = b, this.markEditorDirty();
+    })}${this.starPicker(e.ratingSurroundings ?? "Umgebung", this.ratingSurroundings, (b) => {
+      this.ratingSurroundings = b, this.markEditorDirty();
+    })}</details><label>${e.ratingComment ?? "Kommentar"}<textarea .value=${this.ratingText} @input=${(b) => {
+      this.ratingText = b.currentTarget.value, this.markEditorDirty();
     }}></textarea></label>` : ""}
           <div class="dialog-actions"><button type="button" class="secondary" @click=${T}>${e.cancel}</button><button type="submit" ?disabled=${this.ratingSaving || this.placeSaving || this.manualSaving || this.tripSaving || !!this.driveSavingId || !!this.expenseSavingId}>${this.tripSaving ? e.saving : e.save}</button></div>
         `}
       </form>
     </dialog>`;
   }
-  renderDriveEditorFields(e, r) {
-    const a = r ? this.editingDriveOccurredAt : this.manualOccurredAt;
+  renderDriveEditorFields(e, s) {
+    const a = s ? this.editingDriveOccurredAt : this.manualOccurredAt;
     return f`<label>${e.driveStart}<input type="datetime-local" required .value=${a} @input=${(o) => {
-      r ? this.editingDriveOccurredAt = o.currentTarget.value : this.manualOccurredAt = o.currentTarget.value, this.markEditorDirty();
-    }}></label><label>${e.startLocation}<input required .value=${r ? this.editingDriveStartLocation : this.manualStartLocation} @input=${(o) => {
-      r ? this.editingDriveStartLocation = o.currentTarget.value : this.manualStartLocation = o.currentTarget.value, this.markEditorDirty();
-    }}></label><label>${e.endLocation}<input required .value=${r ? this.editingDriveEndLocation : this.manualEndLocation} @input=${(o) => {
-      r ? this.editingDriveEndLocation = o.currentTarget.value : this.manualEndLocation = o.currentTarget.value, this.markEditorDirty();
-    }}></label><label>${e.distanceKm}<input required type="number" min="0" step="0.1" inputmode="decimal" .value=${r ? this.editingDriveDistanceKm : this.manualDistanceKm} @input=${(o) => {
-      r ? this.editingDriveDistanceKm = o.currentTarget.value : this.manualDistanceKm = o.currentTarget.value, this.markEditorDirty();
-    }}></label><label>${e.durationMinutes}<input type="number" min="0" step="1" .value=${r ? this.editingDriveDurationMinutes : this.manualDurationMinutes} @input=${(o) => {
-      r ? this.editingDriveDurationMinutes = o.currentTarget.value : this.manualDurationMinutes = o.currentTarget.value, this.markEditorDirty();
+      s ? this.editingDriveOccurredAt = o.currentTarget.value : this.manualOccurredAt = o.currentTarget.value, this.markEditorDirty();
+    }}></label><label>${e.startLocation}<input required .value=${s ? this.editingDriveStartLocation : this.manualStartLocation} @input=${(o) => {
+      s ? this.editingDriveStartLocation = o.currentTarget.value : this.manualStartLocation = o.currentTarget.value, this.markEditorDirty();
+    }}></label><label>${e.endLocation}<input required .value=${s ? this.editingDriveEndLocation : this.manualEndLocation} @input=${(o) => {
+      s ? this.editingDriveEndLocation = o.currentTarget.value : this.manualEndLocation = o.currentTarget.value, this.markEditorDirty();
+    }}></label><label>${e.distanceKm}<input required type="number" min="0" step="0.1" inputmode="decimal" .value=${s ? this.editingDriveDistanceKm : this.manualDistanceKm} @input=${(o) => {
+      s ? this.editingDriveDistanceKm = o.currentTarget.value : this.manualDistanceKm = o.currentTarget.value, this.markEditorDirty();
+    }}></label><label>${e.durationMinutes}<input type="number" min="0" step="1" .value=${s ? this.editingDriveDurationMinutes : this.manualDurationMinutes} @input=${(o) => {
+      s ? this.editingDriveDurationMinutes = o.currentTarget.value : this.manualDurationMinutes = o.currentTarget.value, this.markEditorDirty();
     }}></label>`;
   }
   renderPlaceEditorFields(e) {
-    const r = this.placeOptions(this.placeType);
+    const s = this.placeOptions(this.placeType);
     return f`<label>${e.placeName ?? "Name"}<input name="place-name" placeholder=${Oe(this.placeType, this.hass)} .value=${this.placeName} @input=${(a) => {
       this.placeName = a.currentTarget.value, this.markEditorDirty();
     }}></label><label>${e.placeCategory ?? "Kategorie"}<select .value=${this.placeType} @change=${(a) => {
       this.placeType = a.currentTarget.value, this.markEditorDirty(), this.requestUpdate();
-    }}>${r}</select></label><label>${e.placeArrived ?? "Ankunft"}<input required type="datetime-local" .value=${this.placeArrived} @input=${(a) => {
+    }}>${s}</select></label><label>${e.placeArrived ?? "Ankunft"}<input required type="datetime-local" .value=${this.placeArrived} @input=${(a) => {
       this.placeArrived = a.currentTarget.value, this.markEditorDirty();
     }}></label><label>${e.placeDeparted ?? "Abfahrt"}<input type="datetime-local" .value=${this.placeDeparted} @input=${(a) => {
       this.placeDeparted = a.currentTarget.value, this.markEditorDirty();
@@ -2610,16 +2613,16 @@ class Et extends Ut {
       this.placeDescription = a.currentTarget.value, this.markEditorDirty();
     }}></textarea></label>`;
   }
-  renderExpenseEditorFields(e, r) {
-    const a = r ? this.editingExpenseDate : this.expenseDate, o = r ? this.editingExpenseTime : this.expenseTime, c = r ? this.editingExpenseTimeEnabled : this.expenseTimeEnabled, p = r ? this.editingCategory : this.category, g = r ? this.editingFuel : this.fuel, u = p === "fuel", _ = r ? this.editingExpenseServices : this.expenseServices, T = p === "water_waste", y = r ? this.editingExpenseNote : this.expenseNote, S = (w, $) => {
-      const N = $ ? [.../* @__PURE__ */ new Set([..._, w])] : _.filter((bt) => bt !== w);
-      r ? this.editingExpenseServices = N : this.expenseServices = N, this.markEditorDirty(), this.requestUpdate();
+  renderExpenseEditorFields(e, s) {
+    const a = s ? this.editingExpenseDate : this.expenseDate, o = s ? this.editingExpenseTime : this.expenseTime, c = s ? this.editingExpenseTimeEnabled : this.expenseTimeEnabled, p = s ? this.editingCategory : this.category, g = s ? this.editingFuel : this.fuel, u = p === "fuel", _ = s ? this.editingExpenseServices : this.expenseServices, T = p === "water_waste", b = s ? this.editingExpenseNote : this.expenseNote, S = (w, $) => {
+      const N = $ ? [.../* @__PURE__ */ new Set([..._, w])] : _.filter((yt) => yt !== w);
+      s ? this.editingExpenseServices = N : this.expenseServices = N, this.markEditorDirty(), this.requestUpdate();
     }, P = this.snapshot?.stops ?? [], A = P.find((w) => w.id === this.expensePlace);
     return f`<label>${e.amount}<input ${u ? "" : "required"} type="number" min="0" step="0.01" inputmode="decimal" .value=${g.amount} @input=${(w) => {
-      u ? this.setFuel("amount", w.currentTarget.value, r) : r ? (this.editingAmount = w.currentTarget.value, this.markEditorDirty()) : this.setExpenseAmount(w.currentTarget.value);
-    }}></label>${u ? f`<label>${e.fuelLiters ?? "Getankte Liter (l)"}<input type="text" inputmode="decimal" .value=${g.liters} @input=${(w) => this.setFuel("liters", w.currentTarget.value, r)}></label><label>${e.fuelPrice ?? "Literpreis (€/l)"}<input type="text" inputmode="decimal" .value=${g.price} @input=${(w) => this.setFuel("price", w.currentTarget.value, r)}></label>` : ""}<label>${e.category}<select .value=${p} @change=${(w) => {
+      u ? this.setFuel("amount", w.currentTarget.value, s) : s ? (this.editingAmount = w.currentTarget.value, this.markEditorDirty()) : this.setExpenseAmount(w.currentTarget.value);
+    }}></label>${u ? f`<label>${e.fuelLiters ?? "Getankte Liter (l)"}<input type="text" inputmode="decimal" .value=${g.liters} @input=${(w) => this.setFuel("liters", w.currentTarget.value, s)}></label><label>${e.fuelPrice ?? "Literpreis (€/l)"}<input type="text" inputmode="decimal" .value=${g.price} @input=${(w) => this.setFuel("price", w.currentTarget.value, s)}></label>` : ""}<label>${e.category}<select .value=${p} @change=${(w) => {
       const $ = w.currentTarget.value;
-      r ? this.setEditingExpenseCategory($) : this.setExpenseCategory($), this.markEditorDirty();
+      s ? this.setEditingExpenseCategory($) : this.setExpenseCategory($), this.markEditorDirty();
     }}>${this.categoryOptions(p).map((w) => f`<option value=${w} ?selected=${w === p}>${hn(w, this.hass)}</option>`)}</select></label><label style="grid-column:1/-1;min-width:0">${this.de ? "Zuordnung" : "Assign to"}
       <select name="expense-place" style="min-width:0;width:100%;max-width:100%" @change=${(w) => {
       this.fixedPlace = !0, this.expensePlace = w.target.value, this.markEditorDirty(), this.requestUpdate();
@@ -2628,39 +2631,39 @@ class Et extends Ut {
         ${P.map((w) => f`<option value=${w.id} ?selected=${w.id === this.expensePlace}>${this.placeLabel(w)}</option>`)}
       </select>
       ${A ? f`<small style="white-space:normal;overflow-wrap:anywhere">${this.placeLabel(A)}</small>` : ""}
-    </label>${T ? f`<fieldset class="expense-services"><legend>${e.services ?? "Leistungen (optional)"}</legend>${Uo.map((w) => f`<label class="inline-check"><input type="checkbox" .checked=${_.includes(w)} @change=${($) => S(w, $.currentTarget.checked)}> ${as(w, this.hass)}</label>`)}</fieldset>` : ""}<label>${e.expenseNote ?? "Bemerkung (optional)"}<textarea rows="4" maxlength="2000" aria-describedby="expense-note-hint" .value=${y} @input=${(w) => {
-      r ? this.editingExpenseNote = w.currentTarget.value : this.expenseNote = w.currentTarget.value, this.markEditorDirty();
-    }}></textarea><small id="expense-note-hint" class="muted">${e.expenseNoteHint ?? "Bis zu 2.000 Zeichen, Zeilenumbrüche sind möglich."}</small></label><label>${e.expenseDate ?? "Tatsächliches Ausgabendatum"}<input type="date" ?required=${!r || !!a} .value=${a} @input=${(w) => {
-      r ? this.editingExpenseDate = w.currentTarget.value : (this.expenseDate = w.currentTarget.value, this.matchExpensePlace(), this.requestUpdate()), this.markEditorDirty();
+    </label>${T ? f`<fieldset class="expense-services"><legend>${e.services ?? "Leistungen (optional)"}</legend>${Uo.map((w) => f`<label class="inline-check"><input type="checkbox" .checked=${_.includes(w)} @change=${($) => S(w, $.currentTarget.checked)}> ${ar(w, this.hass)}</label>`)}</fieldset>` : ""}<label>${e.expenseNote ?? "Bemerkung (optional)"}<textarea rows="4" maxlength="2000" aria-describedby="expense-note-hint" .value=${b} @input=${(w) => {
+      s ? this.editingExpenseNote = w.currentTarget.value : this.expenseNote = w.currentTarget.value, this.markEditorDirty();
+    }}></textarea><small id="expense-note-hint" class="muted">${e.expenseNoteHint ?? "Bis zu 2.000 Zeichen, Zeilenumbrüche sind möglich."}</small></label><label>${e.expenseDate ?? "Tatsächliches Ausgabendatum"}<input type="date" ?required=${!s || !!a} .value=${a} @input=${(w) => {
+      s ? this.editingExpenseDate = w.currentTarget.value : (this.expenseDate = w.currentTarget.value, this.matchExpensePlace(), this.requestUpdate()), this.markEditorDirty();
     }}></label><label class="inline-check"><input type="checkbox" .checked=${c} @change=${(w) => {
       const $ = w.currentTarget.checked;
-      r ? this.editingExpenseTimeEnabled = $ : this.expenseTimeEnabled = $, this.markEditorDirty();
+      s ? this.editingExpenseTimeEnabled = $ : this.expenseTimeEnabled = $, this.markEditorDirty();
     }}> ${e.expenseTime ?? "Uhrzeit erfassen"}</label>${c ? f`<label>${e.time ?? "Uhrzeit"}<input type="time" .value=${o} @input=${(w) => {
-      r ? this.editingExpenseTime = w.currentTarget.value : this.expenseTime = w.currentTarget.value, this.markEditorDirty();
+      s ? this.editingExpenseTime = w.currentTarget.value : this.expenseTime = w.currentTarget.value, this.markEditorDirty();
     }}></label>` : ""}`;
   }
   render() {
-    const e = k(this.hass), r = this.snapshot?.trips ?? [];
+    const e = k(this.hass), s = this.snapshot?.trips ?? [];
     if (this.embeddedSection() === "trip-create") return f`${this.renderEditorDialog(e, "")}`;
-    if (!this.embeddedTripId()) return f`${this.renderGpx(e, r, this.gpxPreview)}${this.renderPdfExport(e, r)}${this.activeTripId ? this.renderPlaces(e, this.activeTripId) : ""}${this.renderLegacy()}${this.renderEditorDialog(e, this.activeTripId)}${this.renderTripDeleteDialog(e)}`;
-    const a = this.embeddedSection(), o = r.find((c) => c.id === this.embeddedTripId());
-    return f`${a === "trip-actions" && o ? this.renderTripActions(e, o) : ""}${a === "gpx" ? this.renderGpx(e, r, this.gpxPreview) : ""}${a === "pdf" ? this.renderPdfExport(e, r) : ""}${a === "places" ? f`${this.activeTripId ? this.renderPlaces(e, this.activeTripId) : ""}` : ""}${a === "expenses" ? this.renderEmbeddedExpenses(e) : ""}${this.renderEditorDialog(e, this.embeddedTripId())}`;
+    if (!this.embeddedTripId()) return f`${this.renderGpx(e, s, this.gpxPreview)}${this.renderPdfExport(e, s)}${this.activeTripId ? this.renderPlaces(e, this.activeTripId) : ""}${this.renderLegacy()}${this.renderEditorDialog(e, this.activeTripId)}${this.renderTripDeleteDialog(e)}`;
+    const a = this.embeddedSection(), o = s.find((c) => c.id === this.embeddedTripId());
+    return f`${a === "trip-actions" && o ? this.renderTripActions(e, o) : ""}${a === "gpx" ? this.renderGpx(e, s, this.gpxPreview) : ""}${a === "pdf" ? this.renderPdfExport(e, s) : ""}${a === "places" ? f`${this.activeTripId ? this.renderPlaces(e, this.activeTripId) : ""}` : ""}${a === "expenses" ? this.renderEmbeddedExpenses(e) : ""}${this.renderEditorDialog(e, this.embeddedTripId())}`;
   }
   renderEmbeddedExpenses(e) {
-    const r = this.snapshot?.expenses ?? [], a = this.snapshot?.expense_summary?.total_minor !== void 0 && this.snapshot.expense_summary.currency ? ft(this.snapshot.expense_summary.total_minor, this.snapshot.expense_summary.currency, this.hass) : ft(0, "EUR", this.hass);
-    return f`<div class="embedded-expenses"><div class="actions compact-actions"><button type="button" @click=${() => this.startExpenseCreate(this.embeddedTripId())}>${e.create ?? "Hinzufügen"}</button></div>${r.map((o) => this.renderExpense(o, e))}<p class="total"><strong>${e.total}: ${a}</strong></p></div>`;
+    const s = this.snapshot?.expenses ?? [], a = this.snapshot?.expense_summary?.total_minor !== void 0 && this.snapshot.expense_summary.currency ? ft(this.snapshot.expense_summary.total_minor, this.snapshot.expense_summary.currency, this.hass) : ft(0, "EUR", this.hass);
+    return f`<div class="embedded-expenses"><div class="actions compact-actions"><button type="button" @click=${() => this.startExpenseCreate(this.embeddedTripId())}>${e.create ?? "Hinzufügen"}</button></div>${s.map((o) => this.renderExpense(o, e))}<p class="total"><strong>${e.total}: ${a}</strong></p></div>`;
   }
   renderLegacySource() {
-    const e = k(this.hass), r = this.snapshot?.trips ?? [], a = this.snapshot?.expenses ?? [], o = this.snapshot?.expense_summary, c = o?.mixed_currency ? e.mixedCurrency : o?.total_minor !== void 0 && o.currency ? ft(o.total_minor, o.currency, this.hass) : ft(0, "EUR", this.hass), p = this.actionError || this.loadError, g = this.gpxPreview;
+    const e = k(this.hass), s = this.snapshot?.trips ?? [], a = this.snapshot?.expenses ?? [], o = this.snapshot?.expense_summary, c = o?.mixed_currency ? e.mixedCurrency : o?.total_minor !== void 0 && o.currency ? ft(o.total_minor, o.currency, this.hass) : ft(0, "EUR", this.hass), p = this.actionError || this.loadError, g = this.gpxPreview;
     return f`<ha-card><h2>${e.manager}</h2>${p ? f`<p class="error" role="alert">${p}</p>` : ""}<section class="gpx-import"><h3>${e.gpxImport}</h3><input type="file" accept=".gpx,application/gpx+xml,application/xml" @change=${(u) => this.readGPX(u)} ?disabled=${this.gpxBusy}><p class="muted">${this.gpxName || e.gpxPrivacy}</p>${this.gpxError ? f`<p class="error" role="alert">${this.gpxError}</p>` : ""}${g ? f`<div class="gpx-preview"><strong>${g.drives.length} ${e.gpxSections}, ${g.points.length} ${e.gpxPoints}</strong><ul>${g.drives.map((u) => f`<li><label><input type="checkbox" .checked=${this.gpxSelected.has(u.key)} @change=${(_) => {
       _.currentTarget.checked ? this.gpxSelected.add(u.key) : this.gpxSelected.delete(u.key), this.requestUpdate();
-    }}> ${W(u.started_at, this.hass)} – ${W(u.ended_at, this.hass)} · ${(u.distance_m / 1e3).toFixed(1)} km · ${kt(u.duration_seconds, this.hass)}</label></li>`)}</ul>${g.warnings.length ? f`<p class="muted">${e.gpxWarnings}: ${g.warnings.join(", ")}</p>` : ""}${g.conflicts.duplicate_file ? f`<p class="error" role="alert">${e.gpxDuplicate}</p>` : f`<button type="button" @click=${() => this.confirmGPX()} ?disabled=${this.gpxBusy || this.gpxSelected.size === 0}>${this.gpxBusy ? e.saving : e.gpxConfirm}</button>`}</div>` : ""}</section><section><h3>${e.newTrip}</h3><div class="form-grid"><input aria-label=${e.tripName} placeholder=${e.tripName} .value=${this.tripTitle} @input=${(u) => this.tripTitle = u.target.value}><input aria-label=${e.destination} placeholder=${e.destination} .value=${this.destination} @input=${(u) => this.destination = u.target.value}><label>${e.startDate}<input type="date" .value=${this.tripStartDate} @input=${(u) => this.tripStartDate = u.currentTarget.value}></label><label>${e.endDate}<input type="date" .value=${this.tripEndDate} @input=${(u) => this.tripEndDate = u.currentTarget.value}></label><button type="button" @click=${() => this.addTrip()}>${e.create}</button></div></section><section><h3>${e.trips}</h3>${r.length ? r.map((u) => f`<article class="trip"><div class="row"><strong>${u.title}</strong><span class="muted">${u.destination || ""} · ${de(u.status, this.hass)} · ${Mt(u, this.hass) || e.period}</span></div>${this.editingTripId === u.id ? f`<form class="form-grid" @submit=${(_) => {
+    }}> ${W(u.started_at, this.hass)} – ${W(u.ended_at, this.hass)} · ${(u.distance_m / 1e3).toFixed(1)} km · ${kt(u.duration_seconds, this.hass)}</label></li>`)}</ul>${g.warnings.length ? f`<p class="muted">${e.gpxWarnings}: ${g.warnings.join(", ")}</p>` : ""}${g.conflicts.duplicate_file ? f`<p class="error" role="alert">${e.gpxDuplicate}</p>` : f`<button type="button" @click=${() => this.confirmGPX()} ?disabled=${this.gpxBusy || this.gpxSelected.size === 0}>${this.gpxBusy ? e.saving : e.gpxConfirm}</button>`}</div>` : ""}</section><section><h3>${e.newTrip}</h3><div class="form-grid"><input aria-label=${e.tripName} placeholder=${e.tripName} .value=${this.tripTitle} @input=${(u) => this.tripTitle = u.target.value}><input aria-label=${e.destination} placeholder=${e.destination} .value=${this.destination} @input=${(u) => this.destination = u.target.value}><label>${e.startDate}<input type="date" .value=${this.tripStartDate} @input=${(u) => this.tripStartDate = u.currentTarget.value}></label><label>${e.endDate}<input type="date" .value=${this.tripEndDate} @input=${(u) => this.tripEndDate = u.currentTarget.value}></label><button type="button" @click=${() => this.addTrip()}>${e.create}</button></div></section><section><h3>${e.trips}</h3>${s.length ? s.map((u) => f`<article class="trip"><div class="row"><strong>${u.title}</strong><span class="muted">${u.destination || ""} · ${ce(u.status, this.hass)} · ${Mt(u, this.hass) || e.period}</span></div>${this.editingTripId === u.id ? f`<form class="form-grid" @submit=${(_) => {
       _.preventDefault(), this.saveTrip(u);
     }}><input aria-label=${e.tripName} .value=${this.editingTripTitle} @input=${(_) => this.editingTripTitle = _.currentTarget.value}><input aria-label=${e.destination} .value=${this.editingDestination} @input=${(_) => this.editingDestination = _.currentTarget.value}><label>${e.startDate}<input type="date" .value=${this.editingStartDate} @input=${(_) => this.editingStartDate = _.currentTarget.value}></label><label>${e.endDate}<input type="date" .value=${this.editingEndDate} @input=${(_) => this.editingEndDate = _.currentTarget.value}></label><button type="submit">${e.save}</button><button type="button" class="secondary" @click=${() => this.cancelTripEdit()}>${e.cancel}</button></form>` : f`<div class="actions"><button type="button" class="secondary" @click=${() => this.startTripEdit(u)}>${e.edit}</button><button type="button" class="secondary" @click=${() => this.removeTrip(u.id)}>${this.confirmingTripId === u.id ? e.confirmDelete : e.remove}</button>${u.status === "planned" || u.status === "paused" ? f`<button type="button" @click=${() => this.changeStatus(u.id, "active")}>${e.resume}</button>` : ""}${u.status === "active" ? f`<button type="button" class="secondary" @click=${() => this.changeStatus(u.id, "paused")}>${e.pause}</button><button type="button" @click=${() => this.changeStatus(u.id, "completed")}>${e.complete}</button>` : ""}<button type="button" class="secondary" @click=${() => this.toggleTripDetails(u.id)}>${this.selected === u.id ? e.close : e.details}</button></div>`}${this.selected === u.id ? f`<div class="details"><h4>${e.assignedDrives}</h4>${(this.snapshot?.drives ?? []).length ? (this.snapshot?.drives ?? []).map((_) => this.renderDrive(_, u.id, e)) : f`<p class="muted">${e.noDrives}</p>`}<h4>${e.freeDrives}</h4>${(this.snapshot?.available_drives ?? []).length ? (this.snapshot?.available_drives ?? []).map((_) => this.renderDrive(_, u.id, e)) : f`<p class="muted">${e.noDrives}</p>`}<h4>${e.manualDrive}</h4><div class="form-grid"><label>${e.driveStart}<input type="datetime-local" .value=${this.manualOccurredAt} @input=${(_) => this.manualOccurredAt = _.currentTarget.value}></label><input aria-label=${e.startLocation} placeholder=${e.startLocation} .value=${this.manualStartLocation} @input=${(_) => this.manualStartLocation = _.currentTarget.value}><input aria-label=${e.endLocation} placeholder=${e.endLocation} .value=${this.manualEndLocation} @input=${(_) => this.manualEndLocation = _.currentTarget.value}><input aria-label=${e.distanceKm} type="number" min="0" step="0.1" inputmode="decimal" placeholder=${e.distanceKm} .value=${this.manualDistanceKm} @input=${(_) => this.manualDistanceKm = _.currentTarget.value}><input aria-label=${e.durationMinutes} type="number" min="0" step="1" placeholder=${e.durationMinutes} .value=${this.manualDurationMinutes} @input=${(_) => this.manualDurationMinutes = _.currentTarget.value}><button type="button" @click=${() => this.addManualDrive(u.id)} ?disabled=${this.manualSaving}>${this.manualSaving ? e.saving : e.createDrive}</button></div><h4>${e.expenses}</h4><div class="expense-form create-form"><input aria-label=${e.amount} type="number" min="0" step="0.01" inputmode="decimal" placeholder="EUR" .value=${this.amount} @input=${(_) => this.setExpenseAmount(_.currentTarget.value)}><select aria-label=${e.category} .value=${this.category} @change=${(_) => this.setExpenseCategory(_.currentTarget.value)}>${hi.map((_) => f`<option value=${_}>${hn(_, this.hass)}</option>`)}</select><button type="button" @click=${() => this.addExpense(u.id)}>${e.save}</button></div>${a.map((_) => this.renderExpense(_, e))}<p class="total"><strong>${e.total}: ${c}</strong></p></div>` : ""}</article>`) : f`<p class="muted">${e.noTrip}</p>`}</section></ha-card>`;
   }
   renderLegacyOld() {
-    const e = k(this.hass), r = this.snapshot?.trips ?? [];
-    return f`<ha-card><h2>${e.manager}</h2>${this.actionError || this.loadError ? f`<p class="error" role="alert">${this.actionError || this.loadError}</p>` : ""}<section><h3>${e.trips}</h3>${r.length ? r.map((a) => f`<article class="trip"><div class="row"><strong>${a.title}</strong><span class="muted">${a.destination || ""} · ${de(a.status, this.hass)} · ${Mt(a, this.hass) || e.period}</span></div><div class="actions compact-actions"><button type="button" class="secondary" @click=${() => this.startTripEdit(a)}>${e.edit}</button><button type="button" class="secondary" @click=${() => this.removeTrip(a.id)}>${this.confirmingTripId === a.id ? e.confirmDelete : e.remove}</button><button type="button" class="secondary" @click=${() => this.toggleTripDetails(a.id)}>${this.selected === a.id ? e.close : e.details}</button></div>${this.selected === a.id ? f`<div class="details"><h4>${e.assignedDrives}</h4>${(this.snapshot?.drives ?? []).map((o) => this.renderDrive(o, a.id, e))}<h4>${e.expenses}</h4>${(this.snapshot?.expenses ?? []).map((o) => this.renderExpense(o, e))}<p class="total"><strong>${e.total}: ${ft(this.snapshot?.expense_summary?.total_minor ?? 0, this.snapshot?.expense_summary?.currency ?? "EUR", this.hass)}</strong></p></div>` : ""}</article>`) : f`<p class="muted">${e.noTrip}</p>`}</section></ha-card>`;
+    const e = k(this.hass), s = this.snapshot?.trips ?? [];
+    return f`<ha-card><h2>${e.manager}</h2>${this.actionError || this.loadError ? f`<p class="error" role="alert">${this.actionError || this.loadError}</p>` : ""}<section><h3>${e.trips}</h3>${s.length ? s.map((a) => f`<article class="trip"><div class="row"><strong>${a.title}</strong><span class="muted">${a.destination || ""} · ${ce(a.status, this.hass)} · ${Mt(a, this.hass) || e.period}</span></div><div class="actions compact-actions"><button type="button" class="secondary" @click=${() => this.startTripEdit(a)}>${e.edit}</button><button type="button" class="secondary" @click=${() => this.removeTrip(a.id)}>${this.confirmingTripId === a.id ? e.confirmDelete : e.remove}</button><button type="button" class="secondary" @click=${() => this.toggleTripDetails(a.id)}>${this.selected === a.id ? e.close : e.details}</button></div>${this.selected === a.id ? f`<div class="details"><h4>${e.assignedDrives}</h4>${(this.snapshot?.drives ?? []).map((o) => this.renderDrive(o, a.id, e))}<h4>${e.expenses}</h4>${(this.snapshot?.expenses ?? []).map((o) => this.renderExpense(o, e))}<p class="total"><strong>${e.total}: ${ft(this.snapshot?.expense_summary?.total_minor ?? 0, this.snapshot?.expense_summary?.currency ?? "EUR", this.hass)}</strong></p></div>` : ""}</article>`) : f`<p class="muted">${e.noTrip}</p>`}</section></ha-card>`;
   }
   renderLegacy() {
     const e = k(this.hass);
@@ -2680,28 +2683,28 @@ function un() {
 function pn(h) {
   return h.length <= 8 ? "••••" : `${h.slice(0, 4)}…${h.slice(-4)}`;
 }
-function ms(h) {
+function mr(h) {
   return h?.connection ? h.connection.connected === !0 ? "available" : h.connection.connected === !1 ? "unavailable" : "unknown" : "unavailable";
 }
 function zl(h) {
-  const e = h, r = typeof e?.code == "string" ? e.code.replace(/[^a-zA-Z0-9_.-]/g, "_").slice(0, 80) : "promise_rejected", a = typeof e?.message == "string" ? e.message.replace(/bearer\s+[^\s]+/gi, "Bearer [maskiert]").replace(/(token|cookie|authorization|password)\s*[:=]\s*[^\s,;]+/gi, "$1=[maskiert]").slice(0, 240) : "Die Anfrage wurde abgelehnt.";
-  return { errorCode: r, errorMessage: a };
+  const e = h, s = typeof e?.code == "string" ? e.code.replace(/[^a-zA-Z0-9_.-]/g, "_").slice(0, 80) : "promise_rejected", a = typeof e?.message == "string" ? e.message.replace(/bearer\s+[^\s]+/gi, "Bearer [maskiert]").replace(/(token|cookie|authorization|password)\s*[:=]\s*[^\s,;]+/gi, "$1=[maskiert]").slice(0, 240) : "Die Anfrage wurde abgelehnt.";
+  return { errorCode: s, errorMessage: a };
 }
 function Ol(h, e) {
-  return new Promise((r, a) => {
+  return new Promise((s, a) => {
     const o = setTimeout(() => a(Object.assign(new Error("Zeitüberschreitung"), { code: "timeout" })), e);
     h.then((c) => {
-      clearTimeout(o), r(c);
+      clearTimeout(o), s(c);
     }, (c) => {
       clearTimeout(o), a(c);
     });
   });
 }
-async function fn(h, e, r, a) {
+async function fn(h, e, s, a) {
   const o = un();
   try {
     const c = await Ol(h.connection.sendMessagePromise(e), a);
-    return { ...r(c), durationMs: Math.round(un() - o), value: c };
+    return { ...s(c), durationMs: Math.round(un() - o), value: c };
   } catch (c) {
     return { state: "failed", durationMs: Math.round(un() - o), ...zl(c) };
   }
@@ -2711,20 +2714,20 @@ function Rl(h) {
 }
 function Nl(h) {
   const e = h?.vehicles;
-  return Array.isArray(e) && e.every((r) => r && typeof r == "object" && typeof r.vehicle_id == "string") ? { state: "success", structure: "ok", count: e.length } : { state: "failed", structure: "invalid", errorCode: "invalid_response", errorMessage: "Fahrzeugantwort hat eine ungültige Struktur." };
+  return Array.isArray(e) && e.every((s) => s && typeof s == "object" && typeof s.vehicle_id == "string") ? { state: "success", structure: "ok", count: e.length } : { state: "failed", structure: "invalid", errorCode: "invalid_response", errorMessage: "Fahrzeugantwort hat eine ungültige Struktur." };
 }
 function Bl(h) {
   const e = h;
   return Array.isArray(e?.trips) && Array.isArray(e?.drives) && Array.isArray(e?.stops) ? { state: "success", structure: "ok", count: e.trips.length, drivesCount: e.drives.length, stopsCount: e.stops.length } : { state: "failed", structure: "invalid", errorCode: "invalid_response", errorMessage: "Reisedatenantwort hat eine ungültige Struktur." };
 }
-async function Fl(h, e, r = Ml) {
+async function Fl(h, e, s = Ml) {
   const a = { state: "not_run", durationMs: null };
-  if (!h?.connection) return { version: "0.6.2", connectionBefore: "unavailable", connectionAfter: "unavailable", authentication: a, vehicles: a, trips: a, vehicleId: pn(e) };
-  const o = ms(h), c = await fn(h, { type: "auth/current_user" }, Rl, r), p = await fn(h, { type: "camper_travel_journal/list_vehicles" }, Nl, r), g = p.value?.vehicles?.filter((N) => typeof N.vehicle_id == "string") ?? [], u = g.length === 1 ? g[0].vehicle_id : void 0, T = await fn(h, { type: "camper_travel_journal/list", vehicle_id: u ?? e }, Bl, r), { value: y, ...S } = c, { value: P, ...A } = p, { value: w, ...$ } = T;
+  if (!h?.connection) return { version: "0.6.3", connectionBefore: "unavailable", connectionAfter: "unavailable", authentication: a, vehicles: a, trips: a, vehicleId: pn(e) };
+  const o = mr(h), c = await fn(h, { type: "auth/current_user" }, Rl, s), p = await fn(h, { type: "camper_travel_journal/list_vehicles" }, Nl, s), g = p.value?.vehicles?.filter((N) => typeof N.vehicle_id == "string") ?? [], u = g.length === 1 ? g[0].vehicle_id : void 0, T = await fn(h, { type: "camper_travel_journal/list", vehicle_id: u ?? e }, Bl, s), { value: b, ...S } = c, { value: P, ...A } = p, { value: w, ...$ } = T;
   return {
-    version: "0.6.2",
+    version: "0.6.3",
     connectionBefore: o,
-    connectionAfter: ms(h),
+    connectionAfter: mr(h),
     authentication: S,
     vehicles: A,
     trips: $,
@@ -2738,7 +2741,7 @@ function mn(h) {
 function gn(h) {
   return h.state === "success" ? "erfolgreich" : h.state === "failed" ? "fehlgeschlagen" : "nicht geprüft";
 }
-const gs = "01M4XW0KD3GQ0KASAYHQ29840P";
+const gr = "01M4XW0KD3GQ0KASAYHQ29840P";
 class Zl extends Ft {
   static styles = ht`
     :host { display: block; color: var(--primary-text-color); }
@@ -2759,7 +2762,7 @@ class Zl extends Ft {
   running = !1;
   error = "";
   manualCopy = !1;
-  config = { vehicle_id: gs };
+  config = { vehicle_id: gr };
   set hass(e) {
     this._hass = e, this.requestUpdate();
   }
@@ -2767,7 +2770,7 @@ class Zl extends Ft {
     return this._hass;
   }
   setConfig(e) {
-    this.config = { vehicle_id: e.vehicle_id || gs };
+    this.config = { vehicle_id: e.vehicle_id || gr };
   }
   async start() {
     if (!this._hass || this.running) {
@@ -2804,14 +2807,14 @@ class Zl extends Ft {
     if (this.shadowRoot?.querySelector(".migration-notice")) return;
     const e = this.shadowRoot?.querySelector("ha-card");
     if (!e) return;
-    const r = document.createElement("aside");
-    r.className = "migration-notice", r.setAttribute("role", "note");
+    const s = document.createElement("aside");
+    s.className = "migration-notice", s.setAttribute("role", "note");
     const a = document.createElement("strong");
     a.textContent = "IMPORTANT: THE LOVELACE CARDS HAVE CHANGED!";
     const o = document.createElement("p");
     o.textContent = "Use the central Camper Travel Journal card for new dashboards. This legacy card remains supported for compatibility.";
     const c = document.createElement("a");
-    c.href = "https://github.com/balronu/ha-camper-travel-journal/blob/main/README.md#migration", c.target = "_blank", c.rel = "noreferrer", c.textContent = "Migration guide", r.append(a, o, c), e.prepend(r);
+    c.href = "https://github.com/balronu/ha-camper-travel-journal/blob/main/README.md#migration", c.target = "_blank", c.rel = "noreferrer", c.textContent = "Migration guide", s.append(a, o, c), e.prepend(s);
   }
   render() {
     const e = this.report;
@@ -2833,16 +2836,16 @@ class Zl extends Ft {
 }
 typeof customElements < "u" && !customElements.get("camper-travel-journal-diagnostics-card") && customElements.define("camper-travel-journal-diagnostics-card", Zl);
 var Me = { exports: {} };
-var Ul = Me.exports, vs;
+var Ul = Me.exports, vr;
 function ql() {
-  return vs || (vs = 1, (function(h, e) {
-    (function(r, a) {
+  return vr || (vr = 1, (function(h, e) {
+    (function(s, a) {
       a(e);
-    })(Ul, (function(r) {
+    })(Ul, (function(s) {
       var a = "1.9.4";
       function o(t) {
-        var i, n, s, l;
-        for (n = 1, s = arguments.length; n < s; n++) {
+        var i, n, r, l;
+        for (n = 1, r = arguments.length; n < r; n++) {
           l = arguments[n];
           for (i in l)
             t[i] = l[i];
@@ -2860,9 +2863,9 @@ function ql() {
         var n = Array.prototype.slice;
         if (t.bind)
           return t.bind.apply(t, n.call(arguments, 1));
-        var s = n.call(arguments, 2);
+        var r = n.call(arguments, 2);
         return function() {
-          return t.apply(i, s.length ? s.concat(n.call(arguments)) : arguments);
+          return t.apply(i, r.length ? r.concat(n.call(arguments)) : arguments);
         };
       }
       var g = 0;
@@ -2870,18 +2873,18 @@ function ql() {
         return "_leaflet_id" in t || (t._leaflet_id = ++g), t._leaflet_id;
       }
       function _(t, i, n) {
-        var s, l, d, m;
+        var r, l, d, m;
         return m = function() {
-          s = !1, l && (d.apply(n, l), l = !1);
+          r = !1, l && (d.apply(n, l), l = !1);
         }, d = function() {
-          s ? l = arguments : (t.apply(n, arguments), setTimeout(m, i), s = !0);
+          r ? l = arguments : (t.apply(n, arguments), setTimeout(m, i), r = !0);
         }, d;
       }
       function T(t, i, n) {
-        var s = i[1], l = i[0], d = s - l;
-        return t === s && n ? t : ((t - l) % d + d) % d + l;
+        var r = i[1], l = i[0], d = r - l;
+        return t === r && n ? t : ((t - l) % d + d) % d + l;
       }
-      function y() {
+      function b() {
         return !1;
       }
       function S(t, i) {
@@ -2903,15 +2906,15 @@ function ql() {
         return t.options;
       }
       function $(t, i, n) {
-        var s = [];
+        var r = [];
         for (var l in t)
-          s.push(encodeURIComponent(n ? l.toUpperCase() : l) + "=" + encodeURIComponent(t[l]));
-        return (!i || i.indexOf("?") === -1 ? "?" : "&") + s.join("&");
+          r.push(encodeURIComponent(n ? l.toUpperCase() : l) + "=" + encodeURIComponent(t[l]));
+        return (!i || i.indexOf("?") === -1 ? "?" : "&") + r.join("&");
       }
       var N = /\{ *([\w_ -]+) *\}/g;
-      function bt(t, i) {
-        return t.replace(N, function(n, s) {
-          var l = i[s];
+      function yt(t, i) {
+        return t.replace(N, function(n, r) {
+          var l = i[r];
           if (l === void 0)
             throw new Error("No value provided for variable " + n);
           return typeof l == "function" && (l = l(i)), l;
@@ -2938,7 +2941,7 @@ function ql() {
       var Ti = window.requestAnimationFrame || ki("RequestAnimationFrame") || In, Cn = window.cancelAnimationFrame || ki("CancelAnimationFrame") || ki("CancelRequestAnimationFrame") || function(t) {
         window.clearTimeout(t);
       };
-      function rt(t, i, n) {
+      function st(t, i, n) {
         if (n && Ti === In)
           t.call(i);
         else
@@ -2947,7 +2950,7 @@ function ql() {
       function dt(t) {
         t && Cn.call(window, t);
       }
-      var qs = {
+      var qr = {
         __proto__: null,
         extend: o,
         create: c,
@@ -2958,19 +2961,19 @@ function ql() {
         stamp: u,
         throttle: _,
         wrapNum: T,
-        falseFn: y,
+        falseFn: b,
         formatNum: S,
         trim: P,
         splitWords: A,
         setOptions: w,
         getParamString: $,
-        template: bt,
+        template: yt,
         isArray: tt,
         indexOf: $i,
         emptyImageUrl: qe,
         requestFn: Ti,
         cancelFn: Cn,
-        requestAnimFrame: rt,
+        requestAnimFrame: st,
         cancelAnimFrame: dt
       };
       function St() {
@@ -2978,15 +2981,15 @@ function ql() {
       St.extend = function(t) {
         var i = function() {
           w(this), this.initialize && this.initialize.apply(this, arguments), this.callInitHooks();
-        }, n = i.__super__ = this.prototype, s = c(n);
-        s.constructor = i, i.prototype = s;
+        }, n = i.__super__ = this.prototype, r = c(n);
+        r.constructor = i, i.prototype = r;
         for (var l in this)
           Object.prototype.hasOwnProperty.call(this, l) && l !== "prototype" && l !== "__super__" && (i[l] = this[l]);
-        return t.statics && o(i, t.statics), t.includes && (Ws(t.includes), o.apply(null, [s].concat(t.includes))), o(s, t), delete s.statics, delete s.includes, s.options && (s.options = n.options ? c(n.options) : {}, o(s.options, t.options)), s._initHooks = [], s.callInitHooks = function() {
+        return t.statics && o(i, t.statics), t.includes && (Wr(t.includes), o.apply(null, [r].concat(t.includes))), o(r, t), delete r.statics, delete r.includes, r.options && (r.options = n.options ? c(n.options) : {}, o(r.options, t.options)), r._initHooks = [], r.callInitHooks = function() {
           if (!this._initHooksCalled) {
             n.callInitHooks && n.callInitHooks.call(this), this._initHooksCalled = !0;
-            for (var d = 0, m = s._initHooks.length; d < m; d++)
-              s._initHooks[d].call(this);
+            for (var d = 0, m = r._initHooks.length; d < m; d++)
+              r._initHooks[d].call(this);
           }
         }, i;
       }, St.include = function(t) {
@@ -3000,7 +3003,7 @@ function ql() {
         };
         return this.prototype._initHooks = this.prototype._initHooks || [], this.prototype._initHooks.push(n), this;
       };
-      function Ws(t) {
+      function Wr(t) {
         if (!(typeof L > "u" || !L || !L.Mixin)) {
           t = tt(t) ? t : [t];
           for (var i = 0; i < t.length; i++)
@@ -3017,8 +3020,8 @@ function ql() {
          */
         on: function(t, i, n) {
           if (typeof t == "object")
-            for (var s in t)
-              this._on(s, t[s], i);
+            for (var r in t)
+              this._on(r, t[r], i);
           else {
             t = A(t);
             for (var l = 0, d = t.length; l < d; l++)
@@ -3041,8 +3044,8 @@ function ql() {
           if (!arguments.length)
             delete this._events;
           else if (typeof t == "object")
-            for (var s in t)
-              this._off(s, t[s], i);
+            for (var r in t)
+              this._off(r, t[r], i);
           else {
             t = A(t);
             for (var l = arguments.length === 1, d = 0, m = t.length; d < m; d++)
@@ -3051,7 +3054,7 @@ function ql() {
           return this;
         },
         // attach listener (without syntactic sugar now)
-        _on: function(t, i, n, s) {
+        _on: function(t, i, n, r) {
           if (typeof i != "function") {
             console.warn("wrong listener type: " + typeof i);
             return;
@@ -3059,16 +3062,16 @@ function ql() {
           if (this._listens(t, i, n) === !1) {
             n === this && (n = void 0);
             var l = { fn: i, ctx: n };
-            s && (l.once = !0), this._events = this._events || {}, this._events[t] = this._events[t] || [], this._events[t].push(l);
+            r && (l.once = !0), this._events = this._events || {}, this._events[t] = this._events[t] || [], this._events[t].push(l);
           }
         },
         _off: function(t, i, n) {
-          var s, l, d;
-          if (this._events && (s = this._events[t], !!s)) {
+          var r, l, d;
+          if (this._events && (r = this._events[t], !!r)) {
             if (arguments.length === 1) {
               if (this._firingCount)
-                for (l = 0, d = s.length; l < d; l++)
-                  s[l].fn = y;
+                for (l = 0, d = r.length; l < d; l++)
+                  r[l].fn = b;
               delete this._events[t];
               return;
             }
@@ -3078,8 +3081,8 @@ function ql() {
             }
             var m = this._listens(t, i, n);
             if (m !== !1) {
-              var v = s[m];
-              this._firingCount && (v.fn = y, this._events[t] = s = s.slice()), s.splice(m, 1);
+              var v = r[m];
+              this._firingCount && (v.fn = b, this._events[t] = r = r.slice()), r.splice(m, 1);
             }
           }
         },
@@ -3090,7 +3093,7 @@ function ql() {
         fire: function(t, i, n) {
           if (!this.listens(t, n))
             return this;
-          var s = o({}, i, {
+          var r = o({}, i, {
             type: t,
             target: this,
             sourceTarget: i && i.sourceTarget || this
@@ -3100,28 +3103,28 @@ function ql() {
             if (l) {
               this._firingCount = this._firingCount + 1 || 1;
               for (var d = 0, m = l.length; d < m; d++) {
-                var v = l[d], b = v.fn;
-                v.once && this.off(t, b, v.ctx), b.call(v.ctx || this, s);
+                var v = l[d], y = v.fn;
+                v.once && this.off(t, y, v.ctx), y.call(v.ctx || this, r);
               }
               this._firingCount--;
             }
           }
-          return n && this._propagateEvent(s), this;
+          return n && this._propagateEvent(r), this;
         },
         // @method listens(type: String, propagate?: Boolean): Boolean
         // @method listens(type: String, fn: Function, context?: Object, propagate?: Boolean): Boolean
         // Returns `true` if a particular event type has any listeners attached to it.
         // The verification can optionally be propagated, it will return `true` if parents have the listener attached to it.
-        listens: function(t, i, n, s) {
+        listens: function(t, i, n, r) {
           typeof t != "string" && console.warn('"string" type argument expected');
           var l = i;
-          typeof i != "function" && (s = !!i, l = void 0, n = void 0);
+          typeof i != "function" && (r = !!i, l = void 0, n = void 0);
           var d = this._events && this._events[t];
           if (d && d.length && this._listens(t, l, n) !== !1)
             return !0;
-          if (s) {
+          if (r) {
             for (var m in this._eventParents)
-              if (this._eventParents[m].listens(t, i, n, s))
+              if (this._eventParents[m].listens(t, i, n, r))
                 return !0;
           }
           return !1;
@@ -3130,12 +3133,12 @@ function ql() {
         _listens: function(t, i, n) {
           if (!this._events)
             return !1;
-          var s = this._events[t] || [];
+          var r = this._events[t] || [];
           if (!i)
-            return !!s.length;
+            return !!r.length;
           n === this && (n = void 0);
-          for (var l = 0, d = s.length; l < d; l++)
-            if (s[l].fn === i && s[l].ctx === n)
+          for (var l = 0, d = r.length; l < d; l++)
+            if (r[l].fn === i && r[l].ctx === n)
               return l;
           return !1;
         },
@@ -3143,8 +3146,8 @@ function ql() {
         // Behaves as [`on(…)`](#evented-on), except the listener will only get fired once and then removed.
         once: function(t, i, n) {
           if (typeof t == "object")
-            for (var s in t)
-              this._on(s, t[s], i, !0);
+            for (var r in t)
+              this._on(r, t[r], i, !0);
           else {
             t = A(t);
             for (var l = 0, d = t.length; l < d; l++)
@@ -3171,7 +3174,7 @@ function ql() {
         }
       };
       lt.addEventListener = lt.on, lt.removeEventListener = lt.clearAllEventListeners = lt.off, lt.addOneTimeEventListener = lt.once, lt.fireEvent = lt.fire, lt.hasEventListeners = lt.listens;
-      var me = St.extend(lt);
+      var ge = St.extend(lt);
       function z(t, i, n) {
         this.x = n ? Math.round(t) : t, this.y = n ? Math.round(i) : i;
       }
@@ -3290,8 +3293,8 @@ function ql() {
       }
       function G(t, i) {
         if (t)
-          for (var n = i ? [t, i] : t, s = 0, l = n.length; s < l; s++)
-            this.extend(n[s]);
+          for (var n = i ? [t, i] : t, r = 0, l = n.length; r < l; r++)
+            this.extend(n[r]);
       }
       G.prototype = {
         // @method extend(point: Point): this
@@ -3305,7 +3308,7 @@ function ql() {
             return this;
           if (t instanceof z || typeof t[0] == "number" || "x" in t)
             i = n = M(t);
-          else if (t = st(t), i = t.min, n = t.max, !i || !n)
+          else if (t = rt(t), i = t.min, n = t.max, !i || !n)
             return this;
           return !this.min && !this.max ? (this.min = i.clone(), this.max = n.clone()) : (this.min.x = Math.min(i.x, this.min.x), this.max.x = Math.max(n.x, this.max.x), this.min.y = Math.min(i.y, this.min.y), this.max.y = Math.max(n.y, this.max.y)), this;
         },
@@ -3350,22 +3353,22 @@ function ql() {
         // Returns `true` if the rectangle contains the given point.
         contains: function(t) {
           var i, n;
-          return typeof t[0] == "number" || t instanceof z ? t = M(t) : t = st(t), t instanceof G ? (i = t.min, n = t.max) : i = n = t, i.x >= this.min.x && n.x <= this.max.x && i.y >= this.min.y && n.y <= this.max.y;
+          return typeof t[0] == "number" || t instanceof z ? t = M(t) : t = rt(t), t instanceof G ? (i = t.min, n = t.max) : i = n = t, i.x >= this.min.x && n.x <= this.max.x && i.y >= this.min.y && n.y <= this.max.y;
         },
         // @method intersects(otherBounds: Bounds): Boolean
         // Returns `true` if the rectangle intersects the given bounds. Two bounds
         // intersect if they have at least one point in common.
         intersects: function(t) {
-          t = st(t);
-          var i = this.min, n = this.max, s = t.min, l = t.max, d = l.x >= i.x && s.x <= n.x, m = l.y >= i.y && s.y <= n.y;
+          t = rt(t);
+          var i = this.min, n = this.max, r = t.min, l = t.max, d = l.x >= i.x && r.x <= n.x, m = l.y >= i.y && r.y <= n.y;
           return d && m;
         },
         // @method overlaps(otherBounds: Bounds): Boolean
         // Returns `true` if the rectangle overlaps the given bounds. Two bounds
         // overlap if their intersection is an area.
         overlaps: function(t) {
-          t = st(t);
-          var i = this.min, n = this.max, s = t.min, l = t.max, d = l.x > i.x && s.x < n.x, m = l.y > i.y && s.y < n.y;
+          t = rt(t);
+          var i = this.min, n = this.max, r = t.min, l = t.max, d = l.x > i.x && r.x < n.x, m = l.y > i.y && r.y < n.y;
           return d && m;
         },
         // @method isValid(): Boolean
@@ -3378,25 +3381,25 @@ function ql() {
         // For example, a ratio of 0.5 extends the bounds by 50% in each direction.
         // Negative values will retract the bounds.
         pad: function(t) {
-          var i = this.min, n = this.max, s = Math.abs(i.x - n.x) * t, l = Math.abs(i.y - n.y) * t;
-          return st(
-            M(i.x - s, i.y - l),
-            M(n.x + s, n.y + l)
+          var i = this.min, n = this.max, r = Math.abs(i.x - n.x) * t, l = Math.abs(i.y - n.y) * t;
+          return rt(
+            M(i.x - r, i.y - l),
+            M(n.x + r, n.y + l)
           );
         },
         // @method equals(otherBounds: Bounds): Boolean
         // Returns `true` if the rectangle is equivalent to the given bounds.
         equals: function(t) {
-          return t ? (t = st(t), this.min.equals(t.getTopLeft()) && this.max.equals(t.getBottomRight())) : !1;
+          return t ? (t = rt(t), this.min.equals(t.getTopLeft()) && this.max.equals(t.getBottomRight())) : !1;
         }
       };
-      function st(t, i) {
+      function rt(t, i) {
         return !t || t instanceof G ? t : new G(t, i);
       }
       function at(t, i) {
         if (t)
-          for (var n = i ? [t, i] : t, s = 0, l = n.length; s < l; s++)
-            this.extend(n[s]);
+          for (var n = i ? [t, i] : t, r = 0, l = n.length; r < l; r++)
+            this.extend(n[r]);
       }
       at.prototype = {
         // @method extend(latlng: LatLng): this
@@ -3405,25 +3408,25 @@ function ql() {
         // @method extend(otherBounds: LatLngBounds): this
         // Extend the bounds to contain the given bounds
         extend: function(t) {
-          var i = this._southWest, n = this._northEast, s, l;
+          var i = this._southWest, n = this._northEast, r, l;
           if (t instanceof j)
-            s = t, l = t;
+            r = t, l = t;
           else if (t instanceof at) {
-            if (s = t._southWest, l = t._northEast, !s || !l)
+            if (r = t._southWest, l = t._northEast, !r || !l)
               return this;
           } else
             return t ? this.extend(Z(t) || J(t)) : this;
-          return !i && !n ? (this._southWest = new j(s.lat, s.lng), this._northEast = new j(l.lat, l.lng)) : (i.lat = Math.min(s.lat, i.lat), i.lng = Math.min(s.lng, i.lng), n.lat = Math.max(l.lat, n.lat), n.lng = Math.max(l.lng, n.lng)), this;
+          return !i && !n ? (this._southWest = new j(r.lat, r.lng), this._northEast = new j(l.lat, l.lng)) : (i.lat = Math.min(r.lat, i.lat), i.lng = Math.min(r.lng, i.lng), n.lat = Math.max(l.lat, n.lat), n.lng = Math.max(l.lng, n.lng)), this;
         },
         // @method pad(bufferRatio: Number): LatLngBounds
         // Returns bounds created by extending or retracting the current bounds by a given ratio in each direction.
         // For example, a ratio of 0.5 extends the bounds by 50% in each direction.
         // Negative values will retract the bounds.
         pad: function(t) {
-          var i = this._southWest, n = this._northEast, s = Math.abs(i.lat - n.lat) * t, l = Math.abs(i.lng - n.lng) * t;
+          var i = this._southWest, n = this._northEast, r = Math.abs(i.lat - n.lat) * t, l = Math.abs(i.lng - n.lng) * t;
           return new at(
-            new j(i.lat - s, i.lng - l),
-            new j(n.lat + s, n.lng + l)
+            new j(i.lat - r, i.lng - l),
+            new j(n.lat + r, n.lng + l)
           );
         },
         // @method getCenter(): LatLng
@@ -3481,21 +3484,21 @@ function ql() {
         // Returns `true` if the rectangle contains the given point.
         contains: function(t) {
           typeof t[0] == "number" || t instanceof j || "lat" in t ? t = Z(t) : t = J(t);
-          var i = this._southWest, n = this._northEast, s, l;
-          return t instanceof at ? (s = t.getSouthWest(), l = t.getNorthEast()) : s = l = t, s.lat >= i.lat && l.lat <= n.lat && s.lng >= i.lng && l.lng <= n.lng;
+          var i = this._southWest, n = this._northEast, r, l;
+          return t instanceof at ? (r = t.getSouthWest(), l = t.getNorthEast()) : r = l = t, r.lat >= i.lat && l.lat <= n.lat && r.lng >= i.lng && l.lng <= n.lng;
         },
         // @method intersects(otherBounds: LatLngBounds): Boolean
         // Returns `true` if the rectangle intersects the given bounds. Two bounds intersect if they have at least one point in common.
         intersects: function(t) {
           t = J(t);
-          var i = this._southWest, n = this._northEast, s = t.getSouthWest(), l = t.getNorthEast(), d = l.lat >= i.lat && s.lat <= n.lat, m = l.lng >= i.lng && s.lng <= n.lng;
+          var i = this._southWest, n = this._northEast, r = t.getSouthWest(), l = t.getNorthEast(), d = l.lat >= i.lat && r.lat <= n.lat, m = l.lng >= i.lng && r.lng <= n.lng;
           return d && m;
         },
         // @method overlaps(otherBounds: LatLngBounds): Boolean
         // Returns `true` if the rectangle overlaps the given bounds. Two bounds overlap if their intersection is an area.
         overlaps: function(t) {
           t = J(t);
-          var i = this._southWest, n = this._northEast, s = t.getSouthWest(), l = t.getNorthEast(), d = l.lat > i.lat && s.lat < n.lat, m = l.lng > i.lng && s.lng < n.lng;
+          var i = this._southWest, n = this._northEast, r = t.getSouthWest(), l = t.getNorthEast(), d = l.lat > i.lat && r.lat < n.lat, m = l.lng > i.lng && r.lng < n.lng;
           return d && m;
         },
         // @method toBBoxString(): String
@@ -3570,15 +3573,15 @@ function ql() {
         // @method latLngToPoint(latlng: LatLng, zoom: Number): Point
         // Projects geographical coordinates into pixel coordinates for a given zoom.
         latLngToPoint: function(t, i) {
-          var n = this.projection.project(t), s = this.scale(i);
-          return this.transformation._transform(n, s);
+          var n = this.projection.project(t), r = this.scale(i);
+          return this.transformation._transform(n, r);
         },
         // @method pointToLatLng(point: Point, zoom: Number): LatLng
         // The inverse of `latLngToPoint`. Projects pixel coordinates on a given
         // zoom into geographical coordinates.
         pointToLatLng: function(t, i) {
-          var n = this.scale(i), s = this.transformation.untransform(t, n);
-          return this.projection.unproject(s);
+          var n = this.scale(i), r = this.transformation.untransform(t, n);
+          return this.projection.unproject(r);
         },
         // @method project(latlng: LatLng): Point
         // Projects geographical coordinates into coordinates in units accepted for
@@ -3610,8 +3613,8 @@ function ql() {
         getProjectedBounds: function(t) {
           if (this.infinite)
             return null;
-          var i = this.projection.bounds, n = this.scale(t), s = this.transformation.transform(i.min, n), l = this.transformation.transform(i.max, n);
-          return new G(s, l);
+          var i = this.projection.bounds, n = this.scale(t), r = this.transformation.transform(i.min, n), l = this.transformation.transform(i.max, n);
+          return new G(r, l);
         },
         // @method distance(latlng1: LatLng, latlng2: LatLng): Number
         // Returns the distance between two geographical coordinates.
@@ -3634,19 +3637,19 @@ function ql() {
         // Returns a `LatLng` where lat and lng has been wrapped according to the
         // CRS's `wrapLat` and `wrapLng` properties, if they are outside the CRS's bounds.
         wrapLatLng: function(t) {
-          var i = this.wrapLng ? T(t.lng, this.wrapLng, !0) : t.lng, n = this.wrapLat ? T(t.lat, this.wrapLat, !0) : t.lat, s = t.alt;
-          return new j(n, i, s);
+          var i = this.wrapLng ? T(t.lng, this.wrapLng, !0) : t.lng, n = this.wrapLat ? T(t.lat, this.wrapLat, !0) : t.lat, r = t.alt;
+          return new j(n, i, r);
         },
         // @method wrapLatLngBounds(bounds: LatLngBounds): LatLngBounds
         // Returns a `LatLngBounds` with the same size as the given one, ensuring
         // that its center is within the CRS's bounds.
         // Only accepts actual `L.LatLngBounds` instances, not arrays.
         wrapLatLngBounds: function(t) {
-          var i = t.getCenter(), n = this.wrapLatLng(i), s = i.lat - n.lat, l = i.lng - n.lng;
-          if (s === 0 && l === 0)
+          var i = t.getCenter(), n = this.wrapLatLng(i), r = i.lat - n.lat, l = i.lng - n.lng;
+          if (r === 0 && l === 0)
             return t;
-          var d = t.getSouthWest(), m = t.getNorthEast(), v = new j(d.lat - s, d.lng - l), b = new j(m.lat - s, m.lng - l);
-          return new at(v, b);
+          var d = t.getSouthWest(), m = t.getNorthEast(), v = new j(d.lat - r, d.lng - l), y = new j(m.lat - r, m.lng - l);
+          return new at(v, y);
         }
       }, Ot = o({}, Pt, {
         wrapLng: [-180, 180],
@@ -3656,14 +3659,14 @@ function ql() {
         R: 6371e3,
         // distance between two geographical points using spherical law of cosines approximation
         distance: function(t, i) {
-          var n = Math.PI / 180, s = t.lat * n, l = i.lat * n, d = Math.sin((i.lat - t.lat) * n / 2), m = Math.sin((i.lng - t.lng) * n / 2), v = d * d + Math.cos(s) * Math.cos(l) * m * m, b = 2 * Math.atan2(Math.sqrt(v), Math.sqrt(1 - v));
-          return this.R * b;
+          var n = Math.PI / 180, r = t.lat * n, l = i.lat * n, d = Math.sin((i.lat - t.lat) * n / 2), m = Math.sin((i.lng - t.lng) * n / 2), v = d * d + Math.cos(r) * Math.cos(l) * m * m, y = 2 * Math.atan2(Math.sqrt(v), Math.sqrt(1 - v));
+          return this.R * y;
         }
       }), Mn = 6378137, Ei = {
         R: Mn,
         MAX_LATITUDE: 85.0511287798,
         project: function(t) {
-          var i = Math.PI / 180, n = this.MAX_LATITUDE, s = Math.max(Math.min(n, t.lat), -n), l = Math.sin(s * i);
+          var i = Math.PI / 180, n = this.MAX_LATITUDE, r = Math.max(Math.min(n, t.lat), -n), l = Math.sin(r * i);
           return new z(
             this.R * t.lng * i,
             this.R * Math.log((1 + l) / (1 - l)) / 2
@@ -3681,12 +3684,12 @@ function ql() {
           return new G([-t, -t], [t, t]);
         })()
       };
-      function Si(t, i, n, s) {
+      function Si(t, i, n, r) {
         if (tt(t)) {
           this._a = t[0], this._b = t[1], this._c = t[2], this._d = t[3];
           return;
         }
-        this._a = t, this._b = i, this._c = n, this._d = s;
+        this._a = t, this._b = i, this._c = n, this._d = r;
       }
       Si.prototype = {
         // @method transform(point: Point, scale?: Number): Point
@@ -3709,32 +3712,32 @@ function ql() {
           );
         }
       };
-      function ge(t, i, n, s) {
-        return new Si(t, i, n, s);
+      function ve(t, i, n, r) {
+        return new Si(t, i, n, r);
       }
       var Pi = o({}, Ot, {
         code: "EPSG:3857",
         projection: Ei,
         transformation: (function() {
           var t = 0.5 / (Math.PI * Ei.R);
-          return ge(t, 0.5, -t, 0.5);
+          return ve(t, 0.5, -t, 0.5);
         })()
-      }), js = o({}, Pi, {
+      }), jr = o({}, Pi, {
         code: "EPSG:900913"
       });
       function zn(t) {
         return document.createElementNS("http://www.w3.org/2000/svg", t);
       }
       function On(t, i) {
-        var n = "", s, l, d, m, v, b;
-        for (s = 0, d = t.length; s < d; s++) {
-          for (v = t[s], l = 0, m = v.length; l < m; l++)
-            b = v[l], n += (l ? "L" : "M") + b.x + " " + b.y;
+        var n = "", r, l, d, m, v, y;
+        for (r = 0, d = t.length; r < d; r++) {
+          for (v = t[r], l = 0, m = v.length; l < m; l++)
+            y = v[l], n += (l ? "L" : "M") + y.x + " " + y.y;
           n += i ? D.svg ? "z" : "x" : "";
         }
         return n || "M0 0";
       }
-      var Di = document.documentElement.style, We = "ActiveXObject" in window, Hs = We && !document.addEventListener, Rn = "msLaunchUri" in navigator && !("documentMode" in document), Ai = yt("webkit"), Nn = yt("android"), Bn = yt("android 2") || yt("android 3"), Gs = parseInt(/WebKit\/([0-9]+)|$/.exec(navigator.userAgent)[1], 10), Vs = Nn && yt("Google") && Gs < 537 && !("AudioNode" in window), Ii = !!window.opera, Fn = !Rn && yt("chrome"), Zn = yt("gecko") && !Ai && !Ii && !We, Ks = !Fn && yt("safari"), Un = yt("phantom"), qn = "OTransition" in Di, Ys = navigator.platform.indexOf("Win") === 0, Wn = We && "transition" in Di, Ci = "WebKitCSSMatrix" in window && "m11" in new window.WebKitCSSMatrix() && !Bn, jn = "MozPerspective" in Di, Js = !window.L_DISABLE_3D && (Wn || Ci || jn) && !qn && !Un, ve = typeof orientation < "u" || yt("mobile"), Xs = ve && Ai, Qs = ve && Ci, Hn = !window.PointerEvent && window.MSPointerEvent, Gn = !!(window.PointerEvent || Hn), Vn = "ontouchstart" in window || !!window.TouchEvent, ta = !window.L_NO_TOUCH && (Vn || Gn), ea = ve && Ii, ia = ve && Zn, na = (window.devicePixelRatio || window.screen.deviceXDPI / window.screen.logicalXDPI) > 1, ra = (function() {
+      var Di = document.documentElement.style, We = "ActiveXObject" in window, Hr = We && !document.addEventListener, Rn = "msLaunchUri" in navigator && !("documentMode" in document), Ai = bt("webkit"), Nn = bt("android"), Bn = bt("android 2") || bt("android 3"), Gr = parseInt(/WebKit\/([0-9]+)|$/.exec(navigator.userAgent)[1], 10), Vr = Nn && bt("Google") && Gr < 537 && !("AudioNode" in window), Ii = !!window.opera, Fn = !Rn && bt("chrome"), Zn = bt("gecko") && !Ai && !Ii && !We, Kr = !Fn && bt("safari"), Un = bt("phantom"), qn = "OTransition" in Di, Yr = navigator.platform.indexOf("Win") === 0, Wn = We && "transition" in Di, Ci = "WebKitCSSMatrix" in window && "m11" in new window.WebKitCSSMatrix() && !Bn, jn = "MozPerspective" in Di, Jr = !window.L_DISABLE_3D && (Wn || Ci || jn) && !qn && !Un, _e = typeof orientation < "u" || bt("mobile"), Xr = _e && Ai, Qr = _e && Ci, Hn = !window.PointerEvent && window.MSPointerEvent, Gn = !!(window.PointerEvent || Hn), Vn = "ontouchstart" in window || !!window.TouchEvent, ta = !window.L_NO_TOUCH && (Vn || Gn), ea = _e && Ii, ia = _e && Zn, na = (window.devicePixelRatio || window.screen.deviceXDPI / window.screen.logicalXDPI) > 1, sa = (function() {
         var t = !1;
         try {
           var i = Object.defineProperty({}, "passive", {
@@ -3742,11 +3745,11 @@ function ql() {
               t = !0;
             }
           });
-          window.addEventListener("testPassiveEventSupport", y, i), window.removeEventListener("testPassiveEventSupport", y, i);
+          window.addEventListener("testPassiveEventSupport", b, i), window.removeEventListener("testPassiveEventSupport", b, i);
         } catch {
         }
         return t;
-      })(), sa = (function() {
+      })(), ra = (function() {
         return !!document.createElement("canvas").getContext;
       })(), Li = !!(document.createElementNS && zn("svg").createSVGRect), aa = !!Li && (function() {
         var t = document.createElement("div");
@@ -3761,31 +3764,31 @@ function ql() {
           return !1;
         }
       })(), la = navigator.platform.indexOf("Mac") === 0, ha = navigator.platform.indexOf("Linux") === 0;
-      function yt(t) {
+      function bt(t) {
         return navigator.userAgent.toLowerCase().indexOf(t) >= 0;
       }
       var D = {
         ie: We,
-        ielt9: Hs,
+        ielt9: Hr,
         edge: Rn,
         webkit: Ai,
         android: Nn,
         android23: Bn,
-        androidStock: Vs,
+        androidStock: Vr,
         opera: Ii,
         chrome: Fn,
         gecko: Zn,
-        safari: Ks,
+        safari: Kr,
         phantom: Un,
         opera12: qn,
-        win: Ys,
+        win: Yr,
         ie3d: Wn,
         webkit3d: Ci,
         gecko3d: jn,
-        any3d: Js,
-        mobile: ve,
-        mobileWebkit: Xs,
-        mobileWebkit3d: Qs,
+        any3d: Jr,
+        mobile: _e,
+        mobileWebkit: Xr,
+        mobileWebkit3d: Qr,
         msPointer: Hn,
         pointer: Gn,
         touch: ta,
@@ -3793,8 +3796,8 @@ function ql() {
         mobileOpera: ea,
         mobileGecko: ia,
         retina: na,
-        passiveEvents: ra,
-        canvas: sa,
+        passiveEvents: sa,
+        canvas: ra,
         svg: Li,
         vml: oa,
         inlineSvg: aa,
@@ -3810,9 +3813,9 @@ function ql() {
         touchmove: je,
         touchend: je,
         touchcancel: je
-      }, Qt = {}, tr = !1;
+      }, Qt = {}, ts = !1;
       function da(t, i, n) {
-        return i === "touchstart" && fa(), Qn[i] ? (n = Qn[i].bind(this, n), t.addEventListener(Mi[i], n, !1), n) : (console.warn("wrong event specified:", i), y);
+        return i === "touchstart" && fa(), Qn[i] ? (n = Qn[i].bind(this, n), t.addEventListener(Mi[i], n, !1), n) : (console.warn("wrong event specified:", i), b);
       }
       function ca(t, i, n) {
         if (!Mi[i]) {
@@ -3827,11 +3830,11 @@ function ql() {
       function pa(t) {
         Qt[t.pointerId] && (Qt[t.pointerId] = t);
       }
-      function er(t) {
+      function es(t) {
         delete Qt[t.pointerId];
       }
       function fa() {
-        tr || (document.addEventListener(Kn, ua, !0), document.addEventListener(Yn, pa, !0), document.addEventListener(Jn, er, !0), document.addEventListener(Xn, er, !0), tr = !0);
+        ts || (document.addEventListener(Kn, ua, !0), document.addEventListener(Yn, pa, !0), document.addEventListener(Jn, es, !0), document.addEventListener(Xn, es, !0), ts = !0);
       }
       function je(t, i) {
         if (i.pointerType !== (i.MSPOINTER_TYPE_MOUSE || "mouse")) {
@@ -3845,29 +3848,29 @@ function ql() {
         i.MSPOINTER_TYPE_TOUCH && i.pointerType === i.MSPOINTER_TYPE_TOUCH && it(i), je(t, i);
       }
       function ga(t) {
-        var i = {}, n, s;
-        for (s in t)
-          n = t[s], i[s] = n && n.bind ? n.bind(t) : n;
+        var i = {}, n, r;
+        for (r in t)
+          n = t[r], i[r] = n && n.bind ? n.bind(t) : n;
         return t = i, i.type = "dblclick", i.detail = 2, i.isTrusted = !1, i._simulated = !0, i;
       }
       var va = 200;
       function _a(t, i) {
         t.addEventListener("dblclick", i);
-        var n = 0, s;
+        var n = 0, r;
         function l(d) {
           if (d.detail !== 1) {
-            s = d.detail;
+            r = d.detail;
             return;
           }
           if (!(d.pointerType === "mouse" || d.sourceCapabilities && !d.sourceCapabilities.firesTouchEvents)) {
-            var m = ar(d);
-            if (!(m.some(function(b) {
-              return b instanceof HTMLLabelElement && b.attributes.for;
-            }) && !m.some(function(b) {
-              return b instanceof HTMLInputElement || b instanceof HTMLSelectElement;
+            var m = as(d);
+            if (!(m.some(function(y) {
+              return y instanceof HTMLLabelElement && y.attributes.for;
+            }) && !m.some(function(y) {
+              return y instanceof HTMLInputElement || y instanceof HTMLSelectElement;
             }))) {
               var v = Date.now();
-              v - n <= va ? (s++, s === 2 && i(ga(d))) : s = 1, n = v;
+              v - n <= va ? (r++, r === 2 && i(ga(d))) : r = 1, n = v;
             }
           }
         }
@@ -3876,28 +3879,28 @@ function ql() {
           simDblclick: l
         };
       }
-      function ba(t, i) {
+      function ya(t, i) {
         t.removeEventListener("dblclick", i.dblclick), t.removeEventListener("click", i.simDblclick);
       }
       var zi = Ve(
         ["transform", "webkitTransform", "OTransform", "MozTransform", "msTransform"]
-      ), _e = Ve(
+      ), ye = Ve(
         ["webkitTransition", "transition", "OTransition", "MozTransition", "msTransition"]
-      ), ir = _e === "webkitTransition" || _e === "OTransition" ? _e + "End" : "transitionend";
-      function nr(t) {
+      ), is = ye === "webkitTransition" || ye === "OTransition" ? ye + "End" : "transitionend";
+      function ns(t) {
         return typeof t == "string" ? document.getElementById(t) : t;
       }
       function be(t, i) {
         var n = t.style[i] || t.currentStyle && t.currentStyle[i];
         if ((!n || n === "auto") && document.defaultView) {
-          var s = document.defaultView.getComputedStyle(t, null);
-          n = s ? s[i] : null;
+          var r = document.defaultView.getComputedStyle(t, null);
+          n = r ? r[i] : null;
         }
         return n === "auto" ? null : n;
       }
       function q(t, i, n) {
-        var s = document.createElement(t);
-        return s.className = i || "", n && n.appendChild(s), s;
+        var r = document.createElement(t);
+        return r.className = i || "", n && n.appendChild(r), r;
       }
       function V(t) {
         var i = t.parentNode;
@@ -3923,8 +3926,8 @@ function ql() {
       }
       function B(t, i) {
         if (t.classList !== void 0)
-          for (var n = A(i), s = 0, l = n.length; s < l; s++)
-            t.classList.add(n[s]);
+          for (var n = A(i), r = 0, l = n.length; r < l; r++)
+            t.classList.add(n[r]);
         else if (!Oi(t, i)) {
           var d = Ge(t);
           Ri(t, (d ? d + " " : "") + i);
@@ -3940,17 +3943,17 @@ function ql() {
         return t.correspondingElement && (t = t.correspondingElement), t.className.baseVal === void 0 ? t.className : t.className.baseVal;
       }
       function ct(t, i) {
-        "opacity" in t.style ? t.style.opacity = i : "filter" in t.style && ya(t, i);
+        "opacity" in t.style ? t.style.opacity = i : "filter" in t.style && ba(t, i);
       }
-      function ya(t, i) {
-        var n = !1, s = "DXImageTransform.Microsoft.Alpha";
+      function ba(t, i) {
+        var n = !1, r = "DXImageTransform.Microsoft.Alpha";
         try {
-          n = t.filters.item(s);
+          n = t.filters.item(r);
         } catch {
           if (i === 1)
             return;
         }
-        i = Math.round(i * 100), n ? (n.Enabled = i !== 100, n.Opacity = i) : t.style.filter += " progid:" + s + "(opacity=" + i + ")";
+        i = Math.round(i * 100), n ? (n.Enabled = i !== 100, n.Opacity = i) : t.style.filter += " progid:" + r + "(opacity=" + i + ")";
       }
       function Ve(t) {
         for (var i = document.documentElement.style, n = 0; n < t.length; n++)
@@ -3959,8 +3962,8 @@ function ql() {
         return !1;
       }
       function qt(t, i, n) {
-        var s = i || new z(0, 0);
-        t.style[zi] = (D.ie3d ? "translate(" + s.x + "px," + s.y + "px)" : "translate3d(" + s.x + "px," + s.y + "px,0)") + (n ? " scale(" + n + ")" : "");
+        var r = i || new z(0, 0);
+        t.style[zi] = (D.ie3d ? "translate(" + r.x + "px," + r.y + "px)" : "translate3d(" + r.x + "px," + r.y + "px,0)") + (n ? " scale(" + n + ")" : "");
       }
       function X(t, i) {
         t._leaflet_pos = i, D.any3d ? qt(t, i) : (t.style.left = i.x + "px", t.style.top = i.y + "px");
@@ -3968,24 +3971,24 @@ function ql() {
       function Wt(t) {
         return t._leaflet_pos || new z(0, 0);
       }
-      var ye, xe, Ni;
+      var xe, we, Ni;
       if ("onselectstart" in document)
-        ye = function() {
+        xe = function() {
           O(window, "selectstart", it);
-        }, xe = function() {
+        }, we = function() {
           H(window, "selectstart", it);
         };
       else {
-        var we = Ve(
+        var $e = Ve(
           ["userSelect", "WebkitUserSelect", "OUserSelect", "MozUserSelect", "msUserSelect"]
         );
-        ye = function() {
-          if (we) {
+        xe = function() {
+          if ($e) {
             var t = document.documentElement.style;
-            Ni = t[we], t[we] = "none";
+            Ni = t[$e], t[$e] = "none";
           }
-        }, xe = function() {
-          we && (document.documentElement.style[we] = Ni, Ni = void 0);
+        }, we = function() {
+          $e && (document.documentElement.style[$e] = Ni, Ni = void 0);
         };
       }
       function Bi() {
@@ -4003,7 +4006,7 @@ function ql() {
       function Ye() {
         Ke && (Ke.style.outlineStyle = Zi, Ke = void 0, Zi = void 0, H(window, "keydown", Ye));
       }
-      function rr(t) {
+      function ss(t) {
         do
           t = t.parentNode;
         while ((!t.offsetWidth || !t.offsetHeight) && t !== document.body);
@@ -4020,9 +4023,9 @@ function ql() {
       var xa = {
         __proto__: null,
         TRANSFORM: zi,
-        TRANSITION: _e,
-        TRANSITION_END: ir,
-        get: nr,
+        TRANSITION: ye,
+        TRANSITION_END: is,
+        get: ns,
         getStyle: be,
         create: q,
         remove: V,
@@ -4040,49 +4043,49 @@ function ql() {
         setPosition: X,
         getPosition: Wt,
         get disableTextSelection() {
-          return ye;
+          return xe;
         },
         get enableTextSelection() {
-          return xe;
+          return we;
         },
         disableImageDrag: Bi,
         enableImageDrag: Fi,
         preventOutline: Ui,
         restoreOutline: Ye,
-        getSizedParentNode: rr,
+        getSizedParentNode: ss,
         getScale: qi
       };
-      function O(t, i, n, s) {
+      function O(t, i, n, r) {
         if (i && typeof i == "object")
           for (var l in i)
             ji(t, l, i[l], n);
         else {
           i = A(i);
           for (var d = 0, m = i.length; d < m; d++)
-            ji(t, i[d], n, s);
+            ji(t, i[d], n, r);
         }
         return this;
       }
       var xt = "_leaflet_events";
-      function H(t, i, n, s) {
+      function H(t, i, n, r) {
         if (arguments.length === 1)
-          sr(t), delete t[xt];
+          rs(t), delete t[xt];
         else if (i && typeof i == "object")
           for (var l in i)
             Hi(t, l, i[l], n);
         else if (i = A(i), arguments.length === 2)
-          sr(t, function(v) {
+          rs(t, function(v) {
             return $i(i, v) !== -1;
           });
         else
           for (var d = 0, m = i.length; d < m; d++)
-            Hi(t, i[d], n, s);
+            Hi(t, i[d], n, r);
         return this;
       }
-      function sr(t, i) {
+      function rs(t, i) {
         for (var n in t[xt]) {
-          var s = n.split(/\d/)[0];
-          (!i || i(s)) && Hi(t, s, null, null, n);
+          var r = n.split(/\d/)[0];
+          (!i || i(r)) && Hi(t, r, null, null, n);
         }
       }
       var Wi = {
@@ -4090,23 +4093,23 @@ function ql() {
         mouseleave: "mouseout",
         wheel: !("onwheel" in window) && "mousewheel"
       };
-      function ji(t, i, n, s) {
-        var l = i + u(n) + (s ? "_" + u(s) : "");
+      function ji(t, i, n, r) {
+        var l = i + u(n) + (r ? "_" + u(r) : "");
         if (t[xt] && t[xt][l])
           return this;
         var d = function(v) {
-          return n.call(s || t, v || window.event);
+          return n.call(r || t, v || window.event);
         }, m = d;
         !D.touchNative && D.pointer && i.indexOf("touch") === 0 ? d = da(t, i, d) : D.touch && i === "dblclick" ? d = _a(t, d) : "addEventListener" in t ? i === "touchstart" || i === "touchmove" || i === "wheel" || i === "mousewheel" ? t.addEventListener(Wi[i] || i, d, D.passiveEvents ? { passive: !1 } : !1) : i === "mouseenter" || i === "mouseleave" ? (d = function(v) {
           v = v || window.event, Vi(t, v) && m(v);
         }, t.addEventListener(Wi[i], d, !1)) : t.addEventListener(i, m, !1) : t.attachEvent("on" + i, d), t[xt] = t[xt] || {}, t[xt][l] = d;
       }
-      function Hi(t, i, n, s, l) {
-        l = l || i + u(n) + (s ? "_" + u(s) : "");
+      function Hi(t, i, n, r, l) {
+        l = l || i + u(n) + (r ? "_" + u(r) : "");
         var d = t[xt] && t[xt][l];
         if (!d)
           return this;
-        !D.touchNative && D.pointer && i.indexOf("touch") === 0 ? ca(t, i, d) : D.touch && i === "dblclick" ? ba(t, d) : "removeEventListener" in t ? t.removeEventListener(Wi[i] || i, d, !1) : t.detachEvent("on" + i, d), t[xt][l] = null;
+        !D.touchNative && D.pointer && i.indexOf("touch") === 0 ? ca(t, i, d) : D.touch && i === "dblclick" ? ya(t, d) : "removeEventListener" in t ? t.removeEventListener(Wi[i] || i, d, !1) : t.detachEvent("on" + i, d), t[xt][l] = null;
       }
       function jt(t) {
         return t.stopPropagation ? t.stopPropagation() : t.originalEvent ? t.originalEvent._stopped = !0 : t.cancelBubble = !0, this;
@@ -4114,7 +4117,7 @@ function ql() {
       function Gi(t) {
         return ji(t, "wheel", jt), this;
       }
-      function $e(t) {
+      function ke(t) {
         return O(t, "mousedown touchstart dblclick contextmenu", jt), t._leaflet_disable_click = !0, this;
       }
       function it(t) {
@@ -4123,26 +4126,26 @@ function ql() {
       function Ht(t) {
         return it(t), jt(t), this;
       }
-      function ar(t) {
+      function as(t) {
         if (t.composedPath)
           return t.composedPath();
         for (var i = [], n = t.target; n; )
           i.push(n), n = n.parentNode;
         return i;
       }
-      function or(t, i) {
+      function os(t, i) {
         if (!i)
           return new z(t.clientX, t.clientY);
-        var n = qi(i), s = n.boundingClientRect;
+        var n = qi(i), r = n.boundingClientRect;
         return new z(
           // offset.left/top values are in page scale (like clientX/Y),
           // whereas clientLeft/Top (border width) values are the original values (before CSS scale applies).
-          (t.clientX - s.left) / n.x - i.clientLeft,
-          (t.clientY - s.top) / n.y - i.clientTop
+          (t.clientX - r.left) / n.x - i.clientLeft,
+          (t.clientY - r.top) / n.y - i.clientTop
         );
       }
       var wa = D.linux && D.chrome ? window.devicePixelRatio : D.mac ? window.devicePixelRatio * 3 : window.devicePixelRatio > 0 ? 2 * window.devicePixelRatio : 1;
-      function lr(t) {
+      function ls(t) {
         return D.edge ? t.wheelDeltaY / 2 : (
           // Don't trust window-geometry-based delta
           t.deltaY && t.deltaMode === 0 ? -t.deltaY / wa : (
@@ -4187,23 +4190,23 @@ function ql() {
         off: H,
         stopPropagation: jt,
         disableScrollPropagation: Gi,
-        disableClickPropagation: $e,
+        disableClickPropagation: ke,
         preventDefault: it,
         stop: Ht,
-        getPropagationPath: ar,
-        getMousePosition: or,
-        getWheelDelta: lr,
+        getPropagationPath: as,
+        getMousePosition: os,
+        getWheelDelta: ls,
         isExternalTarget: Vi,
         addListener: O,
         removeListener: H
-      }, hr = me.extend({
+      }, hs = ge.extend({
         // @method run(el: HTMLElement, newPos: Point, duration?: Number, easeLinearity?: Number)
         // Run an animation of a given element to a new position, optionally setting
         // duration in seconds (`0.25` by default) and easing linearity factor (3rd
         // argument of the [cubic bezier curve](https://cubic-bezier.com/#0,0,.5,1),
         // `0.5` by default).
-        run: function(t, i, n, s) {
-          this.stop(), this._el = t, this._inProgress = !0, this._duration = n || 0.25, this._easeOutPower = 1 / Math.max(s || 0.5, 0.2), this._startPos = Wt(t), this._offset = i.subtract(this._startPos), this._startTime = +/* @__PURE__ */ new Date(), this.fire("start"), this._animate();
+        run: function(t, i, n, r) {
+          this.stop(), this._el = t, this._inProgress = !0, this._duration = n || 0.25, this._easeOutPower = 1 / Math.max(r || 0.5, 0.2), this._startPos = Wt(t), this._offset = i.subtract(this._startPos), this._startTime = +/* @__PURE__ */ new Date(), this.fire("start"), this._animate();
         },
         // @method stop()
         // Stops the animation (if currently running).
@@ -4211,7 +4214,7 @@ function ql() {
           this._inProgress && (this._step(!0), this._complete());
         },
         _animate: function() {
-          this._animId = rt(this._animate, this), this._step();
+          this._animId = st(this._animate, this), this._step();
         },
         _step: function(t) {
           var i = +/* @__PURE__ */ new Date() - this._startTime, n = this._duration * 1e3;
@@ -4227,7 +4230,7 @@ function ql() {
         _easeOut: function(t) {
           return 1 - Math.pow(1 - t, this._easeOutPower);
         }
-      }), U = me.extend({
+      }), U = ge.extend({
         options: {
           // @section Map State Options
           // @option crs: CRS = L.CRS.EPSG3857
@@ -4305,7 +4308,7 @@ function ql() {
           trackResize: !0
         },
         initialize: function(t, i) {
-          i = w(this, i), this._handlers = [], this._layers = {}, this._zoomBoundLayers = {}, this._sizeChanged = !0, this._initContainer(t), this._initLayout(), this._onResize = p(this._onResize, this), this._initEvents(), i.maxBounds && this.setMaxBounds(i.maxBounds), i.zoom !== void 0 && (this._zoom = this._limitZoom(i.zoom)), i.center && i.zoom !== void 0 && this.setView(Z(i.center), i.zoom, { reset: !0 }), this.callInitHooks(), this._zoomAnimated = _e && D.any3d && !D.mobileOpera && this.options.zoomAnimation, this._zoomAnimated && (this._createAnimProxy(), O(this._proxy, ir, this._catchTransitionEnd, this)), this._addLayers(this.options.layers);
+          i = w(this, i), this._handlers = [], this._layers = {}, this._zoomBoundLayers = {}, this._sizeChanged = !0, this._initContainer(t), this._initLayout(), this._onResize = p(this._onResize, this), this._initEvents(), i.maxBounds && this.setMaxBounds(i.maxBounds), i.zoom !== void 0 && (this._zoom = this._limitZoom(i.zoom)), i.center && i.zoom !== void 0 && this.setView(Z(i.center), i.zoom, { reset: !0 }), this.callInitHooks(), this._zoomAnimated = ye && D.any3d && !D.mobileOpera && this.options.zoomAnimation, this._zoomAnimated && (this._createAnimProxy(), O(this._proxy, is, this._catchTransitionEnd, this)), this._addLayers(this.options.layers);
         },
         // @section Methods for modifying map state
         // @method setView(center: LatLng, zoom: Number, options?: Zoom/pan options): this
@@ -4314,8 +4317,8 @@ function ql() {
         setView: function(t, i, n) {
           if (i = i === void 0 ? this._zoom : this._limitZoom(i), t = this._limitCenter(Z(t), i, this.options.maxBounds), n = n || {}, this._stop(), this._loaded && !n.reset && n !== !0) {
             n.animate !== void 0 && (n.zoom = o({ animate: n.animate }, n.zoom), n.pan = o({ animate: n.animate, duration: n.duration }, n.pan));
-            var s = this._zoom !== i ? this._tryAnimatedZoom && this._tryAnimatedZoom(t, i, n.zoom) : this._tryAnimatedPan(t, n.pan);
-            if (s)
+            var r = this._zoom !== i ? this._tryAnimatedZoom && this._tryAnimatedZoom(t, i, n.zoom) : this._tryAnimatedPan(t, n.pan);
+            if (r)
               return clearTimeout(this._sizeTimer), this;
           }
           return this._resetView(t, i, n.pan && n.pan.noMoveStart), this;
@@ -4342,20 +4345,20 @@ function ql() {
         // @method setZoomAround(offset: Point, zoom: Number, options: Zoom options): this
         // Zooms the map while keeping a specified pixel on the map (relative to the top-left corner) stationary.
         setZoomAround: function(t, i, n) {
-          var s = this.getZoomScale(i), l = this.getSize().divideBy(2), d = t instanceof z ? t : this.latLngToContainerPoint(t), m = d.subtract(l).multiplyBy(1 - 1 / s), v = this.containerPointToLatLng(l.add(m));
+          var r = this.getZoomScale(i), l = this.getSize().divideBy(2), d = t instanceof z ? t : this.latLngToContainerPoint(t), m = d.subtract(l).multiplyBy(1 - 1 / r), v = this.containerPointToLatLng(l.add(m));
           return this.setView(v, i, { zoom: n });
         },
         _getBoundsCenterZoom: function(t, i) {
           i = i || {}, t = t.getBounds ? t.getBounds() : J(t);
-          var n = M(i.paddingTopLeft || i.padding || [0, 0]), s = M(i.paddingBottomRight || i.padding || [0, 0]), l = this.getBoundsZoom(t, !1, n.add(s));
+          var n = M(i.paddingTopLeft || i.padding || [0, 0]), r = M(i.paddingBottomRight || i.padding || [0, 0]), l = this.getBoundsZoom(t, !1, n.add(r));
           if (l = typeof i.maxZoom == "number" ? Math.min(i.maxZoom, l) : l, l === 1 / 0)
             return {
               center: t.getCenter(),
               zoom: l
             };
-          var d = s.subtract(n).divideBy(2), m = this.project(t.getSouthWest(), l), v = this.project(t.getNorthEast(), l), b = this.unproject(m.add(v).divideBy(2).add(d), l);
+          var d = r.subtract(n).divideBy(2), m = this.project(t.getSouthWest(), l), v = this.project(t.getNorthEast(), l), y = this.unproject(m.add(v).divideBy(2).add(d), l);
           return {
-            center: b,
+            center: y,
             zoom: l
           };
         },
@@ -4386,7 +4389,7 @@ function ql() {
             return this.fire("moveend");
           if (i.animate !== !0 && !this.getSize().contains(t))
             return this._resetView(this.unproject(this.project(this.getCenter()).add(t)), this.getZoom()), this;
-          if (this._panAnim || (this._panAnim = new hr(), this._panAnim.on({
+          if (this._panAnim || (this._panAnim = new hs(), this._panAnim.on({
             step: this._onPanTransitionStep,
             end: this._onPanTransitionEnd
           }, this)), i.noMoveStart || this.fire("movestart"), i.animate !== !1) {
@@ -4404,11 +4407,11 @@ function ql() {
           if (n = n || {}, n.animate === !1 || !D.any3d)
             return this.setView(t, i, n);
           this._stop();
-          var s = this.project(this.getCenter()), l = this.project(t), d = this.getSize(), m = this._zoom;
+          var r = this.project(this.getCenter()), l = this.project(t), d = this.getSize(), m = this._zoom;
           t = Z(t), i = i === void 0 ? m : i;
-          var v = Math.max(d.x, d.y), b = v * this.getZoomScale(m, i), x = l.distanceTo(s) || 1, E = 1.42, I = E * E;
+          var v = Math.max(d.x, d.y), y = v * this.getZoomScale(m, i), x = l.distanceTo(r) || 1, E = 1.42, I = E * E;
           function F(Q) {
-            var li = Q ? -1 : 1, uo = Q ? b : v, po = b * b - v * v + li * I * I * x * x, fo = 2 * uo * I * x, an = po / fo, qr = Math.sqrt(an * an + 1) - an, mo = qr < 1e-9 ? -18 : Math.log(qr);
+            var li = Q ? -1 : 1, uo = Q ? y : v, po = y * y - v * v + li * I * I * x * x, fo = 2 * uo * I * x, an = po / fo, qs = Math.sqrt(an * an + 1) - an, mo = qs < 1e-9 ? -18 : Math.log(qs);
             return mo;
           }
           function nt(Q) {
@@ -4430,16 +4433,16 @@ function ql() {
           function lo(Q) {
             return 1 - Math.pow(1 - Q, 1.5);
           }
-          var ho = Date.now(), Zr = (F(1) - ot) / E, co = n.duration ? 1e3 * n.duration : 1e3 * Zr * 0.8;
-          function Ur() {
-            var Q = (Date.now() - ho) / co, li = lo(Q) * Zr;
-            Q <= 1 ? (this._flyToFrame = rt(Ur, this), this._move(
-              this.unproject(s.add(l.subtract(s).multiplyBy(oo(li) / x)), m),
+          var ho = Date.now(), Zs = (F(1) - ot) / E, co = n.duration ? 1e3 * n.duration : 1e3 * Zs * 0.8;
+          function Us() {
+            var Q = (Date.now() - ho) / co, li = lo(Q) * Zs;
+            Q <= 1 ? (this._flyToFrame = st(Us, this), this._move(
+              this.unproject(r.add(l.subtract(r).multiplyBy(oo(li) / x)), m),
               this.getScaleZoom(v / oe(li), m),
               { flyTo: !0 }
             )) : this._move(t, i)._moveEnd(!0);
           }
-          return this._moveStart(!0, n.noMoveStart), Ur.call(this), this;
+          return this._moveStart(!0, n.noMoveStart), Us.call(this), this;
         },
         // @method flyToBounds(bounds: LatLngBounds, options?: fitBounds options): this
         // Sets the view of the map with a smooth animation like [`flyTo`](#map-flyto),
@@ -4469,8 +4472,8 @@ function ql() {
         // Pans the map to the closest view that would lie inside the given bounds (if it's not already), controlling the animation using the options specific, if any.
         panInsideBounds: function(t, i) {
           this._enforcingBounds = !0;
-          var n = this.getCenter(), s = this._limitCenter(n, this._zoom, J(t));
-          return n.equals(s) || this.panTo(s, i), this._enforcingBounds = !1, this;
+          var n = this.getCenter(), r = this._limitCenter(n, this._zoom, J(t));
+          return n.equals(r) || this.panTo(r, i), this._enforcingBounds = !1, this;
         },
         // @method panInside(latlng: LatLng, options?: padding options): this
         // Pans the map the minimum amount to make the `latlng` visible. Use
@@ -4479,10 +4482,10 @@ function ql() {
         // the map will not be panned.
         panInside: function(t, i) {
           i = i || {};
-          var n = M(i.paddingTopLeft || i.padding || [0, 0]), s = M(i.paddingBottomRight || i.padding || [0, 0]), l = this.project(this.getCenter()), d = this.project(t), m = this.getPixelBounds(), v = st([m.min.add(n), m.max.subtract(s)]), b = v.getSize();
+          var n = M(i.paddingTopLeft || i.padding || [0, 0]), r = M(i.paddingBottomRight || i.padding || [0, 0]), l = this.project(this.getCenter()), d = this.project(t), m = this.getPixelBounds(), v = rt([m.min.add(n), m.max.subtract(r)]), y = v.getSize();
           if (!v.contains(d)) {
             this._enforcingBounds = !0;
-            var x = d.subtract(v.getCenter()), E = v.extend(d).getSize().subtract(b);
+            var x = d.subtract(v.getCenter()), E = v.extend(d).getSize().subtract(y);
             l.x += x.x < 0 ? -E.x : E.x, l.y += x.y < 0 ? -E.y : E.y, this.panTo(this.unproject(l), i), this._enforcingBounds = !1;
           }
           return this;
@@ -4508,7 +4511,7 @@ function ql() {
           }, t === !0 ? { animate: !0 } : t);
           var i = this.getSize();
           this._sizeChanged = !0, this._lastCenter = null;
-          var n = this.getSize(), s = i.divideBy(2).round(), l = n.divideBy(2).round(), d = s.subtract(l);
+          var n = this.getSize(), r = i.divideBy(2).round(), l = n.divideBy(2).round(), d = r.subtract(l);
           return !d.x && !d.y ? this : (t.animate && t.pan ? this.panBy(d) : (t.pan && this._rawPanBy(d), this.fire("move"), t.debounceMoveend ? (clearTimeout(this._sizeTimer), this._sizeTimer = setTimeout(p(this.fire, this, "moveend"), 200)) : this.fire("moveend")), this.fire("resize", {
             oldSize: i,
             newSize: n
@@ -4563,18 +4566,18 @@ function ql() {
         },
         _handleGeolocationResponse: function(t) {
           if (this._container._leaflet_id) {
-            var i = t.coords.latitude, n = t.coords.longitude, s = new j(i, n), l = s.toBounds(t.coords.accuracy * 2), d = this._locateOptions;
+            var i = t.coords.latitude, n = t.coords.longitude, r = new j(i, n), l = r.toBounds(t.coords.accuracy * 2), d = this._locateOptions;
             if (d.setView) {
               var m = this.getBoundsZoom(l);
-              this.setView(s, d.maxZoom ? Math.min(m, d.maxZoom) : m);
+              this.setView(r, d.maxZoom ? Math.min(m, d.maxZoom) : m);
             }
             var v = {
-              latlng: s,
+              latlng: r,
               bounds: l,
               timestamp: t.timestamp
             };
-            for (var b in t.coords)
-              typeof t.coords[b] == "number" && (v[b] = t.coords[b]);
+            for (var y in t.coords)
+              typeof t.coords[y] == "number" && (v[y] = t.coords[y]);
             this.fire("locationfound", v);
           }
         },
@@ -4612,8 +4615,8 @@ function ql() {
         // then returns it. The pane is created as a child of `container`, or
         // as a child of the main map pane if not set.
         createPane: function(t, i) {
-          var n = "leaflet-pane" + (t ? " leaflet-" + t.replace("Pane", "") + "-pane" : ""), s = q("div", n, i || this._mapPane);
-          return t && (this._panes[t] = s), s;
+          var n = "leaflet-pane" + (t ? " leaflet-" + t.replace("Pane", "") + "-pane" : ""), r = q("div", n, i || this._mapPane);
+          return t && (this._panes[t] = r), r;
         },
         // @section Methods for Getting Map State
         // @method getCenter(): LatLng
@@ -4649,8 +4652,8 @@ function ql() {
         // the given bounds in its entirety.
         getBoundsZoom: function(t, i, n) {
           t = J(t), n = M(n || [0, 0]);
-          var s = this.getZoom() || 0, l = this.getMinZoom(), d = this.getMaxZoom(), m = t.getNorthWest(), v = t.getSouthEast(), b = this.getSize().subtract(n), x = st(this.project(v, s), this.project(m, s)).getSize(), E = D.any3d ? this.options.zoomSnap : 1, I = b.x / x.x, F = b.y / x.y, nt = i ? Math.max(I, F) : Math.min(I, F);
-          return s = this.getScaleZoom(nt, s), E && (s = Math.round(s / (E / 100)) * (E / 100), s = i ? Math.ceil(s / E) * E : Math.floor(s / E) * E), Math.max(l, Math.min(d, s));
+          var r = this.getZoom() || 0, l = this.getMinZoom(), d = this.getMaxZoom(), m = t.getNorthWest(), v = t.getSouthEast(), y = this.getSize().subtract(n), x = rt(this.project(v, r), this.project(m, r)).getSize(), E = D.any3d ? this.options.zoomSnap : 1, I = y.x / x.x, F = y.y / x.y, nt = i ? Math.max(I, F) : Math.min(I, F);
+          return r = this.getScaleZoom(nt, r), E && (r = Math.round(r / (E / 100)) * (E / 100), r = i ? Math.ceil(r / E) * E : Math.floor(r / E) * E), Math.max(l, Math.min(d, r));
         },
         // @method getSize(): Point
         // Returns the current size of the map container (in pixels).
@@ -4714,8 +4717,8 @@ function ql() {
         getScaleZoom: function(t, i) {
           var n = this.options.crs;
           i = i === void 0 ? this._zoom : i;
-          var s = n.zoom(t * n.scale(i));
-          return isNaN(s) ? 1 / 0 : s;
+          var r = n.zoom(t * n.scale(i));
+          return isNaN(r) ? 1 / 0 : r;
         },
         // @method project(latlng: LatLng, zoom: Number): Point
         // Projects a geographical coordinate `LatLng` according to the projection
@@ -4797,7 +4800,7 @@ function ql() {
         // Given a MouseEvent object, returns the pixel coordinate relative to the
         // map container where the event took place.
         mouseEventToContainerPoint: function(t) {
-          return or(t, this._container);
+          return os(t, this._container);
         },
         // @method mouseEventToLayerPoint(ev: MouseEvent): Point
         // Given a MouseEvent object, returns the pixel coordinate relative to
@@ -4813,7 +4816,7 @@ function ql() {
         },
         // map initialization methods
         _initContainer: function(t) {
-          var i = this._container = nr(t);
+          var i = this._container = ns(t);
           if (i) {
             if (i._leaflet_id)
               throw new Error("Map container is already initialized.");
@@ -4834,18 +4837,18 @@ function ql() {
         // @section Map state change events
         _resetView: function(t, i, n) {
           X(this._mapPane, new z(0, 0));
-          var s = !this._loaded;
+          var r = !this._loaded;
           this._loaded = !0, i = this._limitZoom(i), this.fire("viewprereset");
           var l = this._zoom !== i;
-          this._moveStart(l, n)._move(t, i)._moveEnd(l), this.fire("viewreset"), s && this.fire("load");
+          this._moveStart(l, n)._move(t, i)._moveEnd(l), this.fire("viewreset"), r && this.fire("load");
         },
         _moveStart: function(t, i) {
           return t && this.fire("zoomstart"), i || this.fire("movestart"), this;
         },
-        _move: function(t, i, n, s) {
+        _move: function(t, i, n, r) {
           i === void 0 && (i = this._zoom);
           var l = this._zoom !== i;
-          return this._zoom = i, this._lastCenter = t, this._pixelOrigin = this._getNewPixelOrigin(t), s ? n && n.pinch && this.fire("zoom", n) : ((l || n && n.pinch) && this.fire("zoom", n), this.fire("move", n)), this;
+          return this._zoom = i, this._lastCenter = t, this._pixelOrigin = this._getNewPixelOrigin(t), r ? n && n.pinch && this.fire("zoom", n) : ((l || n && n.pinch) && this.fire("zoom", n), this.fire("move", n)), this;
         },
         _moveEnd: function(t) {
           return t && this.fire("zoomend"), this.fire("moveend");
@@ -4874,7 +4877,7 @@ function ql() {
           i(this._container, "click dblclick mousedown mouseup mouseover mouseout mousemove contextmenu keypress keydown keyup", this._handleDOMEvent, this), this.options.trackResize && i(window, "resize", this._onResize, this), D.any3d && this.options.transform3DLimit && (t ? this.off : this.on).call(this, "moveend", this._onMoveEnd);
         },
         _onResize: function() {
-          dt(this._resizeRequest), this._resizeRequest = rt(
+          dt(this._resizeRequest), this._resizeRequest = st(
             function() {
               this.invalidateSize({ debounceMoveend: !0 });
             },
@@ -4889,12 +4892,12 @@ function ql() {
           Math.max(Math.abs(t.x), Math.abs(t.y)) >= this.options.transform3DLimit && this._resetView(this.getCenter(), this.getZoom());
         },
         _findEventTargets: function(t, i) {
-          for (var n = [], s, l = i === "mouseout" || i === "mouseover", d = t.target || t.srcElement, m = !1; d; ) {
-            if (s = this._targets[u(d)], s && (i === "click" || i === "preclick") && this._draggableMoved(s)) {
+          for (var n = [], r, l = i === "mouseout" || i === "mouseover", d = t.target || t.srcElement, m = !1; d; ) {
+            if (r = this._targets[u(d)], r && (i === "click" || i === "preclick") && this._draggableMoved(r)) {
               m = !0;
               break;
             }
-            if (s && s.listens(i, !0) && (l && !Vi(d, t) || (n.push(s), l)) || d === this._container)
+            if (r && r.listens(i, !0) && (l && !Vi(d, t) || (n.push(r), l)) || d === this._container)
               break;
             d = d.parentNode;
           }
@@ -4917,8 +4920,8 @@ function ql() {
         _mouseEvents: ["click", "dblclick", "mouseover", "mouseout", "contextmenu"],
         _fireDOMEvent: function(t, i, n) {
           if (t.type === "click") {
-            var s = o({}, t);
-            s.type = "preclick", this._fireDOMEvent(s, s.type, n);
+            var r = o({}, t);
+            r.type = "preclick", this._fireDOMEvent(r, r.type, n);
           }
           var l = this._findEventTargets(t, i);
           if (n) {
@@ -4928,15 +4931,15 @@ function ql() {
           }
           if (l.length) {
             i === "contextmenu" && it(t);
-            var v = l[0], b = {
+            var v = l[0], y = {
               originalEvent: t
             };
             if (t.type !== "keypress" && t.type !== "keydown" && t.type !== "keyup") {
               var x = v.getLatLng && (!v._radius || v._radius <= 10);
-              b.containerPoint = x ? this.latLngToContainerPoint(v.getLatLng()) : this.mouseEventToContainerPoint(t), b.layerPoint = this.containerPointToLayerPoint(b.containerPoint), b.latlng = x ? v.getLatLng() : this.layerPointToLatLng(b.layerPoint);
+              y.containerPoint = x ? this.latLngToContainerPoint(v.getLatLng()) : this.mouseEventToContainerPoint(t), y.layerPoint = this.containerPointToLayerPoint(y.containerPoint), y.latlng = x ? v.getLatLng() : this.layerPointToLatLng(y.layerPoint);
             }
             for (m = 0; m < l.length; m++)
-              if (l[m].fire(i, b, !0), b.originalEvent._stopped || l[m].options.bubblingMouseEvents === !1 && $i(this._mouseEvents, i) !== -1)
+              if (l[m].fire(i, y, !0), y.originalEvent._stopped || l[m].options.bubblingMouseEvents === !1 && $i(this._mouseEvents, i) !== -1)
                 return;
           }
         },
@@ -4972,16 +4975,16 @@ function ql() {
           return this.project(t, i)._subtract(n)._add(this._getMapPanePos())._round();
         },
         _latLngToNewLayerPoint: function(t, i, n) {
-          var s = this._getNewPixelOrigin(n, i);
-          return this.project(t, i)._subtract(s);
+          var r = this._getNewPixelOrigin(n, i);
+          return this.project(t, i)._subtract(r);
         },
         _latLngBoundsToNewLayerBounds: function(t, i, n) {
-          var s = this._getNewPixelOrigin(n, i);
-          return st([
-            this.project(t.getSouthWest(), i)._subtract(s),
-            this.project(t.getNorthWest(), i)._subtract(s),
-            this.project(t.getSouthEast(), i)._subtract(s),
-            this.project(t.getNorthEast(), i)._subtract(s)
+          var r = this._getNewPixelOrigin(n, i);
+          return rt([
+            this.project(t.getSouthWest(), i)._subtract(r),
+            this.project(t.getNorthWest(), i)._subtract(r),
+            this.project(t.getSouthEast(), i)._subtract(r),
+            this.project(t.getNorthEast(), i)._subtract(r)
           ]);
         },
         // layer point of the current center
@@ -4996,30 +4999,30 @@ function ql() {
         _limitCenter: function(t, i, n) {
           if (!n)
             return t;
-          var s = this.project(t, i), l = this.getSize().divideBy(2), d = new G(s.subtract(l), s.add(l)), m = this._getBoundsOffset(d, n, i);
-          return Math.abs(m.x) <= 1 && Math.abs(m.y) <= 1 ? t : this.unproject(s.add(m), i);
+          var r = this.project(t, i), l = this.getSize().divideBy(2), d = new G(r.subtract(l), r.add(l)), m = this._getBoundsOffset(d, n, i);
+          return Math.abs(m.x) <= 1 && Math.abs(m.y) <= 1 ? t : this.unproject(r.add(m), i);
         },
         // adjust offset for view to get inside bounds
         _limitOffset: function(t, i) {
           if (!i)
             return t;
-          var n = this.getPixelBounds(), s = new G(n.min.add(t), n.max.add(t));
-          return t.add(this._getBoundsOffset(s, i));
+          var n = this.getPixelBounds(), r = new G(n.min.add(t), n.max.add(t));
+          return t.add(this._getBoundsOffset(r, i));
         },
         // returns offset needed for pxBounds to get inside maxBounds at a specified zoom
         _getBoundsOffset: function(t, i, n) {
-          var s = st(
+          var r = rt(
             this.project(i.getNorthEast(), n),
             this.project(i.getSouthWest(), n)
-          ), l = s.min.subtract(t.min), d = s.max.subtract(t.max), m = this._rebound(l.x, -d.x), v = this._rebound(l.y, -d.y);
+          ), l = r.min.subtract(t.min), d = r.max.subtract(t.max), m = this._rebound(l.x, -d.x), v = this._rebound(l.y, -d.y);
           return new z(m, v);
         },
         _rebound: function(t, i) {
           return t + i > 0 ? Math.round(t - i) / 2 : Math.max(0, Math.ceil(t)) - Math.max(0, Math.floor(i));
         },
         _limitZoom: function(t) {
-          var i = this.getMinZoom(), n = this.getMaxZoom(), s = D.any3d ? this.options.zoomSnap : 1;
-          return s && (t = Math.round(t / s) * s), Math.max(i, Math.min(n, t));
+          var i = this.getMinZoom(), n = this.getMaxZoom(), r = D.any3d ? this.options.zoomSnap : 1;
+          return r && (t = Math.round(t / r) * r), Math.max(i, Math.min(n, t));
         },
         _onPanTransitionStep: function() {
           this.fire("move");
@@ -5034,8 +5037,8 @@ function ql() {
         _createAnimProxy: function() {
           var t = this._proxy = q("div", "leaflet-proxy leaflet-zoom-animated");
           this._panes.mapPane.appendChild(t), this.on("zoomanim", function(i) {
-            var n = zi, s = this._proxy.style[n];
-            qt(this._proxy, this.project(i.center, i.zoom), this.getZoomScale(i.zoom, 1)), s === this._proxy.style[n] && this._animatingZoom && this._onZoomTransitionEnd();
+            var n = zi, r = this._proxy.style[n];
+            qt(this._proxy, this.project(i.center, i.zoom), this.getZoomScale(i.zoom, 1)), r === this._proxy.style[n] && this._animatingZoom && this._onZoomTransitionEnd();
           }, this), this.on("load moveend", this._animMoveEnd, this), this._on("unload", this._destroyAnimProxy, this);
         },
         _destroyAnimProxy: function() {
@@ -5056,16 +5059,16 @@ function ql() {
             return !0;
           if (n = n || {}, !this._zoomAnimated || n.animate === !1 || this._nothingToAnimate() || Math.abs(i - this._zoom) > this.options.zoomAnimationThreshold)
             return !1;
-          var s = this.getZoomScale(i), l = this._getCenterOffset(t)._divideBy(1 - 1 / s);
-          return n.animate !== !0 && !this.getSize().contains(l) ? !1 : (rt(function() {
+          var r = this.getZoomScale(i), l = this._getCenterOffset(t)._divideBy(1 - 1 / r);
+          return n.animate !== !0 && !this.getSize().contains(l) ? !1 : (st(function() {
             this._moveStart(!0, n.noMoveStart || !1)._animateZoom(t, i, !0);
           }, this), !0);
         },
-        _animateZoom: function(t, i, n, s) {
+        _animateZoom: function(t, i, n, r) {
           this._mapPane && (n && (this._animatingZoom = !0, this._animateToCenter = t, this._animateToZoom = i, B(this._mapPane, "leaflet-zoom-anim")), this.fire("zoomanim", {
             center: t,
             zoom: i,
-            noUpdate: s
+            noUpdate: r
           }), this._tempFireZoomEvent || (this._tempFireZoomEvent = this._zoom !== this._animateToZoom), this._move(this._animateToCenter, this._animateToZoom, void 0, !0), setTimeout(p(this._onZoomTransitionEnd, this), 250));
         },
         _onZoomTransitionEnd: function() {
@@ -5111,8 +5114,8 @@ function ql() {
         // Adds the control to the given map.
         addTo: function(t) {
           this.remove(), this._map = t;
-          var i = this._container = this.onAdd(t), n = this.getPosition(), s = t._controlCorners[n];
-          return B(i, "leaflet-control"), n.indexOf("bottom") !== -1 ? s.insertBefore(i, s.firstChild) : s.appendChild(i), this._map.on("unload", this.remove, this), this;
+          var i = this._container = this.onAdd(t), n = this.getPosition(), r = t._controlCorners[n];
+          return B(i, "leaflet-control"), n.indexOf("bottom") !== -1 ? r.insertBefore(i, r.firstChild) : r.appendChild(i), this._map.on("unload", this.remove, this), this;
         },
         // @method remove: this
         // Removes the control from the map it is currently active on.
@@ -5122,7 +5125,7 @@ function ql() {
         _refocusOnMap: function(t) {
           this._map && t && t.screenX > 0 && t.screenY > 0 && this._map.getContainer().focus();
         }
-      }), ke = function(t) {
+      }), Te = function(t) {
         return new mt(t);
       };
       U.include({
@@ -5138,11 +5141,11 @@ function ql() {
         },
         _initControlPos: function() {
           var t = this._controlCorners = {}, i = "leaflet-", n = this._controlContainer = q("div", i + "control-container", this._container);
-          function s(l, d) {
+          function r(l, d) {
             var m = i + l + " " + i + d;
             t[l + d] = q("div", m, n);
           }
-          s("top", "left"), s("top", "right"), s("bottom", "left"), s("bottom", "right");
+          r("top", "left"), r("top", "right"), r("bottom", "left"), r("bottom", "right");
         },
         _clearControlPos: function() {
           for (var t in this._controlCorners)
@@ -5150,7 +5153,7 @@ function ql() {
           V(this._controlContainer), delete this._controlCorners, delete this._controlContainer;
         }
       });
-      var dr = mt.extend({
+      var ds = mt.extend({
         // @section
         // @aka Control.Layers options
         options: {
@@ -5174,16 +5177,16 @@ function ql() {
           // The function receives both the `L.Layer` instances and their names, as in
           // `sortFunction(layerA, layerB, nameA, nameB)`.
           // By default, it sorts layers alphabetically by their name.
-          sortFunction: function(t, i, n, s) {
-            return n < s ? -1 : s < n ? 1 : 0;
+          sortFunction: function(t, i, n, r) {
+            return n < r ? -1 : r < n ? 1 : 0;
           }
         },
         initialize: function(t, i, n) {
           w(this, n), this._layerControlInputs = [], this._layers = [], this._lastZIndex = 0, this._handlingClick = !1, this._preventClick = !1;
-          for (var s in t)
-            this._addLayer(t[s], s);
-          for (s in i)
-            this._addLayer(i[s], s, !0);
+          for (var r in t)
+            this._addLayer(t[r], r);
+          for (r in i)
+            this._addLayer(i[r], r, !0);
         },
         onAdd: function(t) {
           this._initLayout(), this._update(), this._map = t, t.on("zoomend", this._checkDisabledLayers, this);
@@ -5230,8 +5233,8 @@ function ql() {
         },
         _initLayout: function() {
           var t = "leaflet-control-layers", i = this._container = q("div", t), n = this.options.collapsed;
-          i.setAttribute("aria-haspopup", !0), $e(i), Gi(i);
-          var s = this._section = q("section", t + "-list");
+          i.setAttribute("aria-haspopup", !0), ke(i), Gi(i);
+          var r = this._section = q("section", t + "-list");
           n && (this._map.on("click", this.collapse, this), O(i, {
             mouseenter: this._expandSafely,
             mouseleave: this.collapse
@@ -5245,7 +5248,7 @@ function ql() {
             click: function(d) {
               it(d), this._expandSafely();
             }
-          }, this), n || this.expand(), this._baseLayersList = q("div", t + "-base", s), this._separator = q("div", t + "-separator", s), this._overlaysList = q("div", t + "-overlays", s), i.appendChild(s);
+          }, this), n || this.expand(), this._baseLayersList = q("div", t + "-base", r), this._separator = q("div", t + "-separator", r), this._overlaysList = q("div", t + "-overlays", r), i.appendChild(r);
         },
         _getLayer: function(t) {
           for (var i = 0; i < this._layers.length; i++)
@@ -5257,17 +5260,17 @@ function ql() {
             layer: t,
             name: i,
             overlay: n
-          }), this.options.sortLayers && this._layers.sort(p(function(s, l) {
-            return this.options.sortFunction(s.layer, l.layer, s.name, l.name);
+          }), this.options.sortLayers && this._layers.sort(p(function(r, l) {
+            return this.options.sortFunction(r.layer, l.layer, r.name, l.name);
           }, this)), this.options.autoZIndex && t.setZIndex && (this._lastZIndex++, t.setZIndex(this._lastZIndex)), this._expandIfNotCollapsed();
         },
         _update: function() {
           if (!this._container)
             return this;
           He(this._baseLayersList), He(this._overlaysList), this._layerControlInputs = [];
-          var t, i, n, s, l = 0;
+          var t, i, n, r, l = 0;
           for (n = 0; n < this._layers.length; n++)
-            s = this._layers[n], this._addItem(s), i = i || s.overlay, t = t || !s.overlay, l += s.overlay ? 0 : 1;
+            r = this._layers[n], this._addItem(r), i = i || r.overlay, t = t || !r.overlay, l += r.overlay ? 0 : 1;
           return this.options.hideSingleBase && (t = t && l > 1, this._baseLayersList.style.display = t ? "" : "none"), this._separator.style.display = i && t ? "" : "none", this;
         },
         _onLayerChange: function(t) {
@@ -5277,35 +5280,35 @@ function ql() {
         },
         // IE7 bugs out if you create a radio dynamically, so you have to do it this hacky way (see https://stackoverflow.com/a/119079)
         _createRadioElement: function(t, i) {
-          var n = '<input type="radio" class="leaflet-control-layers-selector" name="' + t + '"' + (i ? ' checked="checked"' : "") + "/>", s = document.createElement("div");
-          return s.innerHTML = n, s.firstChild;
+          var n = '<input type="radio" class="leaflet-control-layers-selector" name="' + t + '"' + (i ? ' checked="checked"' : "") + "/>", r = document.createElement("div");
+          return r.innerHTML = n, r.firstChild;
         },
         _addItem: function(t) {
-          var i = document.createElement("label"), n = this._map.hasLayer(t.layer), s;
-          t.overlay ? (s = document.createElement("input"), s.type = "checkbox", s.className = "leaflet-control-layers-selector", s.defaultChecked = n) : s = this._createRadioElement("leaflet-base-layers_" + u(this), n), this._layerControlInputs.push(s), s.layerId = u(t.layer), O(s, "click", this._onInputClick, this);
+          var i = document.createElement("label"), n = this._map.hasLayer(t.layer), r;
+          t.overlay ? (r = document.createElement("input"), r.type = "checkbox", r.className = "leaflet-control-layers-selector", r.defaultChecked = n) : r = this._createRadioElement("leaflet-base-layers_" + u(this), n), this._layerControlInputs.push(r), r.layerId = u(t.layer), O(r, "click", this._onInputClick, this);
           var l = document.createElement("span");
           l.innerHTML = " " + t.name;
           var d = document.createElement("span");
-          i.appendChild(d), d.appendChild(s), d.appendChild(l);
+          i.appendChild(d), d.appendChild(r), d.appendChild(l);
           var m = t.overlay ? this._overlaysList : this._baseLayersList;
           return m.appendChild(i), this._checkDisabledLayers(), i;
         },
         _onInputClick: function() {
           if (!this._preventClick) {
-            var t = this._layerControlInputs, i, n, s = [], l = [];
+            var t = this._layerControlInputs, i, n, r = [], l = [];
             this._handlingClick = !0;
             for (var d = t.length - 1; d >= 0; d--)
-              i = t[d], n = this._getLayer(i.layerId).layer, i.checked ? s.push(n) : i.checked || l.push(n);
+              i = t[d], n = this._getLayer(i.layerId).layer, i.checked ? r.push(n) : i.checked || l.push(n);
             for (d = 0; d < l.length; d++)
               this._map.hasLayer(l[d]) && this._map.removeLayer(l[d]);
-            for (d = 0; d < s.length; d++)
-              this._map.hasLayer(s[d]) || this._map.addLayer(s[d]);
+            for (d = 0; d < r.length; d++)
+              this._map.hasLayer(r[d]) || this._map.addLayer(r[d]);
             this._handlingClick = !1, this._refocusOnMap();
           }
         },
         _checkDisabledLayers: function() {
-          for (var t = this._layerControlInputs, i, n, s = this._map.getZoom(), l = t.length - 1; l >= 0; l--)
-            i = t[l], n = this._getLayer(i.layerId).layer, i.disabled = n.options.minZoom !== void 0 && s < n.options.minZoom || n.options.maxZoom !== void 0 && s > n.options.maxZoom;
+          for (var t = this._layerControlInputs, i, n, r = this._map.getZoom(), l = t.length - 1; l >= 0; l--)
+            i = t[l], n = this._getLayer(i.layerId).layer, i.disabled = n.options.minZoom !== void 0 && r < n.options.minZoom || n.options.maxZoom !== void 0 && r > n.options.maxZoom;
         },
         _expandIfNotCollapsed: function() {
           return this._map && !this.options.collapsed && this.expand(), this;
@@ -5319,7 +5322,7 @@ function ql() {
           });
         }
       }), Ta = function(t, i, n) {
-        return new dr(t, i, n);
+        return new ds(t, i, n);
       }, Ki = mt.extend({
         // @section
         // @aka Control.Zoom options
@@ -5339,16 +5342,16 @@ function ql() {
           zoomOutTitle: "Zoom out"
         },
         onAdd: function(t) {
-          var i = "leaflet-control-zoom", n = q("div", i + " leaflet-bar"), s = this.options;
+          var i = "leaflet-control-zoom", n = q("div", i + " leaflet-bar"), r = this.options;
           return this._zoomInButton = this._createButton(
-            s.zoomInText,
-            s.zoomInTitle,
+            r.zoomInText,
+            r.zoomInTitle,
             i + "-in",
             n,
             this._zoomIn
           ), this._zoomOutButton = this._createButton(
-            s.zoomOutText,
-            s.zoomOutTitle,
+            r.zoomOutText,
+            r.zoomOutTitle,
             i + "-out",
             n,
             this._zoomOut
@@ -5369,9 +5372,9 @@ function ql() {
         _zoomOut: function(t) {
           !this._disabled && this._map._zoom > this._map.getMinZoom() && this._map.zoomOut(this._map.options.zoomDelta * (t.shiftKey ? 3 : 1));
         },
-        _createButton: function(t, i, n, s, l) {
-          var d = q("a", n, s);
-          return d.innerHTML = t, d.href = "#", d.title = i, d.setAttribute("role", "button"), d.setAttribute("aria-label", i), $e(d), O(d, "click", Ht), O(d, "click", l, this), O(d, "click", this._refocusOnMap, this), d;
+        _createButton: function(t, i, n, r, l) {
+          var d = q("a", n, r);
+          return d.innerHTML = t, d.href = "#", d.title = i, d.setAttribute("role", "button"), d.setAttribute("aria-label", i), ke(d), O(d, "click", Ht), O(d, "click", l, this), O(d, "click", this._refocusOnMap, this), d;
         },
         _updateDisabled: function() {
           var t = this._map, i = "leaflet-disabled";
@@ -5385,7 +5388,7 @@ function ql() {
       });
       var Ea = function(t) {
         return new Ki(t);
-      }, cr = mt.extend({
+      }, cs = mt.extend({
         // @section
         // @aka Control.Scale options
         options: {
@@ -5403,8 +5406,8 @@ function ql() {
           // If `true`, the control is updated on [`moveend`](#map-moveend), otherwise it's always up-to-date (updated on [`move`](#map-move)).
         },
         onAdd: function(t) {
-          var i = "leaflet-control-scale", n = q("div", i), s = this.options;
-          return this._addScales(s, i + "-line", n), t.on(s.updateWhenIdle ? "moveend" : "move", this._update, this), t.whenReady(this._update, this), n;
+          var i = "leaflet-control-scale", n = q("div", i), r = this.options;
+          return this._addScales(r, i + "-line", n), t.on(r.updateWhenIdle ? "moveend" : "move", this._update, this), t.whenReady(this._update, this), n;
         },
         onRemove: function(t) {
           t.off(this.options.updateWhenIdle ? "moveend" : "move", this._update, this);
@@ -5427,8 +5430,8 @@ function ql() {
           this._updateScale(this._mScale, n, i / t);
         },
         _updateImperial: function(t) {
-          var i = t * 3.2808399, n, s, l;
-          i > 5280 ? (n = i / 5280, s = this._getRoundNum(n), this._updateScale(this._iScale, s + " mi", s / n)) : (l = this._getRoundNum(i), this._updateScale(this._iScale, l + " ft", l / i));
+          var i = t * 3.2808399, n, r, l;
+          i > 5280 ? (n = i / 5280, r = this._getRoundNum(n), this._updateScale(this._iScale, r + " mi", r / n)) : (l = this._getRoundNum(i), this._updateScale(this._iScale, l + " ft", l / i));
         },
         _updateScale: function(t, i, n) {
           t.style.width = Math.round(this.options.maxWidth * n) + "px", t.innerHTML = i;
@@ -5438,7 +5441,7 @@ function ql() {
           return n = n >= 10 ? 10 : n >= 5 ? 5 : n >= 3 ? 3 : n >= 2 ? 2 : 1, i * n;
         }
       }), Sa = function(t) {
-        return new cr(t);
+        return new cs(t);
       }, Pa = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8" class="leaflet-attribution-flag"><path fill="#4C7BE1" d="M0 0h12v4H0z"/><path fill="#FFD500" d="M0 4h12v3H0z"/><path fill="#E0BC00" d="M0 7h12v1H0z"/></svg>', Yi = mt.extend({
         // @section
         // @aka Control.Attribution options
@@ -5452,7 +5455,7 @@ function ql() {
           w(this, t), this._attributions = {};
         },
         onAdd: function(t) {
-          t.attributionControl = this, this._container = q("div", "leaflet-control-attribution"), $e(this._container);
+          t.attributionControl = this, this._container = q("div", "leaflet-control-attribution"), ke(this._container);
           for (var i in t._layers)
             t._layers[i].getAttribution && this.addAttribution(t._layers[i].getAttribution());
           return this._update(), t.on("layeradd", this._addAttribution, this), this._container;
@@ -5498,7 +5501,7 @@ function ql() {
       var Da = function(t) {
         return new Yi(t);
       };
-      mt.Layers = dr, mt.Zoom = Ki, mt.Scale = cr, mt.Attribution = Yi, ke.layers = Ta, ke.zoom = Ea, ke.scale = Sa, ke.attribution = Da;
+      mt.Layers = ds, mt.Zoom = Ki, mt.Scale = cs, mt.Attribution = Yi, Te.layers = Ta, Te.zoom = Ea, Te.scale = Sa, Te.attribution = Da;
       var wt = St.extend({
         initialize: function(t) {
           this._map = t;
@@ -5528,7 +5531,7 @@ function ql() {
       wt.addTo = function(t, i) {
         return t.addHandler(i, this), this;
       };
-      var Aa = { Events: lt }, ur = D.touch ? "touchstart mousedown" : "mousedown", Rt = me.extend({
+      var Aa = { Events: lt }, us = D.touch ? "touchstart mousedown" : "mousedown", Rt = ge.extend({
         options: {
           // @section
           // @aka Draggable options
@@ -5539,18 +5542,18 @@ function ql() {
         },
         // @constructor L.Draggable(el: HTMLElement, dragHandle?: HTMLElement, preventOutline?: Boolean, options?: Draggable options)
         // Creates a `Draggable` object for moving `el` when you start dragging the `dragHandle` element (equals `el` itself by default).
-        initialize: function(t, i, n, s) {
-          w(this, s), this._element = t, this._dragStartTarget = i || t, this._preventOutline = n;
+        initialize: function(t, i, n, r) {
+          w(this, r), this._element = t, this._dragStartTarget = i || t, this._preventOutline = n;
         },
         // @method enable()
         // Enables the dragging ability
         enable: function() {
-          this._enabled || (O(this._dragStartTarget, ur, this._onDown, this), this._enabled = !0);
+          this._enabled || (O(this._dragStartTarget, us, this._onDown, this), this._enabled = !0);
         },
         // @method disable()
         // Disables the dragging ability
         disable: function() {
-          this._enabled && (Rt._dragging === this && this.finishDrag(!0), H(this._dragStartTarget, ur, this._onDown, this), this._enabled = !1, this._moved = !1);
+          this._enabled && (Rt._dragging === this && this.finishDrag(!0), H(this._dragStartTarget, us, this._onDown, this), this._enabled = !1, this._moved = !1);
         },
         _onDown: function(t) {
           if (this._enabled && (this._moved = !1, !Oi(this._element, "leaflet-zoom-anim"))) {
@@ -5558,12 +5561,12 @@ function ql() {
               Rt._dragging === this && this.finishDrag();
               return;
             }
-            if (!(Rt._dragging || t.shiftKey || t.which !== 1 && t.button !== 1 && !t.touches) && (Rt._dragging = this, this._preventOutline && Ui(this._element), Bi(), ye(), !this._moving)) {
+            if (!(Rt._dragging || t.shiftKey || t.which !== 1 && t.button !== 1 && !t.touches) && (Rt._dragging = this, this._preventOutline && Ui(this._element), Bi(), xe(), !this._moving)) {
               this.fire("down");
-              var i = t.touches ? t.touches[0] : t, n = rr(this._element);
+              var i = t.touches ? t.touches[0] : t, n = ss(this._element);
               this._startPoint = new z(i.clientX, i.clientY), this._startPos = Wt(this._element), this._parentScale = qi(n);
-              var s = t.type === "mousedown";
-              O(document, s ? "mousemove" : "touchmove", this._onMove, this), O(document, s ? "mouseup" : "touchend touchcancel", this._onUp, this);
+              var r = t.type === "mousedown";
+              O(document, r ? "mousemove" : "touchmove", this._onMove, this), O(document, r ? "mouseup" : "touchend touchcancel", this._onUp, this);
             }
           }
         },
@@ -5585,7 +5588,7 @@ function ql() {
           this._enabled && this.finishDrag();
         },
         finishDrag: function(t) {
-          K(document.body, "leaflet-dragging"), this._lastTarget && (K(this._lastTarget, "leaflet-drag-target"), this._lastTarget = null), H(document, "mousemove touchmove", this._onMove, this), H(document, "mouseup touchend touchcancel", this._onUp, this), Fi(), xe();
+          K(document.body, "leaflet-dragging"), this._lastTarget && (K(this._lastTarget, "leaflet-drag-target"), this._lastTarget = null), H(document, "mousemove touchmove", this._onMove, this), H(document, "mouseup touchend touchcancel", this._onUp, this), Fi(), we();
           var i = this._moved && this._moving;
           this._moving = !1, Rt._dragging = !1, i && this.fire("dragend", {
             noInertia: t,
@@ -5593,19 +5596,19 @@ function ql() {
           });
         }
       });
-      function pr(t, i, n) {
-        var s, l = [1, 4, 2, 8], d, m, v, b, x, E, I, F;
+      function ps(t, i, n) {
+        var r, l = [1, 4, 2, 8], d, m, v, y, x, E, I, F;
         for (d = 0, E = t.length; d < E; d++)
           t[d]._code = Gt(t[d], i);
         for (v = 0; v < 4; v++) {
-          for (I = l[v], s = [], d = 0, E = t.length, m = E - 1; d < E; m = d++)
-            b = t[d], x = t[m], b._code & I ? x._code & I || (F = Je(x, b, I, i, n), F._code = Gt(F, i), s.push(F)) : (x._code & I && (F = Je(x, b, I, i, n), F._code = Gt(F, i), s.push(F)), s.push(b));
-          t = s;
+          for (I = l[v], r = [], d = 0, E = t.length, m = E - 1; d < E; m = d++)
+            y = t[d], x = t[m], y._code & I ? x._code & I || (F = Je(x, y, I, i, n), F._code = Gt(F, i), r.push(F)) : (x._code & I && (F = Je(x, y, I, i, n), F._code = Gt(F, i), r.push(F)), r.push(y));
+          t = r;
         }
         return t;
       }
-      function fr(t, i) {
-        var n, s, l, d, m, v, b, x, E;
+      function fs(t, i) {
+        var n, r, l, d, m, v, y, x, E;
         if (!t || t.length === 0)
           throw new Error("latlngs not passed");
         ut(t) || (console.warn("latlngs are not flat! Only the first ring will be used"), t = t[0]);
@@ -5616,91 +5619,91 @@ function ql() {
           var ot = Z(t[n]);
           pt.push(i.project(Z([ot.lat - I.lat, ot.lng - I.lng])));
         }
-        for (v = b = x = 0, n = 0, s = et - 1; n < et; s = n++)
-          l = pt[n], d = pt[s], m = l.y * d.x - d.y * l.x, b += (l.x + d.x) * m, x += (l.y + d.y) * m, v += m * 3;
-        v === 0 ? E = pt[0] : E = [b / v, x / v];
+        for (v = y = x = 0, n = 0, r = et - 1; n < et; r = n++)
+          l = pt[n], d = pt[r], m = l.y * d.x - d.y * l.x, y += (l.x + d.x) * m, x += (l.y + d.y) * m, v += m * 3;
+        v === 0 ? E = pt[0] : E = [y / v, x / v];
         var oe = i.unproject(M(E));
         return Z([oe.lat + I.lat, oe.lng + I.lng]);
       }
       function Ji(t) {
-        for (var i = 0, n = 0, s = 0, l = 0; l < t.length; l++) {
+        for (var i = 0, n = 0, r = 0, l = 0; l < t.length; l++) {
           var d = Z(t[l]);
-          i += d.lat, n += d.lng, s++;
+          i += d.lat, n += d.lng, r++;
         }
-        return Z([i / s, n / s]);
+        return Z([i / r, n / r]);
       }
       var Ia = {
         __proto__: null,
-        clipPolygon: pr,
-        polygonCenter: fr,
+        clipPolygon: ps,
+        polygonCenter: fs,
         centroid: Ji
       };
-      function mr(t, i) {
+      function ms(t, i) {
         if (!i || !t.length)
           return t.slice();
         var n = i * i;
         return t = Ma(t, n), t = La(t, n), t;
       }
-      function gr(t, i, n) {
-        return Math.sqrt(Te(t, i, n, !0));
+      function gs(t, i, n) {
+        return Math.sqrt(Ee(t, i, n, !0));
       }
       function Ca(t, i, n) {
-        return Te(t, i, n);
+        return Ee(t, i, n);
       }
       function La(t, i) {
-        var n = t.length, s = typeof Uint8Array < "u" ? Uint8Array : Array, l = new s(n);
+        var n = t.length, r = typeof Uint8Array < "u" ? Uint8Array : Array, l = new r(n);
         l[0] = l[n - 1] = 1, Xi(t, l, i, 0, n - 1);
         var d, m = [];
         for (d = 0; d < n; d++)
           l[d] && m.push(t[d]);
         return m;
       }
-      function Xi(t, i, n, s, l) {
-        var d = 0, m, v, b;
-        for (v = s + 1; v <= l - 1; v++)
-          b = Te(t[v], t[s], t[l], !0), b > d && (m = v, d = b);
-        d > n && (i[m] = 1, Xi(t, i, n, s, m), Xi(t, i, n, m, l));
+      function Xi(t, i, n, r, l) {
+        var d = 0, m, v, y;
+        for (v = r + 1; v <= l - 1; v++)
+          y = Ee(t[v], t[r], t[l], !0), y > d && (m = v, d = y);
+        d > n && (i[m] = 1, Xi(t, i, n, r, m), Xi(t, i, n, m, l));
       }
       function Ma(t, i) {
-        for (var n = [t[0]], s = 1, l = 0, d = t.length; s < d; s++)
-          za(t[s], t[l]) > i && (n.push(t[s]), l = s);
+        for (var n = [t[0]], r = 1, l = 0, d = t.length; r < d; r++)
+          za(t[r], t[l]) > i && (n.push(t[r]), l = r);
         return l < d - 1 && n.push(t[d - 1]), n;
       }
-      var vr;
-      function _r(t, i, n, s, l) {
-        var d = s ? vr : Gt(t, n), m = Gt(i, n), v, b, x;
-        for (vr = m; ; ) {
+      var vs;
+      function _s(t, i, n, r, l) {
+        var d = r ? vs : Gt(t, n), m = Gt(i, n), v, y, x;
+        for (vs = m; ; ) {
           if (!(d | m))
             return [t, i];
           if (d & m)
             return !1;
-          v = d || m, b = Je(t, i, v, n, l), x = Gt(b, n), v === d ? (t = b, d = x) : (i = b, m = x);
+          v = d || m, y = Je(t, i, v, n, l), x = Gt(y, n), v === d ? (t = y, d = x) : (i = y, m = x);
         }
       }
-      function Je(t, i, n, s, l) {
-        var d = i.x - t.x, m = i.y - t.y, v = s.min, b = s.max, x, E;
-        return n & 8 ? (x = t.x + d * (b.y - t.y) / m, E = b.y) : n & 4 ? (x = t.x + d * (v.y - t.y) / m, E = v.y) : n & 2 ? (x = b.x, E = t.y + m * (b.x - t.x) / d) : n & 1 && (x = v.x, E = t.y + m * (v.x - t.x) / d), new z(x, E, l);
+      function Je(t, i, n, r, l) {
+        var d = i.x - t.x, m = i.y - t.y, v = r.min, y = r.max, x, E;
+        return n & 8 ? (x = t.x + d * (y.y - t.y) / m, E = y.y) : n & 4 ? (x = t.x + d * (v.y - t.y) / m, E = v.y) : n & 2 ? (x = y.x, E = t.y + m * (y.x - t.x) / d) : n & 1 && (x = v.x, E = t.y + m * (v.x - t.x) / d), new z(x, E, l);
       }
       function Gt(t, i) {
         var n = 0;
         return t.x < i.min.x ? n |= 1 : t.x > i.max.x && (n |= 2), t.y < i.min.y ? n |= 4 : t.y > i.max.y && (n |= 8), n;
       }
       function za(t, i) {
-        var n = i.x - t.x, s = i.y - t.y;
-        return n * n + s * s;
+        var n = i.x - t.x, r = i.y - t.y;
+        return n * n + r * r;
       }
-      function Te(t, i, n, s) {
-        var l = i.x, d = i.y, m = n.x - l, v = n.y - d, b = m * m + v * v, x;
-        return b > 0 && (x = ((t.x - l) * m + (t.y - d) * v) / b, x > 1 ? (l = n.x, d = n.y) : x > 0 && (l += m * x, d += v * x)), m = t.x - l, v = t.y - d, s ? m * m + v * v : new z(l, d);
+      function Ee(t, i, n, r) {
+        var l = i.x, d = i.y, m = n.x - l, v = n.y - d, y = m * m + v * v, x;
+        return y > 0 && (x = ((t.x - l) * m + (t.y - d) * v) / y, x > 1 ? (l = n.x, d = n.y) : x > 0 && (l += m * x, d += v * x)), m = t.x - l, v = t.y - d, r ? m * m + v * v : new z(l, d);
       }
       function ut(t) {
         return !tt(t[0]) || typeof t[0][0] != "object" && typeof t[0][0] < "u";
       }
-      function br(t) {
+      function ys(t) {
         return console.warn("Deprecated use of _flat, please use L.LineUtil.isFlat instead."), ut(t);
       }
-      function yr(t, i) {
-        var n, s, l, d, m, v, b, x;
+      function bs(t, i) {
+        var n, r, l, d, m, v, y, x;
         if (!t || t.length === 0)
           throw new Error("latlngs not passed");
         ut(t) || (console.warn("latlngs are not flat! Only the first ring will be used"), t = t[0]);
@@ -5711,16 +5714,16 @@ function ql() {
           var pt = Z(t[n]);
           et.push(i.project(Z([pt.lat - E.lat, pt.lng - E.lng])));
         }
-        for (n = 0, s = 0; n < nt - 1; n++)
-          s += et[n].distanceTo(et[n + 1]) / 2;
-        if (s === 0)
+        for (n = 0, r = 0; n < nt - 1; n++)
+          r += et[n].distanceTo(et[n + 1]) / 2;
+        if (r === 0)
           x = et[0];
         else
           for (n = 0, d = 0; n < nt - 1; n++)
-            if (m = et[n], v = et[n + 1], l = m.distanceTo(v), d += l, d > s) {
-              b = (d - s) / l, x = [
-                v.x - b * (v.x - m.x),
-                v.y - b * (v.y - m.y)
+            if (m = et[n], v = et[n + 1], l = m.distanceTo(v), d += l, d > r) {
+              y = (d - r) / l, x = [
+                v.x - y * (v.x - m.x),
+                v.y - y * (v.y - m.y)
               ];
               break;
             }
@@ -5729,16 +5732,16 @@ function ql() {
       }
       var Oa = {
         __proto__: null,
-        simplify: mr,
-        pointToSegmentDistance: gr,
+        simplify: ms,
+        pointToSegmentDistance: gs,
         closestPointOnSegment: Ca,
-        clipSegment: _r,
+        clipSegment: _s,
         _getEdgeIntersection: Je,
         _getBitCode: Gt,
-        _sqClosestPointOnSegment: Te,
+        _sqClosestPointOnSegment: Ee,
         isFlat: ut,
-        _flat: br,
-        polylineCenter: yr
+        _flat: ys,
+        polylineCenter: bs
       }, Qi = {
         project: function(t) {
           return new z(t.lng, t.lat);
@@ -5752,12 +5755,12 @@ function ql() {
         R_MINOR: 6356752314245179e-9,
         bounds: new G([-2003750834279e-5, -1549657073972e-5], [2003750834279e-5, 1876465623138e-5]),
         project: function(t) {
-          var i = Math.PI / 180, n = this.R, s = t.lat * i, l = this.R_MINOR / n, d = Math.sqrt(1 - l * l), m = d * Math.sin(s), v = Math.tan(Math.PI / 4 - s / 2) / Math.pow((1 - m) / (1 + m), d / 2);
-          return s = -n * Math.log(Math.max(v, 1e-10)), new z(t.lng * i * n, s);
+          var i = Math.PI / 180, n = this.R, r = t.lat * i, l = this.R_MINOR / n, d = Math.sqrt(1 - l * l), m = d * Math.sin(r), v = Math.tan(Math.PI / 4 - r / 2) / Math.pow((1 - m) / (1 + m), d / 2);
+          return r = -n * Math.log(Math.max(v, 1e-10)), new z(t.lng * i * n, r);
         },
         unproject: function(t) {
-          for (var i = 180 / Math.PI, n = this.R, s = this.R_MINOR / n, l = Math.sqrt(1 - s * s), d = Math.exp(-t.y / n), m = Math.PI / 2 - 2 * Math.atan(d), v = 0, b = 0.1, x; v < 15 && Math.abs(b) > 1e-7; v++)
-            x = l * Math.sin(m), x = Math.pow((1 - x) / (1 + x), l / 2), b = Math.PI / 2 - 2 * Math.atan(d * x) - m, m += b;
+          for (var i = 180 / Math.PI, n = this.R, r = this.R_MINOR / n, l = Math.sqrt(1 - r * r), d = Math.exp(-t.y / n), m = Math.PI / 2 - 2 * Math.atan(d), v = 0, y = 0.1, x; v < 15 && Math.abs(y) > 1e-7; v++)
+            x = l * Math.sin(m), x = Math.pow((1 - x) / (1 + x), l / 2), y = Math.PI / 2 - 2 * Math.atan(d * x) - m, m += y;
           return new j(m * i, t.x * i / n);
         }
       }, Ra = {
@@ -5770,15 +5773,15 @@ function ql() {
         projection: tn,
         transformation: (function() {
           var t = 0.5 / (Math.PI * tn.R);
-          return ge(t, 0.5, -t, 0.5);
+          return ve(t, 0.5, -t, 0.5);
         })()
-      }), xr = o({}, Ot, {
+      }), xs = o({}, Ot, {
         code: "EPSG:4326",
         projection: Qi,
-        transformation: ge(1 / 180, 1, -1 / 180, 0.5)
+        transformation: ve(1 / 180, 1, -1 / 180, 0.5)
       }), Ba = o({}, Pt, {
         projection: Qi,
-        transformation: ge(1, 0, -1, 0),
+        transformation: ve(1, 0, -1, 0),
         scale: function(t) {
           return Math.pow(2, t);
         },
@@ -5786,13 +5789,13 @@ function ql() {
           return Math.log(t) / Math.LN2;
         },
         distance: function(t, i) {
-          var n = i.lng - t.lng, s = i.lat - t.lat;
-          return Math.sqrt(n * n + s * s);
+          var n = i.lng - t.lng, r = i.lat - t.lat;
+          return Math.sqrt(n * n + r * r);
         },
         infinite: !0
       });
-      Pt.Earth = Ot, Pt.EPSG3395 = Na, Pt.EPSG3857 = Pi, Pt.EPSG900913 = js, Pt.EPSG4326 = xr, Pt.Simple = Ba;
-      var gt = me.extend({
+      Pt.Earth = Ot, Pt.EPSG3395 = Na, Pt.EPSG3857 = Pi, Pt.EPSG900913 = jr, Pt.EPSG4326 = xs, Pt.Simple = Ba;
+      var gt = ge.extend({
         // Classes extending `L.Layer` will inherit the following options:
         options: {
           // @option pane: String = 'overlayPane'
@@ -5902,8 +5905,8 @@ function ql() {
         },
         _updateZoomLevels: function() {
           var t = 1 / 0, i = -1 / 0, n = this._getZoomSpan();
-          for (var s in this._zoomBoundLayers) {
-            var l = this._zoomBoundLayers[s].options;
+          for (var r in this._zoomBoundLayers) {
+            var l = this._zoomBoundLayers[r].options;
             t = l.minZoom === void 0 ? t : Math.min(t, l.minZoom), i = l.maxZoom === void 0 ? i : Math.max(i, l.maxZoom);
           }
           this._layersMaxZoom = i === -1 / 0 ? void 0 : i, this._layersMinZoom = t === 1 / 0 ? void 0 : t, n !== this._getZoomSpan() && this.fire("zoomlevelschange"), this.options.maxZoom === void 0 && this._layersMaxZoom && this.getZoom() > this._layersMaxZoom && this.setZoom(this._layersMaxZoom), this.options.minZoom === void 0 && this._layersMinZoom && this.getZoom() < this._layersMinZoom && this.setZoom(this._layersMinZoom);
@@ -5912,9 +5915,9 @@ function ql() {
       var ie = gt.extend({
         initialize: function(t, i) {
           w(this, i), this._layers = {};
-          var n, s;
+          var n, r;
           if (t)
-            for (n = 0, s = t.length; n < s; n++)
+            for (n = 0, r = t.length; n < r; n++)
               this.addLayer(t[n]);
         },
         // @method addLayer(layer: Layer): this
@@ -5951,9 +5954,9 @@ function ql() {
         // additional parameters. Has no effect if the layers contained do not
         // implement `methodName`.
         invoke: function(t) {
-          var i = Array.prototype.slice.call(arguments, 1), n, s;
+          var i = Array.prototype.slice.call(arguments, 1), n, r;
           for (n in this._layers)
-            s = this._layers[n], s[t] && s[t].apply(s, i);
+            r = this._layers[n], r[t] && r[t].apply(r, i);
           return this;
         },
         onAdd: function(t) {
@@ -6101,13 +6104,13 @@ function ql() {
               throw new Error("iconUrl not set in Icon options (see the docs).");
             return null;
           }
-          var s = this._createImg(n, i && i.tagName === "IMG" ? i : null);
-          return this._setIconStyles(s, t), (this.options.crossOrigin || this.options.crossOrigin === "") && (s.crossOrigin = this.options.crossOrigin === !0 ? "" : this.options.crossOrigin), s;
+          var r = this._createImg(n, i && i.tagName === "IMG" ? i : null);
+          return this._setIconStyles(r, t), (this.options.crossOrigin || this.options.crossOrigin === "") && (r.crossOrigin = this.options.crossOrigin === !0 ? "" : this.options.crossOrigin), r;
         },
         _setIconStyles: function(t, i) {
-          var n = this.options, s = n[i + "Size"];
-          typeof s == "number" && (s = [s, s]);
-          var l = M(s), d = M(i === "shadow" && n.shadowAnchor || n.iconAnchor || l && l.divideBy(2, !0));
+          var n = this.options, r = n[i + "Size"];
+          typeof r == "number" && (r = [r, r]);
+          var l = M(r), d = M(i === "shadow" && n.shadowAnchor || n.iconAnchor || l && l.divideBy(2, !0));
           t.className = "leaflet-marker-" + i + " " + (n.className || ""), d && (t.style.marginLeft = -d.x + "px", t.style.marginTop = -d.y + "px"), l && (t.style.width = l.x + "px", t.style.height = l.y + "px");
         },
         _createImg: function(t, i) {
@@ -6120,7 +6123,7 @@ function ql() {
       function Ua(t) {
         return new ne(t);
       }
-      var Ee = ne.extend({
+      var Se = ne.extend({
         options: {
           iconUrl: "marker-icon.png",
           iconRetinaUrl: "marker-icon-2x.png",
@@ -6132,11 +6135,11 @@ function ql() {
           shadowSize: [41, 41]
         },
         _getIconUrl: function(t) {
-          return typeof Ee.imagePath != "string" && (Ee.imagePath = this._detectIconPath()), (this.options.imagePath || Ee.imagePath) + ne.prototype._getIconUrl.call(this, t);
+          return typeof Se.imagePath != "string" && (Se.imagePath = this._detectIconPath()), (this.options.imagePath || Se.imagePath) + ne.prototype._getIconUrl.call(this, t);
         },
         _stripUrl: function(t) {
-          var i = function(n, s, l) {
-            var d = s.exec(n);
+          var i = function(n, r, l) {
+            var d = r.exec(n);
             return d && d[l];
           };
           return t = i(t, /^url\((['"])?(.+)\1\)$/, 2), t && i(t, /^(.*)marker-icon\.png$/, 1);
@@ -6148,7 +6151,7 @@ function ql() {
           var n = document.querySelector('link[href$="leaflet.css"]');
           return n ? n.href.substring(0, n.href.length - 11 - 1) : "";
         }
-      }), wr = wt.extend({
+      }), ws = wt.extend({
         initialize: function(t) {
           this._marker = t;
         },
@@ -6173,27 +6176,27 @@ function ql() {
           return this._draggable && this._draggable._moved;
         },
         _adjustPan: function(t) {
-          var i = this._marker, n = i._map, s = this._marker.options.autoPanSpeed, l = this._marker.options.autoPanPadding, d = Wt(i._icon), m = n.getPixelBounds(), v = n.getPixelOrigin(), b = st(
+          var i = this._marker, n = i._map, r = this._marker.options.autoPanSpeed, l = this._marker.options.autoPanPadding, d = Wt(i._icon), m = n.getPixelBounds(), v = n.getPixelOrigin(), y = rt(
             m.min._subtract(v).add(l),
             m.max._subtract(v).subtract(l)
           );
-          if (!b.contains(d)) {
+          if (!y.contains(d)) {
             var x = M(
-              (Math.max(b.max.x, d.x) - b.max.x) / (m.max.x - b.max.x) - (Math.min(b.min.x, d.x) - b.min.x) / (m.min.x - b.min.x),
-              (Math.max(b.max.y, d.y) - b.max.y) / (m.max.y - b.max.y) - (Math.min(b.min.y, d.y) - b.min.y) / (m.min.y - b.min.y)
-            ).multiplyBy(s);
-            n.panBy(x, { animate: !1 }), this._draggable._newPos._add(x), this._draggable._startPos._add(x), X(i._icon, this._draggable._newPos), this._onDrag(t), this._panRequest = rt(this._adjustPan.bind(this, t));
+              (Math.max(y.max.x, d.x) - y.max.x) / (m.max.x - y.max.x) - (Math.min(y.min.x, d.x) - y.min.x) / (m.min.x - y.min.x),
+              (Math.max(y.max.y, d.y) - y.max.y) / (m.max.y - y.max.y) - (Math.min(y.min.y, d.y) - y.min.y) / (m.min.y - y.min.y)
+            ).multiplyBy(r);
+            n.panBy(x, { animate: !1 }), this._draggable._newPos._add(x), this._draggable._startPos._add(x), X(i._icon, this._draggable._newPos), this._onDrag(t), this._panRequest = st(this._adjustPan.bind(this, t));
           }
         },
         _onDragStart: function() {
           this._oldLatLng = this._marker.getLatLng(), this._marker.closePopup && this._marker.closePopup(), this._marker.fire("movestart").fire("dragstart");
         },
         _onPreDrag: function(t) {
-          this._marker.options.autoPan && (dt(this._panRequest), this._panRequest = rt(this._adjustPan.bind(this, t)));
+          this._marker.options.autoPan && (dt(this._panRequest), this._panRequest = st(this._adjustPan.bind(this, t)));
         },
         _onDrag: function(t) {
-          var i = this._marker, n = i._shadow, s = Wt(i._icon), l = i._map.layerPointToLatLng(s);
-          n && X(n, s), i._latlng = l, t.latlng = l, t.oldLatLng = this._oldLatLng, i.fire("move", t).fire("drag", t);
+          var i = this._marker, n = i._shadow, r = Wt(i._icon), l = i._map.layerPointToLatLng(r);
+          n && X(n, r), i._latlng = l, t.latlng = l, t.oldLatLng = this._oldLatLng, i.fire("move", t).fire("drag", t);
         },
         _onDragEnd: function(t) {
           dt(this._panRequest), delete this._oldLatLng, this._marker.fire("moveend").fire("dragend", t);
@@ -6206,7 +6209,7 @@ function ql() {
           // Icon instance to use for rendering the marker.
           // See [Icon documentation](#L.Icon) for details on how to customize the marker icon.
           // If not specified, a common instance of `L.Icon.Default` is used.
-          icon: new Ee(),
+          icon: new Se(),
           // Option inherited from "Interactive layer" abstract class
           interactive: !0,
           // @option keyboard: Boolean = true
@@ -6318,13 +6321,13 @@ function ql() {
           return this;
         },
         _initIcon: function() {
-          var t = this.options, i = "leaflet-zoom-" + (this._zoomAnimated ? "animated" : "hide"), n = t.icon.createIcon(this._icon), s = !1;
-          n !== this._icon && (this._icon && this._removeIcon(), s = !0, t.title && (n.title = t.title), n.tagName === "IMG" && (n.alt = t.alt || "")), B(n, i), t.keyboard && (n.tabIndex = "0", n.setAttribute("role", "button")), this._icon = n, t.riseOnHover && this.on({
+          var t = this.options, i = "leaflet-zoom-" + (this._zoomAnimated ? "animated" : "hide"), n = t.icon.createIcon(this._icon), r = !1;
+          n !== this._icon && (this._icon && this._removeIcon(), r = !0, t.title && (n.title = t.title), n.tagName === "IMG" && (n.alt = t.alt || "")), B(n, i), t.keyboard && (n.tabIndex = "0", n.setAttribute("role", "button")), this._icon = n, t.riseOnHover && this.on({
             mouseover: this._bringToFront,
             mouseout: this._resetZIndex
           }), this.options.autoPanOnFocus && O(n, "focus", this._panOnFocus, this);
           var l = t.icon.createShadow(this._shadow), d = !1;
-          l !== this._shadow && (this._removeShadow(), d = !0), l && (B(l, i), l.alt = ""), this._shadow = l, t.opacity < 1 && this._updateOpacity(), s && this.getPane().appendChild(this._icon), this._initInteraction(), l && d && this.getPane(t.shadowPane).appendChild(this._shadow);
+          l !== this._shadow && (this._removeShadow(), d = !0), l && (B(l, i), l.alt = ""), this._shadow = l, t.opacity < 1 && this._updateOpacity(), r && this.getPane().appendChild(this._icon), this._initInteraction(), l && d && this.getPane(t.shadowPane).appendChild(this._shadow);
         },
         _removeIcon: function() {
           this.options.riseOnHover && this.off({
@@ -6346,9 +6349,9 @@ function ql() {
           this._setPos(i);
         },
         _initInteraction: function() {
-          if (this.options.interactive && (B(this._icon, "leaflet-interactive"), this.addInteractiveTarget(this._icon), wr)) {
+          if (this.options.interactive && (B(this._icon, "leaflet-interactive"), this.addInteractiveTarget(this._icon), ws)) {
             var t = this.options.draggable;
-            this.dragging && (t = this.dragging.enabled(), this.dragging.disable()), this.dragging = new wr(this), t && this.dragging.enable();
+            this.dragging && (t = this.dragging.enabled(), this.dragging.disable()), this.dragging = new ws(this), t && this.dragging.enable();
           }
         },
         // @method setOpacity(opacity: Number): this
@@ -6369,10 +6372,10 @@ function ql() {
         _panOnFocus: function() {
           var t = this._map;
           if (t) {
-            var i = this.options.icon.options, n = i.iconSize ? M(i.iconSize) : M(0, 0), s = i.iconAnchor ? M(i.iconAnchor) : M(0, 0);
+            var i = this.options.icon.options, n = i.iconSize ? M(i.iconSize) : M(0, 0), r = i.iconAnchor ? M(i.iconAnchor) : M(0, 0);
             t.panInside(this._latlng, {
-              paddingTopLeft: s,
-              paddingBottomRight: n.subtract(s)
+              paddingTopLeft: r,
+              paddingBottomRight: n.subtract(r)
             });
           }
         },
@@ -6513,8 +6516,8 @@ function ql() {
           this._point = this._map.latLngToLayerPoint(this._latlng), this._updateBounds();
         },
         _updateBounds: function() {
-          var t = this._radius, i = this._radiusY || t, n = this._clickTolerance(), s = [t + n, i + n];
-          this._pxBounds = new G(this._point.subtract(s), this._point.add(s));
+          var t = this._radius, i = this._radiusY || t, n = this._clickTolerance(), r = [t + n, i + n];
+          this._pxBounds = new G(this._point.subtract(r), this._point.add(r));
         },
         _update: function() {
           this._map && this._updatePath();
@@ -6560,12 +6563,12 @@ function ql() {
         },
         setStyle: Nt.prototype.setStyle,
         _project: function() {
-          var t = this._latlng.lng, i = this._latlng.lat, n = this._map, s = n.options.crs;
-          if (s.distance === Ot.distance) {
-            var l = Math.PI / 180, d = this._mRadius / Ot.R / l, m = n.project([i + d, t]), v = n.project([i - d, t]), b = m.add(v).divideBy(2), x = n.unproject(b).lat, E = Math.acos((Math.cos(d * l) - Math.sin(i * l) * Math.sin(x * l)) / (Math.cos(i * l) * Math.cos(x * l))) / l;
-            (isNaN(E) || E === 0) && (E = d / Math.cos(Math.PI / 180 * i)), this._point = b.subtract(n.getPixelOrigin()), this._radius = isNaN(E) ? 0 : b.x - n.project([x, t - E]).x, this._radiusY = b.y - m.y;
+          var t = this._latlng.lng, i = this._latlng.lat, n = this._map, r = n.options.crs;
+          if (r.distance === Ot.distance) {
+            var l = Math.PI / 180, d = this._mRadius / Ot.R / l, m = n.project([i + d, t]), v = n.project([i - d, t]), y = m.add(v).divideBy(2), x = n.unproject(y).lat, E = Math.acos((Math.cos(d * l) - Math.sin(i * l) * Math.sin(x * l)) / (Math.cos(i * l) * Math.cos(x * l))) / l;
+            (isNaN(E) || E === 0) && (E = d / Math.cos(Math.PI / 180 * i)), this._point = y.subtract(n.getPixelOrigin()), this._radius = isNaN(E) ? 0 : y.x - n.project([x, t - E]).x, this._radiusY = y.y - m.y;
           } else {
-            var I = s.unproject(s.project(this._latlng).subtract([this._mRadius, 0]));
+            var I = r.unproject(r.project(this._latlng).subtract([this._mRadius, 0]));
             this._point = n.latLngToLayerPoint(this._latlng), this._radius = this._point.x - n.latLngToLayerPoint(I).x;
           }
           this._updateBounds();
@@ -6607,11 +6610,11 @@ function ql() {
         // @method closestLayerPoint(p: Point): Point
         // Returns the point closest to `p` on the Polyline.
         closestLayerPoint: function(t) {
-          for (var i = 1 / 0, n = null, s = Te, l, d, m = 0, v = this._parts.length; m < v; m++)
-            for (var b = this._parts[m], x = 1, E = b.length; x < E; x++) {
-              l = b[x - 1], d = b[x];
-              var I = s(t, l, d, !0);
-              I < i && (i = I, n = s(t, l, d));
+          for (var i = 1 / 0, n = null, r = Ee, l, d, m = 0, v = this._parts.length; m < v; m++)
+            for (var y = this._parts[m], x = 1, E = y.length; x < E; x++) {
+              l = y[x - 1], d = y[x];
+              var I = r(t, l, d, !0);
+              I < i && (i = I, n = r(t, l, d));
             }
           return n && (n.distance = Math.sqrt(i)), n;
         },
@@ -6620,7 +6623,7 @@ function ql() {
         getCenter: function() {
           if (!this._map)
             throw new Error("Must add layer to map before using getCenter()");
-          return yr(this._defaultShape(), this._map.options.crs);
+          return bs(this._defaultShape(), this._map.options.crs);
         },
         // @method getBounds(): LatLngBounds
         // Returns the `LatLngBounds` of the path.
@@ -6642,8 +6645,8 @@ function ql() {
         },
         // recursively convert latlngs input into actual LatLng instances; calculate bounds along the way
         _convertLatLngs: function(t) {
-          for (var i = [], n = ut(t), s = 0, l = t.length; s < l; s++)
-            n ? (i[s] = Z(t[s]), this._bounds.extend(i[s])) : i[s] = this._convertLatLngs(t[s]);
+          for (var i = [], n = ut(t), r = 0, l = t.length; r < l; r++)
+            n ? (i[r] = Z(t[r]), this._bounds.extend(i[r])) : i[r] = this._convertLatLngs(t[r]);
           return i;
         },
         _project: function() {
@@ -6659,8 +6662,8 @@ function ql() {
         },
         // recursively turns latlngs into a set of rings with projected coordinates
         _projectLatlngs: function(t, i, n) {
-          var s = t[0] instanceof j, l = t.length, d, m;
-          if (s) {
+          var r = t[0] instanceof j, l = t.length, d, m;
+          if (r) {
             for (m = [], d = 0; d < l; d++)
               m[d] = this._map.latLngToLayerPoint(t[d]), n.extend(m[d]);
             i.push(m);
@@ -6676,16 +6679,16 @@ function ql() {
               this._parts = this._rings;
               return;
             }
-            var i = this._parts, n, s, l, d, m, v, b;
+            var i = this._parts, n, r, l, d, m, v, y;
             for (n = 0, l = 0, d = this._rings.length; n < d; n++)
-              for (b = this._rings[n], s = 0, m = b.length; s < m - 1; s++)
-                v = _r(b[s], b[s + 1], t, s, !0), v && (i[l] = i[l] || [], i[l].push(v[0]), (v[1] !== b[s + 1] || s === m - 2) && (i[l].push(v[1]), l++));
+              for (y = this._rings[n], r = 0, m = y.length; r < m - 1; r++)
+                v = _s(y[r], y[r + 1], t, r, !0), v && (i[l] = i[l] || [], i[l].push(v[0]), (v[1] !== y[r + 1] || r === m - 2) && (i[l].push(v[1]), l++));
           }
         },
         // simplify each clipped part of the polyline for performance
         _simplifyPoints: function() {
-          for (var t = this._parts, i = this.options.smoothFactor, n = 0, s = t.length; n < s; n++)
-            t[n] = mr(t[n], i);
+          for (var t = this._parts, i = this.options.smoothFactor, n = 0, r = t.length; n < r; n++)
+            t[n] = ms(t[n], i);
         },
         _update: function() {
           this._map && (this._clipPoints(), this._simplifyPoints(), this._updatePath());
@@ -6695,12 +6698,12 @@ function ql() {
         },
         // Needed by the `Canvas` renderer for interactivity
         _containsPoint: function(t, i) {
-          var n, s, l, d, m, v, b = this._clickTolerance();
+          var n, r, l, d, m, v, y = this._clickTolerance();
           if (!this._pxBounds || !this._pxBounds.contains(t))
             return !1;
           for (n = 0, d = this._parts.length; n < d; n++)
-            for (v = this._parts[n], s = 0, m = v.length, l = m - 1; s < m; l = s++)
-              if (!(!i && s === 0) && gr(t, v[l], v[s]) <= b)
+            for (v = this._parts[n], r = 0, m = v.length, l = m - 1; r < m; l = r++)
+              if (!(!i && r === 0) && gs(t, v[l], v[r]) <= y)
                 return !0;
           return !1;
         }
@@ -6708,8 +6711,8 @@ function ql() {
       function Ha(t, i) {
         return new At(t, i);
       }
-      At._flat = br;
-      var re = At.extend({
+      At._flat = ys;
+      var se = At.extend({
         options: {
           fill: !0
         },
@@ -6721,7 +6724,7 @@ function ql() {
         getCenter: function() {
           if (!this._map)
             throw new Error("Must add layer to map before using getCenter()");
-          return fr(this._defaultShape(), this._map.options.crs);
+          return fs(this._defaultShape(), this._map.options.crs);
         },
         _convertLatLngs: function(t) {
           var i = At.prototype._convertLatLngs.call(this, t), n = i.length;
@@ -6740,8 +6743,8 @@ function ql() {
               this._parts = this._rings;
               return;
             }
-            for (var s = 0, l = this._rings.length, d; s < l; s++)
-              d = pr(this._rings[s], t, !0), d.length && this._parts.push(d);
+            for (var r = 0, l = this._rings.length, d; r < l; r++)
+              d = ps(this._rings[r], t, !0), d.length && this._parts.push(d);
           }
         },
         _updatePath: function() {
@@ -6749,17 +6752,17 @@ function ql() {
         },
         // Needed by the `Canvas` renderer for interactivity
         _containsPoint: function(t) {
-          var i = !1, n, s, l, d, m, v, b, x;
+          var i = !1, n, r, l, d, m, v, y, x;
           if (!this._pxBounds || !this._pxBounds.contains(t))
             return !1;
-          for (d = 0, b = this._parts.length; d < b; d++)
+          for (d = 0, y = this._parts.length; d < y; d++)
             for (n = this._parts[d], m = 0, x = n.length, v = x - 1; m < x; v = m++)
-              s = n[m], l = n[v], s.y > t.y != l.y > t.y && t.x < (l.x - s.x) * (t.y - s.y) / (l.y - s.y) + s.x && (i = !i);
+              r = n[m], l = n[v], r.y > t.y != l.y > t.y && t.x < (l.x - r.x) * (t.y - r.y) / (l.y - r.y) + r.x && (i = !i);
           return i || At.prototype._containsPoint.call(this, t, !0);
         }
       });
       function Ga(t, i) {
-        return new re(t, i);
+        return new se(t, i);
       }
       var It = Dt.extend({
         /* @section
@@ -6817,9 +6820,9 @@ function ql() {
         // @method addData( <GeoJSON> data ): this
         // Adds a GeoJSON object to the layer.
         addData: function(t) {
-          var i = tt(t) ? t : t.features, n, s, l;
+          var i = tt(t) ? t : t.features, n, r, l;
           if (i) {
-            for (n = 0, s = i.length; n < s; n++)
+            for (n = 0, r = i.length; n < r; n++)
               l = i[n], (l.geometries || l.geometry || l.features || l.coordinates) && this.addData(l);
             return this;
           }
@@ -6847,22 +6850,22 @@ function ql() {
         }
       });
       function ti(t, i) {
-        var n = t.type === "Feature" ? t.geometry : t, s = n ? n.coordinates : null, l = [], d = i && i.pointToLayer, m = i && i.coordsToLatLng || nn, v, b, x, E;
-        if (!s && !n)
+        var n = t.type === "Feature" ? t.geometry : t, r = n ? n.coordinates : null, l = [], d = i && i.pointToLayer, m = i && i.coordsToLatLng || nn, v, y, x, E;
+        if (!r && !n)
           return null;
         switch (n.type) {
           case "Point":
-            return v = m(s), $r(d, t, v, i);
+            return v = m(r), $s(d, t, v, i);
           case "MultiPoint":
-            for (x = 0, E = s.length; x < E; x++)
-              v = m(s[x]), l.push($r(d, t, v, i));
+            for (x = 0, E = r.length; x < E; x++)
+              v = m(r[x]), l.push($s(d, t, v, i));
             return new Dt(l);
           case "LineString":
           case "MultiLineString":
-            return b = ei(s, n.type === "LineString" ? 0 : 1, m), new At(b, i);
+            return y = ei(r, n.type === "LineString" ? 0 : 1, m), new At(y, i);
           case "Polygon":
           case "MultiPolygon":
-            return b = ei(s, n.type === "Polygon" ? 1 : 2, m), new re(b, i);
+            return y = ei(r, n.type === "Polygon" ? 1 : 2, m), new se(y, i);
           case "GeometryCollection":
             for (x = 0, E = n.geometries.length; x < E; x++) {
               var I = ti({
@@ -6883,26 +6886,26 @@ function ql() {
             throw new Error("Invalid GeoJSON object.");
         }
       }
-      function $r(t, i, n, s) {
-        return t ? t(i, n) : new Xe(n, s && s.markersInheritOptions && s);
+      function $s(t, i, n, r) {
+        return t ? t(i, n) : new Xe(n, r && r.markersInheritOptions && r);
       }
       function nn(t) {
         return new j(t[1], t[0], t[2]);
       }
       function ei(t, i, n) {
-        for (var s = [], l = 0, d = t.length, m; l < d; l++)
-          m = i ? ei(t[l], i - 1, n) : (n || nn)(t[l]), s.push(m);
-        return s;
+        for (var r = [], l = 0, d = t.length, m; l < d; l++)
+          m = i ? ei(t[l], i - 1, n) : (n || nn)(t[l]), r.push(m);
+        return r;
       }
-      function rn(t, i) {
+      function sn(t, i) {
         return t = Z(t), t.alt !== void 0 ? [S(t.lng, i), S(t.lat, i), S(t.alt, i)] : [S(t.lng, i), S(t.lat, i)];
       }
-      function ii(t, i, n, s) {
+      function ii(t, i, n, r) {
         for (var l = [], d = 0, m = t.length; d < m; d++)
-          l.push(i ? ii(t[d], ut(t[d]) ? 0 : i - 1, n, s) : rn(t[d], s));
+          l.push(i ? ii(t[d], ut(t[d]) ? 0 : i - 1, n, r) : sn(t[d], r));
         return !i && n && l.length > 0 && l.push(l[0].slice()), l;
       }
-      function se(t, i) {
+      function re(t, i) {
         return t.feature ? o({}, t.feature, { geometry: i }) : ni(i);
       }
       function ni(t) {
@@ -6912,28 +6915,28 @@ function ql() {
           geometry: t
         };
       }
-      var sn = {
+      var rn = {
         toGeoJSON: function(t) {
-          return se(this, {
+          return re(this, {
             type: "Point",
-            coordinates: rn(this.getLatLng(), t)
+            coordinates: sn(this.getLatLng(), t)
           });
         }
       };
-      Xe.include(sn), en.include(sn), Qe.include(sn), At.include({
+      Xe.include(rn), en.include(rn), Qe.include(rn), At.include({
         toGeoJSON: function(t) {
           var i = !ut(this._latlngs), n = ii(this._latlngs, i ? 1 : 0, !1, t);
-          return se(this, {
+          return re(this, {
             type: (i ? "Multi" : "") + "LineString",
             coordinates: n
           });
         }
-      }), re.include({
+      }), se.include({
         toGeoJSON: function(t) {
-          var i = !ut(this._latlngs), n = i && !ut(this._latlngs[0]), s = ii(this._latlngs, n ? 2 : i ? 1 : 0, !0, t);
-          return i || (s = [s]), se(this, {
+          var i = !ut(this._latlngs), n = i && !ut(this._latlngs[0]), r = ii(this._latlngs, n ? 2 : i ? 1 : 0, !0, t);
+          return i || (r = [r]), re(this, {
             type: (n ? "Multi" : "") + "Polygon",
-            coordinates: s
+            coordinates: r
           });
         }
       }), ie.include({
@@ -6941,7 +6944,7 @@ function ql() {
           var i = [];
           return this.eachLayer(function(n) {
             i.push(n.toGeoJSON(t).geometry.coordinates);
-          }), se(this, {
+          }), re(this, {
             type: "MultiPoint",
             coordinates: i
           });
@@ -6953,30 +6956,30 @@ function ql() {
           var i = this.feature && this.feature.geometry && this.feature.geometry.type;
           if (i === "MultiPoint")
             return this.toMultiPoint(t);
-          var n = i === "GeometryCollection", s = [];
+          var n = i === "GeometryCollection", r = [];
           return this.eachLayer(function(l) {
             if (l.toGeoJSON) {
               var d = l.toGeoJSON(t);
               if (n)
-                s.push(d.geometry);
+                r.push(d.geometry);
               else {
                 var m = ni(d);
-                m.type === "FeatureCollection" ? s.push.apply(s, m.features) : s.push(m);
+                m.type === "FeatureCollection" ? r.push.apply(r, m.features) : r.push(m);
               }
             }
-          }), n ? se(this, {
-            geometries: s,
+          }), n ? re(this, {
+            geometries: r,
             type: "GeometryCollection"
           }) : {
             type: "FeatureCollection",
-            features: s
+            features: r
           };
         }
       });
-      function kr(t, i) {
+      function ks(t, i) {
         return new It(t, i);
       }
-      var Va = kr, ri = gt.extend({
+      var Va = ks, si = gt.extend({
         // @section
         // @aka ImageOverlay options
         options: {
@@ -7066,7 +7069,7 @@ function ql() {
         },
         _initImage: function() {
           var t = this._url.tagName === "IMG", i = this._image = t ? this._url : q("img");
-          if (B(i, "leaflet-image-layer"), this._zoomAnimated && B(i, "leaflet-zoom-animated"), this.options.className && B(i, this.options.className), i.onselectstart = y, i.onmousemove = y, i.onload = p(this.fire, this, "load"), i.onerror = p(this._overlayOnError, this, "error"), (this.options.crossOrigin || this.options.crossOrigin === "") && (i.crossOrigin = this.options.crossOrigin === !0 ? "" : this.options.crossOrigin), this.options.zIndex && this._updateZIndex(), t) {
+          if (B(i, "leaflet-image-layer"), this._zoomAnimated && B(i, "leaflet-zoom-animated"), this.options.className && B(i, this.options.className), i.onselectstart = b, i.onmousemove = b, i.onload = p(this.fire, this, "load"), i.onerror = p(this._overlayOnError, this, "error"), (this.options.crossOrigin || this.options.crossOrigin === "") && (i.crossOrigin = this.options.crossOrigin === !0 ? "" : this.options.crossOrigin), this.options.zIndex && this._updateZIndex(), t) {
             this._url = i.src;
             return;
           }
@@ -7100,8 +7103,8 @@ function ql() {
           return this._bounds.getCenter();
         }
       }), Ka = function(t, i, n) {
-        return new ri(t, i, n);
-      }, Tr = ri.extend({
+        return new si(t, i, n);
+      }, Ts = si.extend({
         // @section
         // @aka VideoOverlay options
         options: {
@@ -7125,10 +7128,10 @@ function ql() {
         },
         _initImage: function() {
           var t = this._url.tagName === "VIDEO", i = this._image = t ? this._url : q("video");
-          if (B(i, "leaflet-image-layer"), this._zoomAnimated && B(i, "leaflet-zoom-animated"), this.options.className && B(i, this.options.className), i.onselectstart = y, i.onmousemove = y, i.onloadeddata = p(this.fire, this, "load"), t) {
-            for (var n = i.getElementsByTagName("source"), s = [], l = 0; l < n.length; l++)
-              s.push(n[l].src);
-            this._url = n.length > 0 ? s : [i.src];
+          if (B(i, "leaflet-image-layer"), this._zoomAnimated && B(i, "leaflet-zoom-animated"), this.options.className && B(i, this.options.className), i.onselectstart = b, i.onmousemove = b, i.onloadeddata = p(this.fire, this, "load"), t) {
+            for (var n = i.getElementsByTagName("source"), r = [], l = 0; l < n.length; l++)
+              r.push(n[l].src);
+            this._url = n.length > 0 ? r : [i.src];
             return;
           }
           tt(this._url) || (this._url = [this._url]), !this.options.keepAspectRatio && Object.prototype.hasOwnProperty.call(i.style, "objectFit") && (i.style.objectFit = "fill"), i.autoplay = !!this.options.autoplay, i.loop = !!this.options.loop, i.muted = !!this.options.muted, i.playsInline = !!this.options.playsInline;
@@ -7142,19 +7145,19 @@ function ql() {
         // used by this overlay.
       });
       function Ya(t, i, n) {
-        return new Tr(t, i, n);
+        return new Ts(t, i, n);
       }
-      var Er = ri.extend({
+      var Es = si.extend({
         _initImage: function() {
           var t = this._image = this._url;
-          B(t, "leaflet-image-layer"), this._zoomAnimated && B(t, "leaflet-zoom-animated"), this.options.className && B(t, this.options.className), t.onselectstart = y, t.onmousemove = y;
+          B(t, "leaflet-image-layer"), this._zoomAnimated && B(t, "leaflet-zoom-animated"), this.options.className && B(t, this.options.className), t.onselectstart = b, t.onmousemove = b;
         }
         // @method getElement(): SVGElement
         // Returns the instance of [`SVGElement`](https://developer.mozilla.org/docs/Web/API/SVGElement)
         // used by this overlay.
       });
       function Ja(t, i, n) {
-        return new Er(t, i, n);
+        return new Es(t, i, n);
       }
       var $t = gt.extend({
         // @section
@@ -7268,9 +7271,9 @@ function ql() {
           if (i instanceof Dt) {
             i = null;
             var n = this._source._layers;
-            for (var s in n)
-              if (n[s]._map) {
-                i = n[s];
+            for (var r in n)
+              if (n[r]._map) {
+                i = n[r];
                 break;
               }
             if (!i)
@@ -7305,8 +7308,8 @@ function ql() {
           if (this._map) {
             var t = this._map.latLngToLayerPoint(this._latlng), i = M(this.options.offset), n = this._getAnchor();
             this._zoomAnimated ? X(this._container, t.add(n)) : i = i.add(t).add(n);
-            var s = this._containerBottom = -i.y, l = this._containerLeft = -Math.round(this._containerWidth / 2) + i.x;
-            this._container.style.bottom = s + "px", this._container.style.left = l + "px";
+            var r = this._containerBottom = -i.y, l = this._containerLeft = -Math.round(this._containerWidth / 2) + i.x;
+            this._container.style.bottom = r + "px", this._container.style.left = l + "px";
           }
         },
         _getAnchor: function() {
@@ -7314,17 +7317,17 @@ function ql() {
         }
       });
       U.include({
-        _initOverlay: function(t, i, n, s) {
+        _initOverlay: function(t, i, n, r) {
           var l = i;
-          return l instanceof t || (l = new t(s).setContent(i)), n && l.setLatLng(n), l;
+          return l instanceof t || (l = new t(r).setContent(i)), n && l.setLatLng(n), l;
         }
       }), gt.include({
-        _initOverlay: function(t, i, n, s) {
+        _initOverlay: function(t, i, n, r) {
           var l = n;
-          return l instanceof t ? (w(l, s), l._source = this) : (l = i && !s ? i : new t(s, this), l.setContent(n)), l;
+          return l instanceof t ? (w(l, r), l._source = this) : (l = i && !r ? i : new t(r, this), l.setContent(n)), l;
         }
       });
-      var si = $t.extend({
+      var ri = $t.extend({
         // @section
         // @aka Popup options
         options: {
@@ -7405,9 +7408,9 @@ function ql() {
             "div",
             t + " " + (this.options.className || "") + " leaflet-zoom-animated"
           ), n = this._wrapper = q("div", t + "-content-wrapper", i);
-          if (this._contentNode = q("div", t + "-content", n), $e(i), Gi(this._contentNode), O(i, "contextmenu", jt), this._tipContainer = q("div", t + "-tip-container", i), this._tip = q("div", t + "-tip", this._tipContainer), this.options.closeButton) {
-            var s = this._closeButton = q("a", t + "-close-button", i);
-            s.setAttribute("role", "button"), s.setAttribute("aria-label", "Close popup"), s.href = "#close", s.innerHTML = '<span aria-hidden="true">&#215;</span>', O(s, "click", function(l) {
+          if (this._contentNode = q("div", t + "-content", n), ke(i), Gi(this._contentNode), O(i, "contextmenu", jt), this._tipContainer = q("div", t + "-tip-container", i), this._tip = q("div", t + "-tip", this._tipContainer), this.options.closeButton) {
+            var r = this._closeButton = q("a", t + "-close-button", i);
+            r.setAttribute("role", "button"), r.setAttribute("aria-label", "Close popup"), r.href = "#close", r.innerHTML = '<span aria-hidden="true">&#215;</span>', O(r, "click", function(l) {
               it(l), this.close();
             }, this);
           }
@@ -7417,8 +7420,8 @@ function ql() {
           i.width = "", i.whiteSpace = "nowrap";
           var n = t.offsetWidth;
           n = Math.min(n, this.options.maxWidth), n = Math.max(n, this.options.minWidth), i.width = n + 1 + "px", i.whiteSpace = "", i.height = "";
-          var s = t.offsetHeight, l = this.options.maxHeight, d = "leaflet-popup-scrolled";
-          l && s > l ? (i.height = l + "px", B(t, d)) : K(t, d), this._containerWidth = this._container.offsetWidth;
+          var r = t.offsetHeight, l = this.options.maxHeight, d = "leaflet-popup-scrolled";
+          l && r > l ? (i.height = l + "px", B(t, d)) : K(t, d), this._containerWidth = this._container.offsetWidth;
         },
         _animateZoom: function(t) {
           var i = this._map._latLngToNewLayerPoint(this._latlng, t.zoom, t.center), n = this._getAnchor();
@@ -7430,17 +7433,17 @@ function ql() {
               this._autopanning = !1;
               return;
             }
-            var t = this._map, i = parseInt(be(this._container, "marginBottom"), 10) || 0, n = this._container.offsetHeight + i, s = this._containerWidth, l = new z(this._containerLeft, -n - this._containerBottom);
+            var t = this._map, i = parseInt(be(this._container, "marginBottom"), 10) || 0, n = this._container.offsetHeight + i, r = this._containerWidth, l = new z(this._containerLeft, -n - this._containerBottom);
             l._add(Wt(this._container));
-            var d = t.layerPointToContainerPoint(l), m = M(this.options.autoPanPadding), v = M(this.options.autoPanPaddingTopLeft || m), b = M(this.options.autoPanPaddingBottomRight || m), x = t.getSize(), E = 0, I = 0;
-            d.x + s + b.x > x.x && (E = d.x + s - x.x + b.x), d.x - E - v.x < 0 && (E = d.x - v.x), d.y + n + b.y > x.y && (I = d.y + n - x.y + b.y), d.y - I - v.y < 0 && (I = d.y - v.y), (E || I) && (this.options.keepInView && (this._autopanning = !0), t.fire("autopanstart").panBy([E, I]));
+            var d = t.layerPointToContainerPoint(l), m = M(this.options.autoPanPadding), v = M(this.options.autoPanPaddingTopLeft || m), y = M(this.options.autoPanPaddingBottomRight || m), x = t.getSize(), E = 0, I = 0;
+            d.x + r + y.x > x.x && (E = d.x + r - x.x + y.x), d.x - E - v.x < 0 && (E = d.x - v.x), d.y + n + y.y > x.y && (I = d.y + n - x.y + y.y), d.y - I - v.y < 0 && (I = d.y - v.y), (E || I) && (this.options.keepInView && (this._autopanning = !0), t.fire("autopanstart").panBy([E, I]));
           }
         },
         _getAnchor: function() {
           return M(this._source && this._source._getPopupAnchor ? this._source._getPopupAnchor() : [0, 0]);
         }
       }), Xa = function(t, i) {
-        return new si(t, i);
+        return new ri(t, i);
       };
       U.mergeOptions({
         closePopupOnClick: !0
@@ -7451,7 +7454,7 @@ function ql() {
         // @method openPopup(content: String|HTMLElement, latlng: LatLng, options?: Popup options): this
         // Creates a popup with the specified content and options and opens it in the given point on a map.
         openPopup: function(t, i, n) {
-          return this._initOverlay(si, t, i, n).openOn(this), this;
+          return this._initOverlay(ri, t, i, n).openOn(this), this;
         },
         // @method closePopup(popup?: Popup): this
         // Closes the popup previously opened with [openPopup](#map-openpopup) (or the given one).
@@ -7464,7 +7467,7 @@ function ql() {
         // necessary event listeners. If a `Function` is passed it will receive
         // the layer as the first argument and should return a `String` or `HTMLElement`.
         bindPopup: function(t, i) {
-          return this._popup = this._initOverlay(si, this._popup, t, i), this._popupHandlersAdded || (this.on({
+          return this._popup = this._initOverlay(ri, this._popup, t, i), this._popupHandlersAdded || (this.on({
             click: this._openPopup,
             keypress: this._onKeyPress,
             remove: this.closePopup,
@@ -7574,8 +7577,8 @@ function ql() {
         _adjustPan: function() {
         },
         _setPosition: function(t) {
-          var i, n, s = this._map, l = this._container, d = s.latLngToContainerPoint(s.getCenter()), m = s.layerPointToContainerPoint(t), v = this.options.direction, b = l.offsetWidth, x = l.offsetHeight, E = M(this.options.offset), I = this._getAnchor();
-          v === "top" ? (i = b / 2, n = x) : v === "bottom" ? (i = b / 2, n = 0) : v === "center" ? (i = b / 2, n = x / 2) : v === "right" ? (i = 0, n = x / 2) : v === "left" ? (i = b, n = x / 2) : m.x < d.x ? (v = "right", i = 0, n = x / 2) : (v = "left", i = b + (E.x + I.x) * 2, n = x / 2), t = t.subtract(M(i, n, !0)).add(E).add(I), K(l, "leaflet-tooltip-right"), K(l, "leaflet-tooltip-left"), K(l, "leaflet-tooltip-top"), K(l, "leaflet-tooltip-bottom"), B(l, "leaflet-tooltip-" + v), X(l, t);
+          var i, n, r = this._map, l = this._container, d = r.latLngToContainerPoint(r.getCenter()), m = r.layerPointToContainerPoint(t), v = this.options.direction, y = l.offsetWidth, x = l.offsetHeight, E = M(this.options.offset), I = this._getAnchor();
+          v === "top" ? (i = y / 2, n = x) : v === "bottom" ? (i = y / 2, n = 0) : v === "center" ? (i = y / 2, n = x / 2) : v === "right" ? (i = 0, n = x / 2) : v === "left" ? (i = y, n = x / 2) : m.x < d.x ? (v = "right", i = 0, n = x / 2) : (v = "left", i = y + (E.x + I.x) * 2, n = x / 2), t = t.subtract(M(i, n, !0)).add(E).add(I), K(l, "leaflet-tooltip-right"), K(l, "leaflet-tooltip-left"), K(l, "leaflet-tooltip-top"), K(l, "leaflet-tooltip-bottom"), B(l, "leaflet-tooltip-" + v), X(l, t);
         },
         _updatePosition: function() {
           var t = this._map.latLngToLayerPoint(this._latlng);
@@ -7688,11 +7691,11 @@ function ql() {
           }
         },
         _moveTooltip: function(t) {
-          var i = t.latlng, n, s;
-          this._tooltip.options.sticky && t.originalEvent && (n = this._map.mouseEventToContainerPoint(t.originalEvent), s = this._map.containerPointToLayerPoint(n), i = this._map.layerPointToLatLng(s)), this._tooltip.setLatLng(i);
+          var i = t.latlng, n, r;
+          this._tooltip.options.sticky && t.originalEvent && (n = this._map.mouseEventToContainerPoint(t.originalEvent), r = this._map.containerPointToLayerPoint(n), i = this._map.layerPointToLatLng(r)), this._tooltip.setLatLng(i);
         }
       });
-      var Sr = ne.extend({
+      var Ss = ne.extend({
         options: {
           // @section
           // @aka DivIcon options
@@ -7712,8 +7715,8 @@ function ql() {
         createIcon: function(t) {
           var i = t && t.tagName === "DIV" ? t : document.createElement("div"), n = this.options;
           if (n.html instanceof Element ? (He(i), i.appendChild(n.html)) : i.innerHTML = n.html !== !1 ? n.html : "", n.bgPos) {
-            var s = M(n.bgPos);
-            i.style.backgroundPosition = -s.x + "px " + -s.y + "px";
+            var r = M(n.bgPos);
+            i.style.backgroundPosition = -r.x + "px " + -r.y + "px";
           }
           return this._setIconStyles(i, "icon"), i;
         },
@@ -7722,10 +7725,10 @@ function ql() {
         }
       });
       function to(t) {
-        return new Sr(t);
+        return new Ss(t);
       }
-      ne.Default = Ee;
-      var Se = gt.extend({
+      ne.Default = Se;
+      var Pe = gt.extend({
         // @section
         // @aka GridLayer options
         options: {
@@ -7867,25 +7870,25 @@ function ql() {
           this._container && this.options.zIndex !== void 0 && this.options.zIndex !== null && (this._container.style.zIndex = this.options.zIndex);
         },
         _setAutoZIndex: function(t) {
-          for (var i = this.getPane().children, n = -t(-1 / 0, 1 / 0), s = 0, l = i.length, d; s < l; s++)
-            d = i[s].style.zIndex, i[s] !== this._container && d && (n = t(n, +d));
+          for (var i = this.getPane().children, n = -t(-1 / 0, 1 / 0), r = 0, l = i.length, d; r < l; r++)
+            d = i[r].style.zIndex, i[r] !== this._container && d && (n = t(n, +d));
           isFinite(n) && (this.options.zIndex = n + t(-1, 1), this._updateZIndex());
         },
         _updateOpacity: function() {
           if (this._map && !D.ielt9) {
             ct(this._container, this.options.opacity);
             var t = +/* @__PURE__ */ new Date(), i = !1, n = !1;
-            for (var s in this._tiles) {
-              var l = this._tiles[s];
+            for (var r in this._tiles) {
+              var l = this._tiles[r];
               if (!(!l.current || !l.loaded)) {
                 var d = Math.min(1, (t - l.loaded) / 200);
                 ct(l.el, d), d < 1 ? i = !0 : (l.active ? n = !0 : this._onOpaqueTile(l), l.active = !0);
               }
             }
-            n && !this._noPrune && this._pruneTiles(), i && (dt(this._fadeFrame), this._fadeFrame = rt(this._updateOpacity, this));
+            n && !this._noPrune && this._pruneTiles(), i && (dt(this._fadeFrame), this._fadeFrame = st(this._updateOpacity, this));
           }
         },
-        _onOpaqueTile: y,
+        _onOpaqueTile: b,
         _initContainer: function() {
           this._container || (this._container = q("div", "leaflet-layer " + (this.options.className || "")), this._updateZIndex(), this.options.opacity < 1 && this._updateOpacity(), this.getPane().appendChild(this._container));
         },
@@ -7894,13 +7897,13 @@ function ql() {
           if (t !== void 0) {
             for (var n in this._levels)
               n = Number(n), this._levels[n].el.children.length || n === t ? (this._levels[n].el.style.zIndex = i - Math.abs(t - n), this._onUpdateLevel(n)) : (V(this._levels[n].el), this._removeTilesAtZoom(n), this._onRemoveLevel(n), delete this._levels[n]);
-            var s = this._levels[t], l = this._map;
-            return s || (s = this._levels[t] = {}, s.el = q("div", "leaflet-tile-container leaflet-zoom-animated", this._container), s.el.style.zIndex = i, s.origin = l.project(l.unproject(l.getPixelOrigin()), t).round(), s.zoom = t, this._setZoomTransform(s, l.getCenter(), l.getZoom()), y(s.el.offsetWidth), this._onCreateLevel(s)), this._level = s, s;
+            var r = this._levels[t], l = this._map;
+            return r || (r = this._levels[t] = {}, r.el = q("div", "leaflet-tile-container leaflet-zoom-animated", this._container), r.el.style.zIndex = i, r.origin = l.project(l.unproject(l.getPixelOrigin()), t).round(), r.zoom = t, this._setZoomTransform(r, l.getCenter(), l.getZoom()), b(r.el.offsetWidth), this._onCreateLevel(r)), this._level = r, r;
           }
         },
-        _onUpdateLevel: y,
-        _onRemoveLevel: y,
-        _onCreateLevel: y,
+        _onUpdateLevel: b,
+        _onRemoveLevel: b,
+        _onCreateLevel: b,
         _pruneTiles: function() {
           if (this._map) {
             var t, i, n = this._map.getZoom();
@@ -7912,8 +7915,8 @@ function ql() {
               i = this._tiles[t], i.retain = i.current;
             for (t in this._tiles)
               if (i = this._tiles[t], i.current && !i.active) {
-                var s = i.coords;
-                this._retainParent(s.x, s.y, s.z, s.z - 5) || this._retainChildren(s.x, s.y, s.z, s.z + 2);
+                var r = i.coords;
+                this._retainParent(r.x, r.y, r.z, r.z - 5) || this._retainChildren(r.x, r.y, r.z, r.z + 2);
               }
             for (t in this._tiles)
               this._tiles[t].retain || this._removeTile(t);
@@ -7932,23 +7935,23 @@ function ql() {
             V(this._levels[t].el), this._onRemoveLevel(Number(t)), delete this._levels[t];
           this._removeAllTiles(), this._tileZoom = void 0;
         },
-        _retainParent: function(t, i, n, s) {
+        _retainParent: function(t, i, n, r) {
           var l = Math.floor(t / 2), d = Math.floor(i / 2), m = n - 1, v = new z(+l, +d);
           v.z = +m;
-          var b = this._tileCoordsToKey(v), x = this._tiles[b];
-          return x && x.active ? (x.retain = !0, !0) : (x && x.loaded && (x.retain = !0), m > s ? this._retainParent(l, d, m, s) : !1);
+          var y = this._tileCoordsToKey(v), x = this._tiles[y];
+          return x && x.active ? (x.retain = !0, !0) : (x && x.loaded && (x.retain = !0), m > r ? this._retainParent(l, d, m, r) : !1);
         },
-        _retainChildren: function(t, i, n, s) {
+        _retainChildren: function(t, i, n, r) {
           for (var l = 2 * t; l < 2 * t + 2; l++)
             for (var d = 2 * i; d < 2 * i + 2; d++) {
               var m = new z(l, d);
               m.z = n + 1;
-              var v = this._tileCoordsToKey(m), b = this._tiles[v];
-              if (b && b.active) {
-                b.retain = !0;
+              var v = this._tileCoordsToKey(m), y = this._tiles[v];
+              if (y && y.active) {
+                y.retain = !0;
                 continue;
-              } else b && b.loaded && (b.retain = !0);
-              n + 1 < s && this._retainChildren(l, d, n + 1, s);
+              } else y && y.loaded && (y.retain = !0);
+              n + 1 < r && this._retainChildren(l, d, n + 1, r);
             }
         },
         _resetView: function(t) {
@@ -7962,35 +7965,35 @@ function ql() {
           var i = this.options;
           return i.minNativeZoom !== void 0 && t < i.minNativeZoom ? i.minNativeZoom : i.maxNativeZoom !== void 0 && i.maxNativeZoom < t ? i.maxNativeZoom : t;
         },
-        _setView: function(t, i, n, s) {
+        _setView: function(t, i, n, r) {
           var l = Math.round(i);
           this.options.maxZoom !== void 0 && l > this.options.maxZoom || this.options.minZoom !== void 0 && l < this.options.minZoom ? l = void 0 : l = this._clampZoom(l);
           var d = this.options.updateWhenZooming && l !== this._tileZoom;
-          (!s || d) && (this._tileZoom = l, this._abortLoading && this._abortLoading(), this._updateLevels(), this._resetGrid(), l !== void 0 && this._update(t), n || this._pruneTiles(), this._noPrune = !!n), this._setZoomTransforms(t, i);
+          (!r || d) && (this._tileZoom = l, this._abortLoading && this._abortLoading(), this._updateLevels(), this._resetGrid(), l !== void 0 && this._update(t), n || this._pruneTiles(), this._noPrune = !!n), this._setZoomTransforms(t, i);
         },
         _setZoomTransforms: function(t, i) {
           for (var n in this._levels)
             this._setZoomTransform(this._levels[n], t, i);
         },
         _setZoomTransform: function(t, i, n) {
-          var s = this._map.getZoomScale(n, t.zoom), l = t.origin.multiplyBy(s).subtract(this._map._getNewPixelOrigin(i, n)).round();
-          D.any3d ? qt(t.el, l, s) : X(t.el, l);
+          var r = this._map.getZoomScale(n, t.zoom), l = t.origin.multiplyBy(r).subtract(this._map._getNewPixelOrigin(i, n)).round();
+          D.any3d ? qt(t.el, l, r) : X(t.el, l);
         },
         _resetGrid: function() {
-          var t = this._map, i = t.options.crs, n = this._tileSize = this.getTileSize(), s = this._tileZoom, l = this._map.getPixelWorldBounds(this._tileZoom);
+          var t = this._map, i = t.options.crs, n = this._tileSize = this.getTileSize(), r = this._tileZoom, l = this._map.getPixelWorldBounds(this._tileZoom);
           l && (this._globalTileRange = this._pxBoundsToTileRange(l)), this._wrapX = i.wrapLng && !this.options.noWrap && [
-            Math.floor(t.project([0, i.wrapLng[0]], s).x / n.x),
-            Math.ceil(t.project([0, i.wrapLng[1]], s).x / n.y)
+            Math.floor(t.project([0, i.wrapLng[0]], r).x / n.x),
+            Math.ceil(t.project([0, i.wrapLng[1]], r).x / n.y)
           ], this._wrapY = i.wrapLat && !this.options.noWrap && [
-            Math.floor(t.project([i.wrapLat[0], 0], s).y / n.x),
-            Math.ceil(t.project([i.wrapLat[1], 0], s).y / n.y)
+            Math.floor(t.project([i.wrapLat[0], 0], r).y / n.x),
+            Math.ceil(t.project([i.wrapLat[1], 0], r).y / n.y)
           ];
         },
         _onMoveEnd: function() {
           !this._map || this._map._animatingZoom || this._update();
         },
         _getTiledPixelBounds: function(t) {
-          var i = this._map, n = i._animatingZoom ? Math.max(i._animateToZoom, i.getZoom()) : i.getZoom(), s = i.getZoomScale(n, this._tileZoom), l = i.project(t, this._tileZoom).floor(), d = i.getSize().divideBy(s * 2);
+          var i = this._map, n = i._animatingZoom ? Math.max(i._animateToZoom, i.getZoom()) : i.getZoom(), r = i.getZoomScale(n, this._tileZoom), l = i.project(t, this._tileZoom).floor(), d = i.getSize().divideBy(r * 2);
           return new G(l.subtract(d), l.add(d));
         },
         // Private method to load tiles in the grid's active zoom level according to map bounds
@@ -7999,7 +8002,7 @@ function ql() {
           if (i) {
             var n = this._clampZoom(i.getZoom());
             if (t === void 0 && (t = i.getCenter()), this._tileZoom !== void 0) {
-              var s = this._getTiledPixelBounds(t), l = this._pxBoundsToTileRange(s), d = l.getCenter(), m = [], v = this.options.keepBuffer, b = new G(
+              var r = this._getTiledPixelBounds(t), l = this._pxBoundsToTileRange(r), d = l.getCenter(), m = [], v = this.options.keepBuffer, y = new G(
                 l.getBottomLeft().subtract([v, -v]),
                 l.getTopRight().add([v, -v])
               );
@@ -8007,7 +8010,7 @@ function ql() {
                 throw new Error("Attempted to load an infinite number of tiles");
               for (var x in this._tiles) {
                 var E = this._tiles[x].coords;
-                (E.z !== this._tileZoom || !b.contains(new z(E.x, E.y))) && (this._tiles[x].current = !1);
+                (E.z !== this._tileZoom || !y.contains(new z(E.x, E.y))) && (this._tiles[x].current = !1);
               }
               if (Math.abs(n - this._tileZoom) > 1) {
                 this._setView(t, n);
@@ -8042,14 +8045,14 @@ function ql() {
           }
           if (!this.options.bounds)
             return !0;
-          var s = this._tileCoordsToBounds(t);
-          return J(this.options.bounds).overlaps(s);
+          var r = this._tileCoordsToBounds(t);
+          return J(this.options.bounds).overlaps(r);
         },
         _keyToBounds: function(t) {
           return this._tileCoordsToBounds(this._keyToTileCoords(t));
         },
         _tileCoordsToNwSe: function(t) {
-          var i = this._map, n = this.getTileSize(), s = t.scaleBy(n), l = s.add(n), d = i.unproject(s, t.z), m = i.unproject(l, t.z);
+          var i = this._map, n = this.getTileSize(), r = t.scaleBy(n), l = r.add(n), d = i.unproject(r, t.z), m = i.unproject(l, t.z);
           return [d, m];
         },
         // converts tile coordinates to its geographical bounds
@@ -8076,11 +8079,11 @@ function ql() {
         _initTile: function(t) {
           B(t, "leaflet-tile");
           var i = this.getTileSize();
-          t.style.width = i.x + "px", t.style.height = i.y + "px", t.onselectstart = y, t.onmousemove = y, D.ielt9 && this.options.opacity < 1 && ct(t, this.options.opacity);
+          t.style.width = i.x + "px", t.style.height = i.y + "px", t.onselectstart = b, t.onmousemove = b, D.ielt9 && this.options.opacity < 1 && ct(t, this.options.opacity);
         },
         _addTile: function(t, i) {
-          var n = this._getTilePos(t), s = this._tileCoordsToKey(t), l = this.createTile(this._wrapCoords(t), p(this._tileReady, this, t));
-          this._initTile(l), this.createTile.length < 2 && rt(p(this._tileReady, this, t, null, l)), X(l, n), this._tiles[s] = {
+          var n = this._getTilePos(t), r = this._tileCoordsToKey(t), l = this.createTile(this._wrapCoords(t), p(this._tileReady, this, t));
+          this._initTile(l), this.createTile.length < 2 && st(p(this._tileReady, this, t, null, l)), X(l, n), this._tiles[r] = {
             el: l,
             coords: t,
             current: !0
@@ -8095,11 +8098,11 @@ function ql() {
             tile: n,
             coords: t
           });
-          var s = this._tileCoordsToKey(t);
-          n = this._tiles[s], n && (n.loaded = +/* @__PURE__ */ new Date(), this._map._fadeAnimated ? (ct(n.el, 0), dt(this._fadeFrame), this._fadeFrame = rt(this._updateOpacity, this)) : (n.active = !0, this._pruneTiles()), i || (B(n.el, "leaflet-tile-loaded"), this.fire("tileload", {
+          var r = this._tileCoordsToKey(t);
+          n = this._tiles[r], n && (n.loaded = +/* @__PURE__ */ new Date(), this._map._fadeAnimated ? (ct(n.el, 0), dt(this._fadeFrame), this._fadeFrame = st(this._updateOpacity, this)) : (n.active = !0, this._pruneTiles()), i || (B(n.el, "leaflet-tile-loaded"), this.fire("tileload", {
             tile: n.el,
             coords: t
-          })), this._noTilesToLoad() && (this._loading = !1, this.fire("load"), D.ielt9 || !this._map._fadeAnimated ? rt(this._pruneTiles, this) : setTimeout(p(this._pruneTiles, this), 250)));
+          })), this._noTilesToLoad() && (this._loading = !1, this.fire("load"), D.ielt9 || !this._map._fadeAnimated ? st(this._pruneTiles, this) : setTimeout(p(this._pruneTiles, this), 250)));
         },
         _getTilePos: function(t) {
           return t.scaleBy(this.getTileSize()).subtract(this._level.origin);
@@ -8126,9 +8129,9 @@ function ql() {
         }
       });
       function eo(t) {
-        return new Se(t);
+        return new Pe(t);
       }
-      var ae = Se.extend({
+      var ae = Pe.extend({
         // @section
         // @aka TileLayer options
         options: {
@@ -8205,21 +8208,21 @@ function ql() {
             var n = this._globalTileRange.max.y - t.y;
             this.options.tms && (i.y = n), i["-y"] = n;
           }
-          return bt(this._url, o(i, this.options));
+          return yt(this._url, o(i, this.options));
         },
         _tileOnLoad: function(t, i) {
           D.ielt9 ? setTimeout(p(t, this, null, i), 0) : t(null, i);
         },
         _tileOnError: function(t, i, n) {
-          var s = this.options.errorTileUrl;
-          s && i.getAttribute("src") !== s && (i.src = s), t(n, i);
+          var r = this.options.errorTileUrl;
+          r && i.getAttribute("src") !== r && (i.src = r), t(n, i);
         },
         _onTileRemove: function(t) {
           t.tile.onload = null;
         },
         _getZoomForUrl: function() {
-          var t = this._tileZoom, i = this.options.maxZoom, n = this.options.zoomReverse, s = this.options.zoomOffset;
-          return n && (t = i - t), t + s;
+          var t = this._tileZoom, i = this.options.maxZoom, n = this.options.zoomReverse, r = this.options.zoomOffset;
+          return n && (t = i - t), t + r;
         },
         _getSubdomain: function(t) {
           var i = Math.abs(t.x + t.y) % this.options.subdomains.length;
@@ -8229,7 +8232,7 @@ function ql() {
         _abortLoading: function() {
           var t, i;
           for (t in this._tiles)
-            if (this._tiles[t].coords.z !== this._tileZoom && (i = this._tiles[t].el, i.onload = y, i.onerror = y, !i.complete)) {
+            if (this._tiles[t].coords.z !== this._tileZoom && (i = this._tiles[t].el, i.onload = b, i.onerror = b, !i.complete)) {
               i.src = qe;
               var n = this._tiles[t].coords;
               V(i), delete this._tiles[t], this.fire("tileabort", {
@@ -8241,17 +8244,17 @@ function ql() {
         _removeTile: function(t) {
           var i = this._tiles[t];
           if (i)
-            return i.el.setAttribute("src", qe), Se.prototype._removeTile.call(this, t);
+            return i.el.setAttribute("src", qe), Pe.prototype._removeTile.call(this, t);
         },
         _tileReady: function(t, i, n) {
           if (!(!this._map || n && n.getAttribute("src") === qe))
-            return Se.prototype._tileReady.call(this, t, i, n);
+            return Pe.prototype._tileReady.call(this, t, i, n);
         }
       });
-      function Pr(t, i) {
+      function Ps(t, i) {
         return new ae(t, i);
       }
-      var Dr = ae.extend({
+      var Ds = ae.extend({
         // @section
         // @aka TileLayer.WMS options
         // If any custom options not documented here are used, they will be sent to the
@@ -8288,8 +8291,8 @@ function ql() {
         initialize: function(t, i) {
           this._url = t;
           var n = o({}, this.defaultWmsParams);
-          for (var s in i)
-            s in this.options || (n[s] = i[s]);
+          for (var r in i)
+            r in this.options || (n[r] = i[r]);
           i = w(this, i);
           var l = i.detectRetina && D.retina ? 2 : 1, d = this.getTileSize();
           n.width = d.x * l, n.height = d.y * l, this.wmsParams = n;
@@ -8300,7 +8303,7 @@ function ql() {
           this.wmsParams[i] = this._crs.code, ae.prototype.onAdd.call(this, t);
         },
         getTileUrl: function(t) {
-          var i = this._tileCoordsToNwSe(t), n = this._crs, s = st(n.project(i[0]), n.project(i[1])), l = s.min, d = s.max, m = (this._wmsVersion >= 1.3 && this._crs === xr ? [l.y, l.x, d.y, d.x] : [l.x, l.y, d.x, d.y]).join(","), v = ae.prototype.getTileUrl.call(this, t);
+          var i = this._tileCoordsToNwSe(t), n = this._crs, r = rt(n.project(i[0]), n.project(i[1])), l = r.min, d = r.max, m = (this._wmsVersion >= 1.3 && this._crs === xs ? [l.y, l.x, d.y, d.x] : [l.x, l.y, d.x, d.y]).join(","), v = ae.prototype.getTileUrl.call(this, t);
           return v + $(this.wmsParams, v, this.options.uppercase) + (this.options.uppercase ? "&BBOX=" : "&bbox=") + m;
         },
         // @method setParams(params: Object, noRedraw?: Boolean): this
@@ -8310,9 +8313,9 @@ function ql() {
         }
       });
       function io(t, i) {
-        return new Dr(t, i);
+        return new Ds(t, i);
       }
-      ae.WMS = Dr, Pr.wms = io;
+      ae.WMS = Ds, Ps.wms = io;
       var Ct = gt.extend({
         // @section
         // @aka Renderer options
@@ -8347,7 +8350,7 @@ function ql() {
           this._updateTransform(this._map.getCenter(), this._map.getZoom());
         },
         _updateTransform: function(t, i) {
-          var n = this._map.getZoomScale(i, this._zoom), s = this._map.getSize().multiplyBy(0.5 + this.options.padding), l = this._map.project(this._center, i), d = s.multiplyBy(-n).add(l).subtract(this._map._getNewPixelOrigin(t, i));
+          var n = this._map.getZoomScale(i, this._zoom), r = this._map.getSize().multiplyBy(0.5 + this.options.padding), l = this._map.project(this._center, i), d = r.multiplyBy(-n).add(l).subtract(this._map._getNewPixelOrigin(t, i));
           D.any3d ? qt(this._container, d, n) : X(this._container, d);
         },
         _reset: function() {
@@ -8367,7 +8370,7 @@ function ql() {
           var t = this.options.padding, i = this._map.getSize(), n = this._map.containerPointToLayerPoint(i.multiplyBy(-t)).round();
           this._bounds = new G(n, n.add(i.multiplyBy(1 + t * 2)).round()), this._center = this._map.getCenter(), this._zoom = this._map.getZoom();
         }
-      }), Ar = Ct.extend({
+      }), As = Ct.extend({
         // @section
         // @aka Canvas options
         options: {
@@ -8404,8 +8407,8 @@ function ql() {
         _update: function() {
           if (!(this._map._animatingZoom && this._bounds)) {
             Ct.prototype._update.call(this);
-            var t = this._bounds, i = this._container, n = t.getSize(), s = D.retina ? 2 : 1;
-            X(i, t.min), i.width = s * n.x, i.height = s * n.y, i.style.width = n.x + "px", i.style.height = n.y + "px", D.retina && this._ctx.scale(2, 2), this._ctx.translate(-t.min.x, -t.min.y), this.fire("update");
+            var t = this._bounds, i = this._container, n = t.getSize(), r = D.retina ? 2 : 1;
+            X(i, t.min), i.width = r * n.x, i.height = r * n.y, i.style.width = n.x + "px", i.style.height = n.y + "px", D.retina && this._ctx.scale(2, 2), this._ctx.translate(-t.min.x, -t.min.y), this.fire("update");
           }
         },
         _reset: function() {
@@ -8424,8 +8427,8 @@ function ql() {
           this._requestRedraw(t);
         },
         _removePath: function(t) {
-          var i = t._order, n = i.next, s = i.prev;
-          n ? n.prev = s : this._drawLast = s, s ? s.next = n : this._drawFirst = n, delete t._order, delete this._layers[u(t)], this._requestRedraw(t);
+          var i = t._order, n = i.next, r = i.prev;
+          n ? n.prev = r : this._drawLast = r, r ? r.next = n : this._drawFirst = n, delete t._order, delete this._layers[u(t)], this._requestRedraw(t);
         },
         _updatePath: function(t) {
           this._extendRedrawBounds(t), t._project(), t._update(), this._requestRedraw(t);
@@ -8435,18 +8438,18 @@ function ql() {
         },
         _updateDashArray: function(t) {
           if (typeof t.options.dashArray == "string") {
-            var i = t.options.dashArray.split(/[, ]+/), n = [], s, l;
+            var i = t.options.dashArray.split(/[, ]+/), n = [], r, l;
             for (l = 0; l < i.length; l++) {
-              if (s = Number(i[l]), isNaN(s))
+              if (r = Number(i[l]), isNaN(r))
                 return;
-              n.push(s);
+              n.push(r);
             }
             t.options._dashArray = n;
           } else
             t.options._dashArray = t.options.dashArray;
         },
         _requestRedraw: function(t) {
-          this._map && (this._extendRedrawBounds(t), this._redrawRequest = this._redrawRequest || rt(this._redraw, this));
+          this._map && (this._extendRedrawBounds(t), this._redrawRequest = this._redrawRequest || st(this._redraw, this));
         },
         _extendRedrawBounds: function(t) {
           if (t._pxBounds) {
@@ -8472,27 +8475,27 @@ function ql() {
             this._ctx.beginPath(), this._ctx.rect(i.min.x, i.min.y, n.x, n.y), this._ctx.clip();
           }
           this._drawing = !0;
-          for (var s = this._drawFirst; s; s = s.next)
-            t = s.layer, (!i || t._pxBounds && t._pxBounds.intersects(i)) && t._updatePath();
+          for (var r = this._drawFirst; r; r = r.next)
+            t = r.layer, (!i || t._pxBounds && t._pxBounds.intersects(i)) && t._updatePath();
           this._drawing = !1, this._ctx.restore();
         },
         _updatePoly: function(t, i) {
           if (this._drawing) {
-            var n, s, l, d, m = t._parts, v = m.length, b = this._ctx;
+            var n, r, l, d, m = t._parts, v = m.length, y = this._ctx;
             if (v) {
-              for (b.beginPath(), n = 0; n < v; n++) {
-                for (s = 0, l = m[n].length; s < l; s++)
-                  d = m[n][s], b[s ? "lineTo" : "moveTo"](d.x, d.y);
-                i && b.closePath();
+              for (y.beginPath(), n = 0; n < v; n++) {
+                for (r = 0, l = m[n].length; r < l; r++)
+                  d = m[n][r], y[r ? "lineTo" : "moveTo"](d.x, d.y);
+                i && y.closePath();
               }
-              this._fillStroke(b, t);
+              this._fillStroke(y, t);
             }
           }
         },
         _updateCircle: function(t) {
           if (!(!this._drawing || t._empty())) {
-            var i = t._point, n = this._ctx, s = Math.max(Math.round(t._radius), 1), l = (Math.max(Math.round(t._radiusY), 1) || s) / s;
-            l !== 1 && (n.save(), n.scale(1, l)), n.beginPath(), n.arc(i.x, i.y / l, s, 0, Math.PI * 2, !1), l !== 1 && n.restore(), this._fillStroke(n, t);
+            var i = t._point, n = this._ctx, r = Math.max(Math.round(t._radius), 1), l = (Math.max(Math.round(t._radiusY), 1) || r) / r;
+            l !== 1 && (n.save(), n.scale(1, l)), n.beginPath(), n.arc(i.x, i.y / l, r, 0, Math.PI * 2, !1), l !== 1 && n.restore(), this._fillStroke(n, t);
           }
         },
         _fillStroke: function(t, i) {
@@ -8502,9 +8505,9 @@ function ql() {
         // Canvas obviously doesn't have mouse events for individual drawn objects,
         // so we emulate that by calculating what's under the mouse on mousemove/click manually
         _onClick: function(t) {
-          for (var i = this._map.mouseEventToLayerPoint(t), n, s, l = this._drawFirst; l; l = l.next)
-            n = l.layer, n.options.interactive && n._containsPoint(i) && (!(t.type === "click" || t.type === "preclick") || !this._map._draggableMoved(n)) && (s = n);
-          this._fireEvent(s ? [s] : !1, t);
+          for (var i = this._map.mouseEventToLayerPoint(t), n, r, l = this._drawFirst; l; l = l.next)
+            n = l.layer, n.options.interactive && n._containsPoint(i) && (!(t.type === "click" || t.type === "preclick") || !this._map._draggableMoved(n)) && (r = n);
+          this._fireEvent(r ? [r] : !1, t);
         },
         _onMouseMove: function(t) {
           if (!(!this._map || this._map.dragging.moving() || this._map._animatingZoom)) {
@@ -8518,9 +8521,9 @@ function ql() {
         },
         _handleMouseHover: function(t, i) {
           if (!this._mouseHoverThrottled) {
-            for (var n, s, l = this._drawFirst; l; l = l.next)
-              n = l.layer, n.options.interactive && n._containsPoint(i) && (s = n);
-            s !== this._hoveredLayer && (this._handleMouseOut(t), s && (B(this._container, "leaflet-interactive"), this._fireEvent([s], t, "mouseover"), this._hoveredLayer = s)), this._fireEvent(this._hoveredLayer ? [this._hoveredLayer] : !1, t), this._mouseHoverThrottled = !0, setTimeout(p(function() {
+            for (var n, r, l = this._drawFirst; l; l = l.next)
+              n = l.layer, n.options.interactive && n._containsPoint(i) && (r = n);
+            r !== this._hoveredLayer && (this._handleMouseOut(t), r && (B(this._container, "leaflet-interactive"), this._fireEvent([r], t, "mouseover"), this._hoveredLayer = r)), this._fireEvent(this._hoveredLayer ? [this._hoveredLayer] : !1, t), this._mouseHoverThrottled = !0, setTimeout(p(function() {
               this._mouseHoverThrottled = !1;
             }, this), 32);
           }
@@ -8531,30 +8534,30 @@ function ql() {
         _bringToFront: function(t) {
           var i = t._order;
           if (i) {
-            var n = i.next, s = i.prev;
+            var n = i.next, r = i.prev;
             if (n)
-              n.prev = s;
+              n.prev = r;
             else
               return;
-            s ? s.next = n : n && (this._drawFirst = n), i.prev = this._drawLast, this._drawLast.next = i, i.next = null, this._drawLast = i, this._requestRedraw(t);
+            r ? r.next = n : n && (this._drawFirst = n), i.prev = this._drawLast, this._drawLast.next = i, i.next = null, this._drawLast = i, this._requestRedraw(t);
           }
         },
         _bringToBack: function(t) {
           var i = t._order;
           if (i) {
-            var n = i.next, s = i.prev;
-            if (s)
-              s.next = n;
+            var n = i.next, r = i.prev;
+            if (r)
+              r.next = n;
             else
               return;
-            n ? n.prev = s : s && (this._drawLast = s), i.prev = null, i.next = this._drawFirst, this._drawFirst.prev = i, this._drawFirst = i, this._requestRedraw(t);
+            n ? n.prev = r : r && (this._drawLast = r), i.prev = null, i.next = this._drawFirst, this._drawFirst.prev = i, this._drawFirst = i, this._requestRedraw(t);
           }
         }
       });
-      function Ir(t) {
-        return D.canvas ? new Ar(t) : null;
+      function Is(t) {
+        return D.canvas ? new As(t) : null;
       }
-      var Pe = (function() {
+      var De = (function() {
         try {
           return document.namespaces.add("lvml", "urn:schemas-microsoft-com:vml"), function(t) {
             return document.createElement("<lvml:" + t + ' class="lvml">');
@@ -8572,8 +8575,8 @@ function ql() {
           this._map._animatingZoom || (Ct.prototype._update.call(this), this.fire("update"));
         },
         _initPath: function(t) {
-          var i = t._container = Pe("shape");
-          B(i, "leaflet-vml-shape " + (this.options.className || "")), i.coordsize = "1 1", t._path = Pe("path"), i.appendChild(t._path), this._updateStyle(t), this._layers[u(t)] = t;
+          var i = t._container = De("shape");
+          B(i, "leaflet-vml-shape " + (this.options.className || "")), i.coordsize = "1 1", t._path = De("path"), i.appendChild(t._path), this._updateStyle(t), this._layers[u(t)] = t;
         },
         _addPath: function(t) {
           var i = t._container;
@@ -8584,12 +8587,12 @@ function ql() {
           V(i), t.removeInteractiveTarget(i), delete this._layers[u(t)];
         },
         _updateStyle: function(t) {
-          var i = t._stroke, n = t._fill, s = t.options, l = t._container;
-          l.stroked = !!s.stroke, l.filled = !!s.fill, s.stroke ? (i || (i = t._stroke = Pe("stroke")), l.appendChild(i), i.weight = s.weight + "px", i.color = s.color, i.opacity = s.opacity, s.dashArray ? i.dashStyle = tt(s.dashArray) ? s.dashArray.join(" ") : s.dashArray.replace(/( *, *)/g, " ") : i.dashStyle = "", i.endcap = s.lineCap.replace("butt", "flat"), i.joinstyle = s.lineJoin) : i && (l.removeChild(i), t._stroke = null), s.fill ? (n || (n = t._fill = Pe("fill")), l.appendChild(n), n.color = s.fillColor || s.color, n.opacity = s.fillOpacity) : n && (l.removeChild(n), t._fill = null);
+          var i = t._stroke, n = t._fill, r = t.options, l = t._container;
+          l.stroked = !!r.stroke, l.filled = !!r.fill, r.stroke ? (i || (i = t._stroke = De("stroke")), l.appendChild(i), i.weight = r.weight + "px", i.color = r.color, i.opacity = r.opacity, r.dashArray ? i.dashStyle = tt(r.dashArray) ? r.dashArray.join(" ") : r.dashArray.replace(/( *, *)/g, " ") : i.dashStyle = "", i.endcap = r.lineCap.replace("butt", "flat"), i.joinstyle = r.lineJoin) : i && (l.removeChild(i), t._stroke = null), r.fill ? (n || (n = t._fill = De("fill")), l.appendChild(n), n.color = r.fillColor || r.color, n.opacity = r.fillOpacity) : n && (l.removeChild(n), t._fill = null);
         },
         _updateCircle: function(t) {
-          var i = t._point.round(), n = Math.round(t._radius), s = Math.round(t._radiusY || n);
-          this._setPath(t, t._empty() ? "M0 0" : "AL " + i.x + "," + i.y + " " + n + "," + s + " 0," + 65535 * 360);
+          var i = t._point.round(), n = Math.round(t._radius), r = Math.round(t._radiusY || n);
+          this._setPath(t, t._empty() ? "M0 0" : "AL " + i.x + "," + i.y + " " + n + "," + r + " 0," + 65535 * 360);
         },
         _setPath: function(t, i) {
           t._path.v = i;
@@ -8600,7 +8603,7 @@ function ql() {
         _bringToBack: function(t) {
           ee(t._container);
         }
-      }, oi = D.vml ? Pe : zn, De = Ct.extend({
+      }, oi = D.vml ? De : zn, Ae = Ct.extend({
         _initContainer: function() {
           this._container = oi("svg"), this._container.setAttribute("pointer-events", "none"), this._rootGroup = oi("g"), this._container.appendChild(this._rootGroup);
         },
@@ -8636,7 +8639,7 @@ function ql() {
           this._setPath(t, On(t._parts, i));
         },
         _updateCircle: function(t) {
-          var i = t._point, n = Math.max(Math.round(t._radius), 1), s = Math.max(Math.round(t._radiusY), 1) || n, l = "a" + n + "," + s + " 0 1,0 ", d = t._empty() ? "M0 0" : "M" + (i.x - n) + "," + i.y + l + n * 2 + ",0 " + l + -n * 2 + ",0 ";
+          var i = t._point, n = Math.max(Math.round(t._radius), 1), r = Math.max(Math.round(t._radiusY), 1) || n, l = "a" + n + "," + r + " 0 1,0 ", d = t._empty() ? "M0 0" : "M" + (i.x - n) + "," + i.y + l + n * 2 + ",0 " + l + -n * 2 + ",0 ";
           this._setPath(t, d);
         },
         _setPath: function(t, i) {
@@ -8650,9 +8653,9 @@ function ql() {
           ee(t._path);
         }
       });
-      D.vml && De.include(no);
-      function Cr(t) {
-        return D.svg || D.vml ? new De(t) : null;
+      D.vml && Ae.include(no);
+      function Cs(t) {
+        return D.svg || D.vml ? new Ae(t) : null;
       }
       U.include({
         // @namespace Map; @method getRenderer(layer: Path): Renderer
@@ -8670,12 +8673,12 @@ function ql() {
           return i === void 0 && (i = this._createRenderer({ pane: t }), this._paneRenderers[t] = i), i;
         },
         _createRenderer: function(t) {
-          return this.options.preferCanvas && Ir(t) || Cr(t);
+          return this.options.preferCanvas && Is(t) || Cs(t);
         }
       });
-      var Lr = re.extend({
+      var Ls = se.extend({
         initialize: function(t, i) {
-          re.prototype.initialize.call(this, this._boundsToLatLngs(t), i);
+          se.prototype.initialize.call(this, this._boundsToLatLngs(t), i);
         },
         // @method setBounds(latLngBounds: LatLngBounds): this
         // Redraws the rectangle with the passed bounds.
@@ -8691,16 +8694,16 @@ function ql() {
           ];
         }
       });
-      function ro(t, i) {
-        return new Lr(t, i);
+      function so(t, i) {
+        return new Ls(t, i);
       }
-      De.create = oi, De.pointsToPath = On, It.geometryToLayer = ti, It.coordsToLatLng = nn, It.coordsToLatLngs = ei, It.latLngToCoords = rn, It.latLngsToCoords = ii, It.getFeature = se, It.asFeature = ni, U.mergeOptions({
+      Ae.create = oi, Ae.pointsToPath = On, It.geometryToLayer = ti, It.coordsToLatLng = nn, It.coordsToLatLngs = ei, It.latLngToCoords = sn, It.latLngsToCoords = ii, It.getFeature = re, It.asFeature = ni, U.mergeOptions({
         // @option boxZoom: Boolean = true
         // Whether the map can be zoomed to a rectangular area specified by
         // dragging the mouse while pressing the shift key.
         boxZoom: !0
       });
-      var Mr = wt.extend({
+      var Ms = wt.extend({
         initialize: function(t) {
           this._map = t, this._container = t._container, this._pane = t._panes.overlayPane, this._resetStateTimeout = 0, t.on("unload", this._destroy, this);
         },
@@ -8725,7 +8728,7 @@ function ql() {
         _onMouseDown: function(t) {
           if (!t.shiftKey || t.which !== 1 && t.button !== 1)
             return !1;
-          this._clearDeferredResetState(), this._resetState(), ye(), Bi(), this._startPoint = this._map.mouseEventToContainerPoint(t), O(document, {
+          this._clearDeferredResetState(), this._resetState(), xe(), Bi(), this._startPoint = this._map.mouseEventToContainerPoint(t), O(document, {
             contextmenu: Ht,
             mousemove: this._onMouseMove,
             mouseup: this._onMouseUp,
@@ -8738,7 +8741,7 @@ function ql() {
           X(this._box, i.min), this._box.style.width = n.x + "px", this._box.style.height = n.y + "px";
         },
         _finish: function() {
-          this._moved && (V(this._box), K(this._container, "leaflet-crosshair")), xe(), Fi(), H(document, {
+          this._moved && (V(this._box), K(this._container, "leaflet-crosshair")), we(), Fi(), H(document, {
             contextmenu: Ht,
             mousemove: this._onMouseMove,
             mouseup: this._onMouseUp,
@@ -8759,7 +8762,7 @@ function ql() {
           t.keyCode === 27 && (this._finish(), this._clearDeferredResetState(), this._resetState());
         }
       });
-      U.addInitHook("addHandler", "boxZoom", Mr), U.mergeOptions({
+      U.addInitHook("addHandler", "boxZoom", Ms), U.mergeOptions({
         // @option doubleClickZoom: Boolean|String = true
         // Whether the map can be zoomed in by double clicking on it and
         // zoomed out by double clicking while holding shift. If passed
@@ -8767,7 +8770,7 @@ function ql() {
         //  view regardless of where the mouse was.
         doubleClickZoom: !0
       });
-      var zr = wt.extend({
+      var zs = wt.extend({
         addHooks: function() {
           this._map.on("dblclick", this._onDoubleClick, this);
         },
@@ -8775,11 +8778,11 @@ function ql() {
           this._map.off("dblclick", this._onDoubleClick, this);
         },
         _onDoubleClick: function(t) {
-          var i = this._map, n = i.getZoom(), s = i.options.zoomDelta, l = t.originalEvent.shiftKey ? n - s : n + s;
+          var i = this._map, n = i.getZoom(), r = i.options.zoomDelta, l = t.originalEvent.shiftKey ? n - r : n + r;
           i.options.doubleClickZoom === "center" ? i.setZoom(l) : i.setZoomAround(t.containerPoint, l);
         }
       });
-      U.addInitHook("addHandler", "doubleClickZoom", zr), U.mergeOptions({
+      U.addInitHook("addHandler", "doubleClickZoom", zs), U.mergeOptions({
         // @option dragging: Boolean = true
         // Whether the map is draggable with mouse/touch or not.
         dragging: !0,
@@ -8814,7 +8817,7 @@ function ql() {
         // solid, preventing the user from dragging outside the bounds.
         maxBoundsViscosity: 0
       });
-      var Or = wt.extend({
+      var Os = wt.extend({
         addHooks: function() {
           if (!this._draggable) {
             var t = this._map;
@@ -8839,7 +8842,7 @@ function ql() {
           var t = this._map;
           if (t._stop(), this._map.options.maxBounds && this._map.options.maxBoundsViscosity) {
             var i = J(this._map.options.maxBounds);
-            this._offsetLimit = st(
+            this._offsetLimit = rt(
               this._map.latLngToContainerPoint(i.getNorthWest()).multiplyBy(-1),
               this._map.latLngToContainerPoint(i.getSouthEast()).multiplyBy(-1).add(this._map.getSize())
             ), this._viscosity = Math.min(1, Math.max(0, this._map.options.maxBoundsViscosity));
@@ -8872,17 +8875,17 @@ function ql() {
           }
         },
         _onPreDragWrap: function() {
-          var t = this._worldWidth, i = Math.round(t / 2), n = this._initialWorldOffset, s = this._draggable._newPos.x, l = (s - i + n) % t + i - n, d = (s + i + n) % t - i - n, m = Math.abs(l + n) < Math.abs(d + n) ? l : d;
+          var t = this._worldWidth, i = Math.round(t / 2), n = this._initialWorldOffset, r = this._draggable._newPos.x, l = (r - i + n) % t + i - n, d = (r + i + n) % t - i - n, m = Math.abs(l + n) < Math.abs(d + n) ? l : d;
           this._draggable._absPos = this._draggable._newPos.clone(), this._draggable._newPos.x = m;
         },
         _onDragEnd: function(t) {
-          var i = this._map, n = i.options, s = !n.inertia || t.noInertia || this._times.length < 2;
-          if (i.fire("dragend", t), s)
+          var i = this._map, n = i.options, r = !n.inertia || t.noInertia || this._times.length < 2;
+          if (i.fire("dragend", t), r)
             i.fire("moveend");
           else {
             this._prunePositions(+/* @__PURE__ */ new Date());
-            var l = this._lastPos.subtract(this._positions[0]), d = (this._lastTime - this._times[0]) / 1e3, m = n.easeLinearity, v = l.multiplyBy(m / d), b = v.distanceTo([0, 0]), x = Math.min(n.inertiaMaxSpeed, b), E = v.multiplyBy(x / b), I = x / (n.inertiaDeceleration * m), F = E.multiplyBy(-I / 2).round();
-            !F.x && !F.y ? i.fire("moveend") : (F = i._limitOffset(F, i.options.maxBounds), rt(function() {
+            var l = this._lastPos.subtract(this._positions[0]), d = (this._lastTime - this._times[0]) / 1e3, m = n.easeLinearity, v = l.multiplyBy(m / d), y = v.distanceTo([0, 0]), x = Math.min(n.inertiaMaxSpeed, y), E = v.multiplyBy(x / y), I = x / (n.inertiaDeceleration * m), F = E.multiplyBy(-I / 2).round();
+            !F.x && !F.y ? i.fire("moveend") : (F = i._limitOffset(F, i.options.maxBounds), st(function() {
               i.panBy(F, {
                 duration: I,
                 easeLinearity: m,
@@ -8893,7 +8896,7 @@ function ql() {
           }
         }
       });
-      U.addInitHook("addHandler", "dragging", Or), U.mergeOptions({
+      U.addInitHook("addHandler", "dragging", Os), U.mergeOptions({
         // @option keyboard: Boolean = true
         // Makes the map focusable and allows users to navigate the map with keyboard
         // arrows and `+`/`-` keys.
@@ -8902,7 +8905,7 @@ function ql() {
         // Amount of pixels to pan when pressing an arrow key.
         keyboardPanDelta: 80
       });
-      var Rr = wt.extend({
+      var Rs = wt.extend({
         keyCodes: {
           left: [37],
           right: [39],
@@ -8937,8 +8940,8 @@ function ql() {
         },
         _onMouseDown: function() {
           if (!this._focused) {
-            var t = document.body, i = document.documentElement, n = t.scrollTop || i.scrollTop, s = t.scrollLeft || i.scrollLeft;
-            this._map._container.focus(), window.scrollTo(s, n);
+            var t = document.body, i = document.documentElement, n = t.scrollTop || i.scrollTop, r = t.scrollLeft || i.scrollLeft;
+            this._map._container.focus(), window.scrollTo(r, n);
           }
         },
         _onFocus: function() {
@@ -8948,22 +8951,22 @@ function ql() {
           this._focused = !1, this._map.fire("blur");
         },
         _setPanDelta: function(t) {
-          var i = this._panKeys = {}, n = this.keyCodes, s, l;
-          for (s = 0, l = n.left.length; s < l; s++)
-            i[n.left[s]] = [-1 * t, 0];
-          for (s = 0, l = n.right.length; s < l; s++)
-            i[n.right[s]] = [t, 0];
-          for (s = 0, l = n.down.length; s < l; s++)
-            i[n.down[s]] = [0, t];
-          for (s = 0, l = n.up.length; s < l; s++)
-            i[n.up[s]] = [0, -1 * t];
+          var i = this._panKeys = {}, n = this.keyCodes, r, l;
+          for (r = 0, l = n.left.length; r < l; r++)
+            i[n.left[r]] = [-1 * t, 0];
+          for (r = 0, l = n.right.length; r < l; r++)
+            i[n.right[r]] = [t, 0];
+          for (r = 0, l = n.down.length; r < l; r++)
+            i[n.down[r]] = [0, t];
+          for (r = 0, l = n.up.length; r < l; r++)
+            i[n.up[r]] = [0, -1 * t];
         },
         _setZoomDelta: function(t) {
-          var i = this._zoomKeys = {}, n = this.keyCodes, s, l;
-          for (s = 0, l = n.zoomIn.length; s < l; s++)
-            i[n.zoomIn[s]] = t;
-          for (s = 0, l = n.zoomOut.length; s < l; s++)
-            i[n.zoomOut[s]] = -t;
+          var i = this._zoomKeys = {}, n = this.keyCodes, r, l;
+          for (r = 0, l = n.zoomIn.length; r < l; r++)
+            i[n.zoomIn[r]] = t;
+          for (r = 0, l = n.zoomOut.length; r < l; r++)
+            i[n.zoomOut[r]] = -t;
         },
         _addHooks: function() {
           O(document, "keydown", this._onKeyDown, this);
@@ -8973,14 +8976,14 @@ function ql() {
         },
         _onKeyDown: function(t) {
           if (!(t.altKey || t.ctrlKey || t.metaKey)) {
-            var i = t.keyCode, n = this._map, s;
+            var i = t.keyCode, n = this._map, r;
             if (i in this._panKeys) {
               if (!n._panAnim || !n._panAnim._inProgress)
-                if (s = this._panKeys[i], t.shiftKey && (s = M(s).multiplyBy(3)), n.options.maxBounds && (s = n._limitOffset(M(s), n.options.maxBounds)), n.options.worldCopyJump) {
-                  var l = n.wrapLatLng(n.unproject(n.project(n.getCenter()).add(s)));
+                if (r = this._panKeys[i], t.shiftKey && (r = M(r).multiplyBy(3)), n.options.maxBounds && (r = n._limitOffset(M(r), n.options.maxBounds)), n.options.worldCopyJump) {
+                  var l = n.wrapLatLng(n.unproject(n.project(n.getCenter()).add(r)));
                   n.panTo(l);
                 } else
-                  n.panBy(s);
+                  n.panBy(r);
             } else if (i in this._zoomKeys)
               n.setZoom(n.getZoom() + (t.shiftKey ? 3 : 1) * this._zoomKeys[i]);
             else if (i === 27 && n._popup && n._popup.options.closeOnEscapeKey)
@@ -8991,7 +8994,7 @@ function ql() {
           }
         }
       });
-      U.addInitHook("addHandler", "keyboard", Rr), U.mergeOptions({
+      U.addInitHook("addHandler", "keyboard", Rs), U.mergeOptions({
         // @section Mouse wheel options
         // @option scrollWheelZoom: Boolean|String = true
         // Whether the map can be zoomed by using the mouse wheel. If passed `'center'`,
@@ -9007,7 +9010,7 @@ function ql() {
         // faster (and vice versa).
         wheelPxPerZoomLevel: 60
       });
-      var Nr = wt.extend({
+      var Ns = wt.extend({
         addHooks: function() {
           O(this._map._container, "wheel", this._onWheelScroll, this), this._delta = 0;
         },
@@ -9015,20 +9018,20 @@ function ql() {
           H(this._map._container, "wheel", this._onWheelScroll, this);
         },
         _onWheelScroll: function(t) {
-          var i = lr(t), n = this._map.options.wheelDebounceTime;
+          var i = ls(t), n = this._map.options.wheelDebounceTime;
           this._delta += i, this._lastMousePos = this._map.mouseEventToContainerPoint(t), this._startTime || (this._startTime = +/* @__PURE__ */ new Date());
-          var s = Math.max(n - (+/* @__PURE__ */ new Date() - this._startTime), 0);
-          clearTimeout(this._timer), this._timer = setTimeout(p(this._performZoom, this), s), Ht(t);
+          var r = Math.max(n - (+/* @__PURE__ */ new Date() - this._startTime), 0);
+          clearTimeout(this._timer), this._timer = setTimeout(p(this._performZoom, this), r), Ht(t);
         },
         _performZoom: function() {
           var t = this._map, i = t.getZoom(), n = this._map.options.zoomSnap || 0;
           t._stop();
-          var s = this._delta / (this._map.options.wheelPxPerZoomLevel * 4), l = 4 * Math.log(2 / (1 + Math.exp(-Math.abs(s)))) / Math.LN2, d = n ? Math.ceil(l / n) * n : l, m = t._limitZoom(i + (this._delta > 0 ? d : -d)) - i;
+          var r = this._delta / (this._map.options.wheelPxPerZoomLevel * 4), l = 4 * Math.log(2 / (1 + Math.exp(-Math.abs(r)))) / Math.LN2, d = n ? Math.ceil(l / n) * n : l, m = t._limitZoom(i + (this._delta > 0 ? d : -d)) - i;
           this._delta = 0, this._startTime = null, m && (t.options.scrollWheelZoom === "center" ? t.setZoom(i + m) : t.setZoomAround(this._lastMousePos, i + m));
         }
       });
-      U.addInitHook("addHandler", "scrollWheelZoom", Nr);
-      var so = 600;
+      U.addInitHook("addHandler", "scrollWheelZoom", Ns);
+      var ro = 600;
       U.mergeOptions({
         // @section Touch interaction options
         // @option tapHold: Boolean
@@ -9039,7 +9042,7 @@ function ql() {
         // for it to be considered a valid tap.
         tapTolerance: 15
       });
-      var Br = wt.extend({
+      var Bs = wt.extend({
         addHooks: function() {
           O(this._map._container, "touchstart", this._onDown, this);
         },
@@ -9051,7 +9054,7 @@ function ql() {
             var i = t.touches[0];
             this._startPos = this._newPos = new z(i.clientX, i.clientY), this._holdTimeout = setTimeout(p(function() {
               this._cancel(), this._isTapValid() && (O(document, "touchend", it), O(document, "touchend touchcancel", this._cancelClickPrevent), this._simulateEvent("contextmenu", i));
-            }, this), so), O(document, "touchend touchcancel contextmenu", this._cancel, this), O(document, "touchmove", this._onMove, this);
+            }, this), ro), O(document, "touchend touchcancel contextmenu", this._cancel, this), O(document, "touchmove", this._onMove, this);
           }
         },
         _cancelClickPrevent: function t() {
@@ -9083,7 +9086,7 @@ function ql() {
           n._simulated = !0, i.target.dispatchEvent(n);
         }
       });
-      U.addInitHook("addHandler", "tapHold", Br), U.mergeOptions({
+      U.addInitHook("addHandler", "tapHold", Bs), U.mergeOptions({
         // @section Touch interaction options
         // @option touchZoom: Boolean|String = *
         // Whether the map can be zoomed by touch-dragging with two fingers. If
@@ -9096,7 +9099,7 @@ function ql() {
         // and then bounce back when pinch-zooming.
         bounceAtZoomLimits: !0
       });
-      var Fr = wt.extend({
+      var Fs = wt.extend({
         addHooks: function() {
           B(this._map._container, "leaflet-touch-zoom"), O(this._map._container, "touchstart", this._onTouchStart, this);
         },
@@ -9106,25 +9109,25 @@ function ql() {
         _onTouchStart: function(t) {
           var i = this._map;
           if (!(!t.touches || t.touches.length !== 2 || i._animatingZoom || this._zooming)) {
-            var n = i.mouseEventToContainerPoint(t.touches[0]), s = i.mouseEventToContainerPoint(t.touches[1]);
-            this._centerPoint = i.getSize()._divideBy(2), this._startLatLng = i.containerPointToLatLng(this._centerPoint), i.options.touchZoom !== "center" && (this._pinchStartLatLng = i.containerPointToLatLng(n.add(s)._divideBy(2))), this._startDist = n.distanceTo(s), this._startZoom = i.getZoom(), this._moved = !1, this._zooming = !0, i._stop(), O(document, "touchmove", this._onTouchMove, this), O(document, "touchend touchcancel", this._onTouchEnd, this), it(t);
+            var n = i.mouseEventToContainerPoint(t.touches[0]), r = i.mouseEventToContainerPoint(t.touches[1]);
+            this._centerPoint = i.getSize()._divideBy(2), this._startLatLng = i.containerPointToLatLng(this._centerPoint), i.options.touchZoom !== "center" && (this._pinchStartLatLng = i.containerPointToLatLng(n.add(r)._divideBy(2))), this._startDist = n.distanceTo(r), this._startZoom = i.getZoom(), this._moved = !1, this._zooming = !0, i._stop(), O(document, "touchmove", this._onTouchMove, this), O(document, "touchend touchcancel", this._onTouchEnd, this), it(t);
           }
         },
         _onTouchMove: function(t) {
           if (!(!t.touches || t.touches.length !== 2 || !this._zooming)) {
-            var i = this._map, n = i.mouseEventToContainerPoint(t.touches[0]), s = i.mouseEventToContainerPoint(t.touches[1]), l = n.distanceTo(s) / this._startDist;
+            var i = this._map, n = i.mouseEventToContainerPoint(t.touches[0]), r = i.mouseEventToContainerPoint(t.touches[1]), l = n.distanceTo(r) / this._startDist;
             if (this._zoom = i.getScaleZoom(l, this._startZoom), !i.options.bounceAtZoomLimits && (this._zoom < i.getMinZoom() && l < 1 || this._zoom > i.getMaxZoom() && l > 1) && (this._zoom = i._limitZoom(this._zoom)), i.options.touchZoom === "center") {
               if (this._center = this._startLatLng, l === 1)
                 return;
             } else {
-              var d = n._add(s)._divideBy(2)._subtract(this._centerPoint);
+              var d = n._add(r)._divideBy(2)._subtract(this._centerPoint);
               if (l === 1 && d.x === 0 && d.y === 0)
                 return;
               this._center = i.unproject(i.project(this._pinchStartLatLng, this._zoom).subtract(d), this._zoom);
             }
             this._moved || (i._moveStart(!0, !1), this._moved = !0), dt(this._animRequest);
             var m = p(i._move, i, this._center, this._zoom, { pinch: !0, round: !1 }, void 0);
-            this._animRequest = rt(m, this, !0), it(t);
+            this._animRequest = st(m, this, !0), it(t);
           }
         },
         _onTouchEnd: function() {
@@ -9135,30 +9138,30 @@ function ql() {
           this._zooming = !1, dt(this._animRequest), H(document, "touchmove", this._onTouchMove, this), H(document, "touchend touchcancel", this._onTouchEnd, this), this._map.options.zoomAnimation ? this._map._animateZoom(this._center, this._map._limitZoom(this._zoom), !0, this._map.options.zoomSnap) : this._map._resetView(this._center, this._map._limitZoom(this._zoom));
         }
       });
-      U.addInitHook("addHandler", "touchZoom", Fr), U.BoxZoom = Mr, U.DoubleClickZoom = zr, U.Drag = Or, U.Keyboard = Rr, U.ScrollWheelZoom = Nr, U.TapHold = Br, U.TouchZoom = Fr, r.Bounds = G, r.Browser = D, r.CRS = Pt, r.Canvas = Ar, r.Circle = en, r.CircleMarker = Qe, r.Class = St, r.Control = mt, r.DivIcon = Sr, r.DivOverlay = $t, r.DomEvent = $a, r.DomUtil = xa, r.Draggable = Rt, r.Evented = me, r.FeatureGroup = Dt, r.GeoJSON = It, r.GridLayer = Se, r.Handler = wt, r.Icon = ne, r.ImageOverlay = ri, r.LatLng = j, r.LatLngBounds = at, r.Layer = gt, r.LayerGroup = ie, r.LineUtil = Oa, r.Map = U, r.Marker = Xe, r.Mixin = Aa, r.Path = Nt, r.Point = z, r.PolyUtil = Ia, r.Polygon = re, r.Polyline = At, r.Popup = si, r.PosAnimation = hr, r.Projection = Ra, r.Rectangle = Lr, r.Renderer = Ct, r.SVG = De, r.SVGOverlay = Er, r.TileLayer = ae, r.Tooltip = ai, r.Transformation = Si, r.Util = qs, r.VideoOverlay = Tr, r.bind = p, r.bounds = st, r.canvas = Ir, r.circle = ja, r.circleMarker = Wa, r.control = ke, r.divIcon = to, r.extend = o, r.featureGroup = Za, r.geoJSON = kr, r.geoJson = Va, r.gridLayer = eo, r.icon = Ua, r.imageOverlay = Ka, r.latLng = Z, r.latLngBounds = J, r.layerGroup = Fa, r.map = ka, r.marker = qa, r.point = M, r.polygon = Ga, r.polyline = Ha, r.popup = Xa, r.rectangle = ro, r.setOptions = w, r.stamp = u, r.svg = Cr, r.svgOverlay = Ja, r.tileLayer = Pr, r.tooltip = Qa, r.transformation = ge, r.version = a, r.videoOverlay = Ya;
+      U.addInitHook("addHandler", "touchZoom", Fs), U.BoxZoom = Ms, U.DoubleClickZoom = zs, U.Drag = Os, U.Keyboard = Rs, U.ScrollWheelZoom = Ns, U.TapHold = Bs, U.TouchZoom = Fs, s.Bounds = G, s.Browser = D, s.CRS = Pt, s.Canvas = As, s.Circle = en, s.CircleMarker = Qe, s.Class = St, s.Control = mt, s.DivIcon = Ss, s.DivOverlay = $t, s.DomEvent = $a, s.DomUtil = xa, s.Draggable = Rt, s.Evented = ge, s.FeatureGroup = Dt, s.GeoJSON = It, s.GridLayer = Pe, s.Handler = wt, s.Icon = ne, s.ImageOverlay = si, s.LatLng = j, s.LatLngBounds = at, s.Layer = gt, s.LayerGroup = ie, s.LineUtil = Oa, s.Map = U, s.Marker = Xe, s.Mixin = Aa, s.Path = Nt, s.Point = z, s.PolyUtil = Ia, s.Polygon = se, s.Polyline = At, s.Popup = ri, s.PosAnimation = hs, s.Projection = Ra, s.Rectangle = Ls, s.Renderer = Ct, s.SVG = Ae, s.SVGOverlay = Es, s.TileLayer = ae, s.Tooltip = ai, s.Transformation = Si, s.Util = qr, s.VideoOverlay = Ts, s.bind = p, s.bounds = rt, s.canvas = Is, s.circle = ja, s.circleMarker = Wa, s.control = Te, s.divIcon = to, s.extend = o, s.featureGroup = Za, s.geoJSON = ks, s.geoJson = Va, s.gridLayer = eo, s.icon = Ua, s.imageOverlay = Ka, s.latLng = Z, s.latLngBounds = J, s.layerGroup = Fa, s.map = ka, s.marker = qa, s.point = M, s.polygon = Ga, s.polyline = Ha, s.popup = Xa, s.rectangle = so, s.setOptions = w, s.stamp = u, s.svg = Cs, s.svgOverlay = Ja, s.tileLayer = Ps, s.tooltip = Qa, s.transformation = ve, s.version = a, s.videoOverlay = Ya;
       var ao = window.L;
-      r.noConflict = function() {
+      s.noConflict = function() {
         return window.L = ao, this;
-      }, window.L = r;
+      }, window.L = s;
     }));
   })(Me, Me.exports)), Me.exports;
 }
 var vt = ql();
 const Wl = '.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}.leaflet-container{overflow:hidden}.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-user-drag:none}.leaflet-tile::selection{background:transparent}.leaflet-safari .leaflet-tile{image-rendering:-webkit-optimize-contrast}.leaflet-safari .leaflet-tile-container{width:1600px;height:1600px;-webkit-transform-origin:0 0}.leaflet-marker-icon,.leaflet-marker-shadow{display:block}.leaflet-container .leaflet-overlay-pane svg{max-width:none!important;max-height:none!important}.leaflet-container .leaflet-marker-pane img,.leaflet-container .leaflet-shadow-pane img,.leaflet-container .leaflet-tile-pane img,.leaflet-container img.leaflet-image-layer,.leaflet-container .leaflet-tile{max-width:none!important;max-height:none!important;width:auto;padding:0}.leaflet-container img.leaflet-tile{mix-blend-mode:plus-lighter}.leaflet-container.leaflet-touch-zoom{-ms-touch-action:pan-x pan-y;touch-action:pan-x pan-y}.leaflet-container.leaflet-touch-drag{-ms-touch-action:pinch-zoom;touch-action:none;touch-action:pinch-zoom}.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{-ms-touch-action:none;touch-action:none}.leaflet-container{-webkit-tap-highlight-color:transparent}.leaflet-container a{-webkit-tap-highlight-color:rgba(51,181,229,.4)}.leaflet-tile{filter:inherit;visibility:hidden}.leaflet-tile-loaded{visibility:inherit}.leaflet-zoom-box{width:0;height:0;-moz-box-sizing:border-box;box-sizing:border-box;z-index:800}.leaflet-overlay-pane svg{-moz-user-select:none}.leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-shadow-pane{z-index:500}.leaflet-marker-pane{z-index:600}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}.leaflet-map-pane canvas{z-index:100}.leaflet-map-pane svg{z-index:200}.leaflet-vml-shape{width:1px;height:1px}.lvml{behavior:url(#default#VML);display:inline-block;position:absolute}.leaflet-control{position:relative;z-index:800;pointer-events:visiblePainted;pointer-events:auto}.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}.leaflet-control{float:left;clear:both}.leaflet-right .leaflet-control{float:right}.leaflet-top .leaflet-control{margin-top:10px}.leaflet-bottom .leaflet-control{margin-bottom:10px}.leaflet-left .leaflet-control{margin-left:10px}.leaflet-right .leaflet-control{margin-right:10px}.leaflet-fade-anim .leaflet-popup{opacity:0;-webkit-transition:opacity .2s linear;-moz-transition:opacity .2s linear;transition:opacity .2s linear}.leaflet-fade-anim .leaflet-map-pane .leaflet-popup{opacity:1}.leaflet-zoom-animated{-webkit-transform-origin:0 0;-ms-transform-origin:0 0;transform-origin:0 0}svg.leaflet-zoom-animated{will-change:transform}.leaflet-zoom-anim .leaflet-zoom-animated{-webkit-transition:-webkit-transform .25s cubic-bezier(0,0,.25,1);-moz-transition:-moz-transform .25s cubic-bezier(0,0,.25,1);transition:transform .25s cubic-bezier(0,0,.25,1)}.leaflet-zoom-anim .leaflet-tile,.leaflet-pan-anim .leaflet-tile{-webkit-transition:none;-moz-transition:none;transition:none}.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}.leaflet-interactive{cursor:pointer}.leaflet-grab{cursor:-webkit-grab;cursor:-moz-grab;cursor:grab}.leaflet-crosshair,.leaflet-crosshair .leaflet-interactive{cursor:crosshair}.leaflet-popup-pane,.leaflet-control{cursor:auto}.leaflet-dragging .leaflet-grab,.leaflet-dragging .leaflet-grab .leaflet-interactive,.leaflet-dragging .leaflet-marker-draggable{cursor:move;cursor:-webkit-grabbing;cursor:-moz-grabbing;cursor:grabbing}.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-image-layer,.leaflet-pane>svg path,.leaflet-tile-container{pointer-events:none}.leaflet-marker-icon.leaflet-interactive,.leaflet-image-layer.leaflet-interactive,.leaflet-pane>svg path.leaflet-interactive,svg.leaflet-image-layer.leaflet-interactive path{pointer-events:visiblePainted;pointer-events:auto}.leaflet-container{background:#ddd;outline-offset:1px}.leaflet-container a{color:#0078a8}.leaflet-zoom-box{border:2px dotted #38f;background:#ffffff80}.leaflet-container{font-family:Helvetica Neue,Arial,Helvetica,sans-serif;font-size:12px;font-size:.75rem;line-height:1.5}.leaflet-bar{box-shadow:0 1px 5px #000000a6;border-radius:4px}.leaflet-bar a{background-color:#fff;border-bottom:1px solid #ccc;width:26px;height:26px;line-height:26px;display:block;text-align:center;text-decoration:none;color:#000}.leaflet-bar a,.leaflet-control-layers-toggle{background-position:50% 50%;background-repeat:no-repeat;display:block}.leaflet-bar a:hover,.leaflet-bar a:focus{background-color:#f4f4f4}.leaflet-bar a:first-child{border-top-left-radius:4px;border-top-right-radius:4px}.leaflet-bar a:last-child{border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-bottom:none}.leaflet-bar a.leaflet-disabled{cursor:default;background-color:#f4f4f4;color:#bbb}.leaflet-touch .leaflet-bar a{width:30px;height:30px;line-height:30px}.leaflet-touch .leaflet-bar a:first-child{border-top-left-radius:2px;border-top-right-radius:2px}.leaflet-touch .leaflet-bar a:last-child{border-bottom-left-radius:2px;border-bottom-right-radius:2px}.leaflet-control-zoom-in,.leaflet-control-zoom-out{font:700 18px Lucida Console,Monaco,monospace;text-indent:1px}.leaflet-touch .leaflet-control-zoom-in,.leaflet-touch .leaflet-control-zoom-out{font-size:22px}.leaflet-control-layers{box-shadow:0 1px 5px #0006;background:#fff;border-radius:5px}.leaflet-control-layers-toggle{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAQAAAADQ4RFAAACf0lEQVR4AY1UM3gkARTePdvdoTxXKc+qTl3aU5U6b2Kbkz3Gtq3Zw6ziLGNPzrYx7946Tr6/ee/XeCQ4D3ykPtL5tHno4n0d/h3+xfuWHGLX81cn7r0iTNzjr7LrlxCqPtkbTQEHeqOrTy4Yyt3VCi/IOB0v7rVC7q45Q3Gr5K6jt+3Gl5nCoDD4MtO+j96Wu8atmhGqcNGHObuf8OM/x3AMx38+4Z2sPqzCxRFK2aF2e5Jol56XTLyggAMTL56XOMoS1W4pOyjUcGGQdZxU6qRh7B9Zp+PfpOFlqt0zyDZckPi1ttmIp03jX8gyJ8a/PG2yutpS/Vol7peZIbZcKBAEEheEIAgFbDkz5H6Zrkm2hVWGiXKiF4Ycw0RWKdtC16Q7qe3X4iOMxruonzegJzWaXFrU9utOSsLUmrc0YjeWYjCW4PDMADElpJSSQ0vQvA1Tm6/JlKnqFs1EGyZiFCqnRZTEJJJiKRYzVYzJck2Rm6P4iH+cmSY0YzimYa8l0EtTODFWhcMIMVqdsI2uiTvKmTisIDHJ3od5GILVhBCarCfVRmo4uTjkhrhzkiBV7SsaqS+TzrzM1qpGGUFt28pIySQHR6h7F6KSwGWm97ay+Z+ZqMcEjEWebE7wxCSQwpkhJqoZA5ivCdZDjJepuJ9IQjGGUmuXJdBFUygxVqVsxFsLMbDe8ZbDYVCGKxs+W080max1hFCarCfV+C1KATwcnvE9gRRuMP2prdbWGowm1KB1y+zwMMENkM755cJ2yPDtqhTI6ED1M/82yIDtC/4j4BijjeObflpO9I9MwXTCsSX8jWAFeHr05WoLTJ5G8IQVS/7vwR6ohirYM7f6HzYpogfS3R2OAAAAAElFTkSuQmCC);width:36px;height:36px}.leaflet-retina .leaflet-control-layers-toggle{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAA0CAQAAABvcdNgAAAEsklEQVR4AWL4TydIhpZK1kpWOlg0w3ZXP6D2soBtG42jeI6ZmQTHzAxiTbSJsYLjO9HhP+WOmcuhciVnmHVQcJnp7DFvScowZorad/+V/fVzMdMT2g9Cv9guXGv/7pYOrXh2U+RRR3dSd9JRx6bIFc/ekqHI29JC6pJ5ZEh1yWkhkbcFeSjxgx3L2m1cb1C7bceyxA+CNjT/Ifff+/kDk2u/w/33/IeCMOSaWZ4glosqT3DNnNZQ7Cs58/3Ce5HL78iZH/vKVIaYlqzfdLu8Vi7dnvUbEza5Idt36tquZFldl6N5Z/POLof0XLK61mZCmJSWjVF9tEjUluu74IUXvgttuVIHE7YxSkaYhJZam7yiM9Pv82JYfl9nptxZaxMJE4YSPty+vF0+Y2up9d3wwijfjZbabqm/3bZ9ecKHsiGmRflnn1MW4pjHf9oLufyn2z3y1D6n8g8TZhxyzipLNPnAUpsOiuWimg52psrTZYnOWYNDTMuWBWa0tJb4rgq1UvmutpaYEbZlwU3CLJm/ayYjHW5/h7xWLn9Hh1vepDkyf7dE7MtT5LR4e7yYpHrkhOUpEfssBLq2pPhAqoSWKUkk7EDqkmK6RrCEzqDjhNDWNE+XSMvkJRDWlZTmCW0l0PHQGRZY5t1L83kT0Y3l2SItk5JAWHl2dCOBm+fPu3fo5/3v61RMCO9Jx2EEYYhb0rmNQMX/vm7gqOEJLcXTGw3CAuRNeyaPWwjR8PRqKQ1PDA/dpv+on9Shox52WFnx0KY8onHayrJzm87i5h9xGw/tfkev0jGsQizqezUKjk12hBMKJ4kbCqGPVNXudyyrShovGw5CgxsRICxF6aRmSjlBnHRzg7Gx8fKqEubI2rahQYdR1YgDIRQO7JvQyD52hoIQx0mxa0ODtW2Iozn1le2iIRdzwWewedyZzewidueOGqlsn1MvcnQpuVwLGG3/IR1hIKxCjelIDZ8ldqWz25jWAsnldEnK0Zxro19TGVb2ffIZEsIO89EIEDvKMPrzmBOQcKQ+rroye6NgRRxqR4U8EAkz0CL6uSGOm6KQCdWjvjRiSP1BPalCRS5iQYiEIvxuBMJEWgzSoHADcVMuN7IuqqTeyUPq22qFimFtxDyBBJEwNyt6TM88blFHao/6tWWhuuOM4SAK4EI4QmFHA+SEyWlp4EQoJ13cYGzMu7yszEIBOm2rVmHUNqwAIQabISNMRstmdhNWcFLsSm+0tjJH1MdRxO5Nx0WDMhCtgD6OKgZeljJqJKc9po8juskR9XN0Y1lZ3mWjLR9JCO1jRDMd0fpYC2VnvjBSEFg7wBENc0R9HFlb0xvF1+TBEpF68d+DHR6IOWVv2BECtxo46hOFUBd/APU57WIoEwJhIi2CdpyZX0m93BZicktMj1AS9dClteUFAUNUIEygRZCtik5zSxI9MubTBH1GOiHsiLJ3OCoSZkILa9PxiN0EbvhsAo8tdAf9Seepd36lGWHmtNANTv5Jd0z4QYyeo/UEJqxKRpg5LZx6btLPsOaEmdMyxYdlc8LMaJnikDlhclqmPiQnTEpLUIZEwkRagjYkEibQErwhkTAKCLQEbUgkzJQWc/0PstHHcfEdQ+UAAAAASUVORK5CYII=);background-size:26px 26px}.leaflet-touch .leaflet-control-layers-toggle{width:44px;height:44px}.leaflet-control-layers .leaflet-control-layers-list,.leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:none}.leaflet-control-layers-expanded .leaflet-control-layers-list{display:block;position:relative}.leaflet-control-layers-expanded{padding:6px 10px 6px 6px;color:#333;background:#fff}.leaflet-control-layers-scrollbar{overflow-y:scroll;overflow-x:hidden;padding-right:5px}.leaflet-control-layers-selector{margin-top:2px;position:relative;top:1px}.leaflet-control-layers label{display:block;font-size:13px;font-size:1.08333em}.leaflet-control-layers-separator{height:0;border-top:1px solid #ddd;margin:5px -10px 5px -6px}.leaflet-default-icon-path{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAApCAYAAADAk4LOAAAFgUlEQVR4Aa1XA5BjWRTN2oW17d3YaZtr2962HUzbDNpjszW24mRt28p47v7zq/bXZtrp/lWnXr337j3nPCe85NcypgSFdugCpW5YoDAMRaIMqRi6aKq5E3YqDQO3qAwjVWrD8Ncq/RBpykd8oZUb/kaJutow8r1aP9II0WmLKLIsJyv1w/kqw9Ch2MYdB++12Onxee/QMwvf4/Dk/Lfp/i4nxTXtOoQ4pW5Aj7wpici1A9erdAN2OH64x8OSP9j3Ft3b7aWkTg/Fm91siTra0f9on5sQr9INejH6CUUUpavjFNq1B+Oadhxmnfa8RfEmN8VNAsQhPqF55xHkMzz3jSmChWU6f7/XZKNH+9+hBLOHYozuKQPxyMPUKkrX/K0uWnfFaJGS1QPRtZsOPtr3NsW0uyh6NNCOkU3Yz+bXbT3I8G3xE5EXLXtCXbbqwCO9zPQYPRTZ5vIDXD7U+w7rFDEoUUf7ibHIR4y6bLVPXrz8JVZEql13trxwue/uDivd3fkWRbS6/IA2bID4uk0UpF1N8qLlbBlXs4Ee7HLTfV1j54APvODnSfOWBqtKVvjgLKzF5YdEk5ewRkGlK0i33Eofffc7HT56jD7/6U+qH3Cx7SBLNntH5YIPvODnyfIXZYRVDPqgHtLs5ABHD3YzLuespb7t79FY34DjMwrVrcTuwlT55YMPvOBnRrJ4VXTdNnYug5ucHLBjEpt30701A3Ts+HEa73u6dT3FNWwflY86eMHPk+Yu+i6pzUpRrW7SNDg5JHR4KapmM5Wv2E8Tfcb1HoqqHMHU+uWDD7zg54mz5/2BSnizi9T1Dg4QQXLToGNCkb6tb1NU+QAlGr1++eADrzhn/u8Q2YZhQVlZ5+CAOtqfbhmaUCS1ezNFVm2imDbPmPng5wmz+gwh+oHDce0eUtQ6OGDIyR0uUhUsoO3vfDmmgOezH0mZN59x7MBi++WDL1g/eEiU3avlidO671bkLfwbw5XV2P8Pzo0ydy4t2/0eu33xYSOMOD8hTf4CrBtGMSoXfPLchX+J0ruSePw3LZeK0juPJbYzrhkH0io7B3k164hiGvawhOKMLkrQLyVpZg8rHFW7E2uHOL888IBPlNZ1FPzstSJM694fWr6RwpvcJK60+0HCILTBzZLFNdtAzJaohze60T8qBzyh5ZuOg5e7uwQppofEmf2++DYvmySqGBuKaicF1blQjhuHdvCIMvp8whTTfZzI7RldpwtSzL+F1+wkdZ2TBOW2gIF88PBTzD/gpeREAMEbxnJcaJHNHrpzji0gQCS6hdkEeYt9DF/2qPcEC8RM28Hwmr3sdNyht00byAut2k3gufWNtgtOEOFGUwcXWNDbdNbpgBGxEvKkOQsxivJx33iow0Vw5S6SVTrpVq11ysA2Rp7gTfPfktc6zhtXBBC+adRLshf6sG2RfHPZ5EAc4sVZ83yCN00Fk/4kggu40ZTvIEm5g24qtU4KjBrx/BTTH8ifVASAG7gKrnWxJDcU7x8X6Ecczhm3o6YicvsLXWfh3Ch1W0k8x0nXF+0fFxgt4phz8QvypiwCCFKMqXCnqXExjq10beH+UUA7+nG6mdG/Pu0f3LgFcGrl2s0kNNjpmoJ9o4B29CMO8dMT4Q5ox8uitF6fqsrJOr8qnwNbRzv6hSnG5wP+64C7h9lp30hKNtKdWjtdkbuPA19nJ7Tz3zR/ibgARbhb4AlhavcBebmTHcFl2fvYEnW0ox9xMxKBS8btJ+KiEbq9zA4RthQXDhPa0T9TEe69gWupwc6uBUphquXgf+/FrIjweHQS4/pduMe5ERUMHUd9xv8ZR98CxkS4F2n3EUrUZ10EYNw7BWm9x1GiPssi3GgiGRDKWRYZfXlON+dfNbM+GgIwYdwAAAAASUVORK5CYII=)}.leaflet-container .leaflet-control-attribution{background:#fff;background:#fffc;margin:0}.leaflet-control-attribution,.leaflet-control-scale-line{padding:0 5px;color:#333;line-height:1.4}.leaflet-control-attribution a{text-decoration:none}.leaflet-control-attribution a:hover,.leaflet-control-attribution a:focus{text-decoration:underline}.leaflet-attribution-flag{display:inline!important;vertical-align:baseline!important;width:1em;height:.6669em}.leaflet-left .leaflet-control-scale{margin-left:5px}.leaflet-bottom .leaflet-control-scale{margin-bottom:5px}.leaflet-control-scale-line{border:2px solid #777;border-top:none;line-height:1.1;padding:2px 5px 1px;white-space:nowrap;-moz-box-sizing:border-box;box-sizing:border-box;background:#fffc;text-shadow:1px 1px #fff}.leaflet-control-scale-line:not(:first-child){border-top:2px solid #777;border-bottom:none;margin-top:-2px}.leaflet-control-scale-line:not(:first-child):not(:last-child){border-bottom:2px solid #777}.leaflet-touch .leaflet-control-attribution,.leaflet-touch .leaflet-control-layers,.leaflet-touch .leaflet-bar{box-shadow:none}.leaflet-touch .leaflet-control-layers,.leaflet-touch .leaflet-bar{border:2px solid rgba(0,0,0,.2);background-clip:padding-box}.leaflet-popup{position:absolute;text-align:center;margin-bottom:20px}.leaflet-popup-content-wrapper{padding:1px;text-align:left;border-radius:12px}.leaflet-popup-content{margin:13px 24px 13px 20px;line-height:1.3;font-size:13px;font-size:1.08333em;min-height:1px}.leaflet-popup-content p{margin:1.3em 0}.leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-top:-1px;margin-left:-20px;overflow:hidden;pointer-events:none}.leaflet-popup-tip{width:17px;height:17px;padding:1px;margin:-10px auto 0;pointer-events:auto;-webkit-transform:rotate(45deg);-moz-transform:rotate(45deg);-ms-transform:rotate(45deg);transform:rotate(45deg)}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fff;color:#333;box-shadow:0 3px 14px #0006}.leaflet-container a.leaflet-popup-close-button{position:absolute;top:0;right:0;border:none;text-align:center;width:24px;height:24px;font:16px/24px Tahoma,Verdana,sans-serif;color:#757575;text-decoration:none;background:transparent}.leaflet-container a.leaflet-popup-close-button:hover,.leaflet-container a.leaflet-popup-close-button:focus{color:#585858}.leaflet-popup-scrolled{overflow:auto}.leaflet-oldie .leaflet-popup-content-wrapper{-ms-zoom:1}.leaflet-oldie .leaflet-popup-tip{width:24px;margin:0 auto;-ms-filter:"progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";filter:progid:DXImageTransform.Microsoft.Matrix(M11=.70710678,M12=.70710678,M21=-.70710678,M22=.70710678)}.leaflet-oldie .leaflet-control-zoom,.leaflet-oldie .leaflet-control-layers,.leaflet-oldie .leaflet-popup-content-wrapper,.leaflet-oldie .leaflet-popup-tip{border:1px solid #999}.leaflet-div-icon{background:#fff;border:1px solid #666}.leaflet-tooltip{position:absolute;padding:6px;background-color:#fff;border:1px solid #fff;border-radius:3px;color:#222;white-space:nowrap;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;pointer-events:none;box-shadow:0 1px 3px #0006}.leaflet-tooltip.leaflet-interactive{cursor:pointer;pointer-events:auto}.leaflet-tooltip-top:before,.leaflet-tooltip-bottom:before,.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{position:absolute;pointer-events:none;border:6px solid transparent;background:transparent;content:""}.leaflet-tooltip-bottom{margin-top:6px}.leaflet-tooltip-top{margin-top:-6px}.leaflet-tooltip-bottom:before,.leaflet-tooltip-top:before{left:50%;margin-left:-6px}.leaflet-tooltip-top:before{bottom:0;margin-bottom:-12px;border-top-color:#fff}.leaflet-tooltip-bottom:before{top:0;margin-top:-12px;margin-left:-6px;border-bottom-color:#fff}.leaflet-tooltip-left{margin-left:-6px}.leaflet-tooltip-right{margin-left:6px}.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{top:50%;margin-top:-6px}.leaflet-tooltip-left:before{right:0;margin-right:-12px;border-left-color:#fff}.leaflet-tooltip-right:before{left:0;margin-left:-12px;border-right-color:#fff}@media print{.leaflet-control{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
 function jl(h) {
-  return [...h].sort((e, r) => {
-    const a = e.started_at ? Date.parse(e.started_at) : Number.POSITIVE_INFINITY, o = r.started_at ? Date.parse(r.started_at) : Number.POSITIVE_INFINITY;
-    return a !== o ? a - o : e.id.localeCompare(r.id);
+  return [...h].sort((e, s) => {
+    const a = e.started_at ? Date.parse(e.started_at) : Number.POSITIVE_INFINITY, o = s.started_at ? Date.parse(s.started_at) : Number.POSITIVE_INFINITY;
+    return a !== o ? a - o : e.id.localeCompare(s.id);
   });
 }
-const _s = ["#1976d2", "#d32f2f", "#388e3c", "#7b1fa2", "#f57c00", "#00796b"], Hl = Wl.replace(/\s+/g, " ").trim();
+const _r = ["#1976d2", "#d32f2f", "#388e3c", "#7b1fa2", "#f57c00", "#00796b"], Hl = Wl.replace(/\s+/g, " ").trim();
 function pi(h, e) {
   return typeof h == "number" && typeof e == "number" && Number.isFinite(h) && Number.isFinite(e) && h >= -90 && h <= 90 && e >= -180 && e <= 180;
 }
 function vn(h) {
   return pi(h?.latitude, h?.longitude);
 }
-class Bs extends Ut {
+class Br extends Ut {
   trips = [];
   selectedTripId = "";
   drives = [];
@@ -9186,8 +9189,8 @@ class Bs extends Ut {
   draftDescription = "";
   draftSaving = !1;
   onActiveTripChanged = (e) => {
-    const r = e.detail;
-    r?.vehicleId !== this.vehicleId || r.tripId === this.selectedTripId || (this.selectedTripId = r.tripId, this.selectedDriveIds = [], this.driveSelectionInitialized = !1, this.refresh(!0));
+    const s = e.detail;
+    s?.vehicleId !== this.vehicleId || s.tripId === this.selectedTripId || (this.selectedTripId = s.tripId, this.selectedDriveIds = [], this.driveSelectionInitialized = !1, this.refresh(!0));
   };
   connectedCallback() {
     super.connectedCallback(), window.addEventListener(Tt, this.onActiveTripChanged), this.driveSectionsOpen = typeof window < "u" && window.matchMedia("(min-width: 700px)").matches, this.refresh(!0);
@@ -9205,8 +9208,8 @@ class Bs extends Ut {
     if (!(!this.hass || !this.vehicleId)) {
       this.fitMapPending ||= e, this.loading = !0, this.error = "", this.requestUpdate();
       try {
-        const r = await xi(this.hass);
-        this.vehicleName = r.find((u) => u.vehicle_id === this.vehicleId)?.name ?? "";
+        const s = await xi(this.hass);
+        this.vehicleName = s.find((u) => u.vehicle_id === this.vehicleId)?.name ?? "";
         const a = this.config.trip_id ?? "", o = await zt(this.hass, this.vehicleId, void 0, !a);
         this.mapConfig = o.map_config, this.trips = o.trips;
         const c = wi(this.vehicleId);
@@ -9231,7 +9234,7 @@ class Bs extends Ut {
     const e = this.shadowRoot?.querySelector(".map");
     if (!e) return;
     this.map || (this.map = vt.map(e, { zoomControl: !0, attributionControl: !0 }), this.map.setView([51, 10], 5)), this.map.off("click", this.onMapClick), this.addPlaceMode && this.map.on("click", this.onMapClick);
-    const r = this.config, a = r.tile_url ?? this.mapConfig?.tile_url ?? void 0, o = r.tile_attribution ?? this.mapConfig?.tile_attribution ?? void 0;
+    const s = this.config, a = s.tile_url ?? this.mapConfig?.tile_url ?? void 0, o = s.tile_attribution ?? this.mapConfig?.tile_attribution ?? void 0;
     if (a && !this.tileError && !this.tileLayer) {
       const g = o || (a.includes("openstreetmap.org") ? "© OpenStreetMap contributors" : "");
       this.tileLayer = vt.tileLayer(a, { maxZoom: 19, attribution: g }).on("tileerror", () => {
@@ -9247,7 +9250,7 @@ class Bs extends Ut {
       for (const P of u.points)
         vn(P) ? T.push(P) : T.length && (_.push(T), T = []);
       if (T.length && _.push(T), !_.length) continue;
-      const y = this.drives.findIndex((P) => P.id === u.drive_id), S = this.driveColor(y >= 0 ? y : g);
+      const b = this.drives.findIndex((P) => P.id === u.drive_id), S = this.driveColor(b >= 0 ? b : g);
       for (const P of _) {
         const A = P.map((N) => vt.latLng(N.latitude, N.longitude));
         A.length > 1 && this.layers.push(vt.polyline(A, { color: S, weight: 4, opacity: 0.85 }).addTo(this.map)), A.forEach((N) => c.extend(N));
@@ -9263,8 +9266,8 @@ class Bs extends Ut {
     }
     for (const g of this.places) {
       if (!this.showPlaces || g.confirmed === !1 || !pi(g.latitude, g.longitude)) continue;
-      const u = g.latitude, _ = g.longitude, T = ["campsite", "rv_site", "wild_camp", "overnight"].includes(g.place_kind || g.place_type || g.stop_type), y = vt.circleMarker([u, _], { radius: T ? 9 : 7, color: T ? "#7b1fa2" : "#455a64", fillColor: T ? "#ce93d8" : "#90a4ae", fillOpacity: 0.95, weight: 2 }), S = g.rating_overall ? ` · ${g.rating_overall}/5` : "", P = document.createElement("div"), A = document.createElement("strong");
-      A.textContent = g.name || "Ort", P.append(A, document.createElement("br")), P.append(document.createTextNode(`${g.place_type || g.stop_type}${S}`), document.createElement("br")), P.append(document.createTextNode(g.description || "")), y.bindPopup(P), y.addTo(this.map), this.layers.push(y), c.extend([u, _]);
+      const u = g.latitude, _ = g.longitude, T = ["campsite", "rv_site", "wild_camp", "overnight"].includes(g.place_kind || g.place_type || g.stop_type), b = vt.circleMarker([u, _], { radius: T ? 9 : 7, color: T ? "#7b1fa2" : "#455a64", fillColor: T ? "#ce93d8" : "#90a4ae", fillOpacity: 0.95, weight: 2 }), S = g.rating_overall ? ` · ${g.rating_overall}/5` : "", P = document.createElement("div"), A = document.createElement("strong");
+      A.textContent = g.name || "Ort", P.append(A, document.createElement("br")), P.append(document.createTextNode(`${g.place_type || g.stop_type}${S}`), document.createElement("br")), P.append(document.createTextNode(g.description || "")), b.bindPopup(P), b.addTo(this.map), this.layers.push(b), c.extend([u, _]);
     }
     if (this.draftPoint && pi(this.draftPoint.latitude, this.draftPoint.longitude)) {
       const g = this.draftPoint.latitude, u = this.draftPoint.longitude, _ = vt.circleMarker([g, u], { radius: 10, color: "#f57c00", fillColor: "#ffcc80", fillOpacity: 0.9, weight: 3 }).bindTooltip(p.mapAddPlace ?? "Ort hinzufügen").addTo(this.map);
@@ -9280,28 +9283,28 @@ class Bs extends Ut {
   }
   onMapClick = (e) => {
     if (!this.addPlaceMode) return;
-    const r = this.nearestRoutePoint(e.latlng.lat, e.latlng.lng);
-    this.draftPoint = { latitude: e.latlng.lat, longitude: e.latlng.lng, recorded_at: r?.recorded_at }, !this.draftArrived && r?.recorded_at && (this.draftArrived = this.localDateTime(r.recorded_at)), this.requestUpdate(), this.queueMapRender();
+    const s = this.nearestRoutePoint(e.latlng.lat, e.latlng.lng);
+    this.draftPoint = { latitude: e.latlng.lat, longitude: e.latlng.lng, recorded_at: s?.recorded_at }, !this.draftArrived && s?.recorded_at && (this.draftArrived = this.localDateTime(s.recorded_at)), this.requestUpdate(), this.queueMapRender();
   };
-  endpointPopup(e, r) {
+  endpointPopup(e, s) {
     const a = document.createElement("div");
-    a.append(document.createTextNode(`${e}: ${W(r.recorded_at, this.hass)}`), document.createElement("br"));
+    a.append(document.createTextNode(`${e}: ${W(s.recorded_at, this.hass)}`), document.createElement("br"));
     const o = document.createElement("button");
-    return o.type = "button", o.textContent = k(this.hass).mapAddPlace ?? "Ort hinzufügen", o.addEventListener("click", () => this.startMapPlace(r.latitude, r.longitude, r.recorded_at)), a.append(o), a;
+    return o.type = "button", o.textContent = k(this.hass).mapAddPlace ?? "Ort hinzufügen", o.addEventListener("click", () => this.startMapPlace(s.latitude, s.longitude, s.recorded_at)), a.append(o), a;
   }
-  startMapPlace(e, r, a) {
-    this.addPlaceMode = !0, this.draftPoint = { latitude: e, longitude: r, recorded_at: a }, !this.draftArrived && a && (this.draftArrived = this.localDateTime(a)), this.requestUpdate(), this.queueMapRender();
+  startMapPlace(e, s, a) {
+    this.addPlaceMode = !0, this.draftPoint = { latitude: e, longitude: s, recorded_at: a }, !this.draftArrived && a && (this.draftArrived = this.localDateTime(a)), this.requestUpdate(), this.queueMapRender();
   }
-  nearestRoutePoint(e, r) {
+  nearestRoutePoint(e, s) {
     return (this.data?.segments ?? []).flatMap((o) => o.points).filter(vn).reduce((o, c) => {
       if (!o) return c;
-      const p = (c.latitude - e) ** 2 + (c.longitude - r) ** 2, g = (o.latitude - e) ** 2 + (o.longitude - r) ** 2;
+      const p = (c.latitude - e) ** 2 + (c.longitude - s) ** 2, g = (o.latitude - e) ** 2 + (o.longitude - s) ** 2;
       return p < g ? c : o;
     }, void 0);
   }
   localDateTime(e) {
-    const r = new Date(e), a = (o) => String(o).padStart(2, "0");
-    return `${r.getFullYear()}-${a(r.getMonth() + 1)}-${a(r.getDate())}T${a(r.getHours())}:${a(r.getMinutes())}`;
+    const s = new Date(e), a = (o) => String(o).padStart(2, "0");
+    return `${s.getFullYear()}-${a(s.getMonth() + 1)}-${a(s.getDate())}T${a(s.getHours())}:${a(s.getMinutes())}`;
   }
   toggleAddPlace() {
     this.addPlaceMode = !this.addPlaceMode, this.addPlaceMode || (this.draftPoint = void 0, this.draftName = "", this.draftArrived = "", this.draftDescription = ""), this.requestUpdate(), this.queueMapRender();
@@ -9310,7 +9313,7 @@ class Bs extends Ut {
     if (!(!this.hass || !this.selectedTripId || !this.draftPoint || !this.draftName.trim() || !this.draftArrived || this.draftSaving)) {
       this.draftSaving = !0;
       try {
-        await Os(this.hass, this.vehicleId, this.selectedTripId, {
+        await Or(this.hass, this.vehicleId, this.selectedTripId, {
           name: this.draftName.trim(),
           place_type: this.draftType,
           category: this.draftType,
@@ -9328,7 +9331,7 @@ class Bs extends Ut {
     }
   }
   driveColor(e) {
-    return _s[e % _s.length];
+    return _r[e % _r.length];
   }
   selectedTrip() {
     return this.trips.find((e) => e.id === this.selectedTripId);
@@ -9340,8 +9343,8 @@ class Bs extends Ut {
     this.selectedTripId = e.currentTarget.value, Zt({ vehicleId: this.vehicleId, tripId: this.selectedTripId, source: "map" }), this.selectedDriveIds = [], this.driveSelectionInitialized = !1, await this.refresh(!0);
   }
   async toggleDrive(e) {
-    const r = e.currentTarget;
-    this.selectedDriveIds = r.checked ? [.../* @__PURE__ */ new Set([...this.selectedDriveIds, r.value])] : this.selectedDriveIds.filter((a) => a !== r.value), await this.refresh(!0);
+    const s = e.currentTarget;
+    this.selectedDriveIds = s.checked ? [.../* @__PURE__ */ new Set([...this.selectedDriveIds, s.value])] : this.selectedDriveIds.filter((a) => a !== s.value), await this.refresh(!0);
   }
   async selectAllDrives() {
     this.selectedDriveIds = this.drives.map((e) => e.id), await this.refresh(!0);
@@ -9352,26 +9355,26 @@ class Bs extends Ut {
   onDriveSectionsToggle(e) {
     this.driveSectionsOpen = e.currentTarget.open;
   }
-  driveRow(e, r) {
+  driveRow(e, s) {
     const a = k(this.hass), o = e.source === "manual" ? a.sourceManual : e.source === "gpx" ? a.sourceGpx ?? a.sourceGps : a.sourceGps;
-    return f`<label class="drive-row" style=${`--drive-color:${this.driveColor(r)}`}>
+    return f`<label class="drive-row" style=${`--drive-color:${this.driveColor(s)}`}>
       <input type="checkbox" value=${e.id} .checked=${this.selectedDriveIds.includes(e.id)} @change=${(c) => {
       this.toggleDrive(c);
     }}>
-      <span class="drive-info"><strong>${he(e.started_at, this.hass)} · ${_i(e.started_at, this.hass)} → ${e.ended_at ? `${he(e.ended_at, this.hass)} · ${_i(e.ended_at, this.hass)}` : "–"}</strong><span>${Lt(e.distance_m / 1e3, 1, this.hass)} km · ${e.duration_seconds ? kt(e.duration_seconds, this.hass) : "–"} · ${o}</span></span>
+      <span class="drive-info"><strong>${de(e.started_at, this.hass)} · ${_i(e.started_at, this.hass)} → ${e.ended_at ? `${de(e.ended_at, this.hass)} · ${_i(e.ended_at, this.hass)}` : "–"}</strong><span>${Lt(e.distance_m / 1e3, 1, this.hass)} km · ${e.duration_seconds ? kt(e.duration_seconds, this.hass) : "–"} · ${o}</span></span>
     </label>`;
   }
-  renderPlaceCapture(e, r) {
-    return r ? this.addPlaceMode ? this.draftPoint ? f`<section class="map-place-capture"><button type="button" @click=${() => this.toggleAddPlace()}>${e.mapCancelPlace ?? "Ortserfassung abbrechen"}</button><p class="muted">${e.mapPlaceHint}</p><form class="form-grid" @submit=${(a) => {
+  renderPlaceCapture(e, s) {
+    return s ? this.addPlaceMode ? this.draftPoint ? f`<section class="map-place-capture"><button type="button" @click=${() => this.toggleAddPlace()}>${e.mapCancelPlace ?? "Ortserfassung abbrechen"}</button><p class="muted">${e.mapPlaceHint}</p><form class="form-grid" @submit=${(a) => {
       a.preventDefault(), this.saveDraftPlace();
     }}><input aria-label=${e.placeName ?? "Name"} placeholder=${e.placeName ?? "Name"} .value=${this.draftName} @input=${(a) => this.draftName = a.currentTarget.value} required><select aria-label=${e.placeCategory ?? "Kategorie"} .value=${this.draftType} @change=${(a) => this.draftType = a.currentTarget.value}><option value="other">${e.placeOther ?? "Sonstiger Ort"}</option><option value="fuel_stop">${e.placeFuel ?? "Tankpause"}</option><option value="restaurant">${e.placeRestaurant ?? "Restaurant"}</option><option value="attraction">${e.placeAttraction ?? "Sehenswürdigkeit"}</option><option value="ferry">${e.placeFerry ?? "Fähre"}</option><option value="campsite">${e.placeCampsite ?? "Campingplatz"}</option><option value="rv_site">${e.placeRvSite ?? "Wohnmobilstellplatz"}</option><option value="wild_camp">${e.placeWildCamp ?? "Freistehplatz"}</option></select><label>${e.placeArrived ?? "Ankunft"}<input type="datetime-local" .value=${this.draftArrived} @input=${(a) => this.draftArrived = a.currentTarget.value} required></label><textarea aria-label=${e.placeDescription ?? "Beschreibung"} placeholder=${e.placeDescription ?? "Beschreibung"} .value=${this.draftDescription} @input=${(a) => this.draftDescription = a.currentTarget.value}></textarea><button type="submit" ?disabled=${this.draftSaving}>${this.draftSaving ? e.saving : e.save}</button></form></section>` : f`<section class="map-place-capture"><button type="button" @click=${() => this.toggleAddPlace()}>${e.mapCancelPlace ?? "Ortserfassung abbrechen"}</button><p class="muted">${e.mapPlaceHint}</p></section>` : f`<section class="map-place-capture"><button type="button" @click=${() => this.toggleAddPlace()}>${e.mapAddPlace ?? "Ort hinzufügen"}</button></section>` : "";
   }
   render() {
-    const e = k(this.hass), r = this.config, a = this.selectedTrip(), o = this.selectedDrives(), c = o.reduce((_, T) => _ + T.distance_m, 0) / 1e3, p = r.tile_attribution ?? this.mapConfig?.tile_attribution ?? void 0, g = (this.data?.segments ?? []).some((_) => _.points.some(vn)), u = this.showPlaces && this.places.some((_) => _.confirmed !== !1 && pi(_.latitude, _.longitude));
+    const e = k(this.hass), s = this.config, a = this.selectedTrip(), o = this.selectedDrives(), c = o.reduce((_, T) => _ + T.distance_m, 0) / 1e3, p = s.tile_attribution ?? this.mapConfig?.tile_attribution ?? void 0, g = (this.data?.segments ?? []).some((_) => _.points.some(vn)), u = this.showPlaces && this.places.some((_) => _.confirmed !== !1 && pi(_.latitude, _.longitude));
     return f`<ha-card>
       <header class="map-header">
         <div><h2>${e.mapTitle}</h2><p class="vehicle-context">${this.vehicleName || e.mapVehicle}</p></div>
-        ${this.trips.length && !r.trip_id ? f`<label class="trip-picker"><span>${e.mapTrip}</span><select @change=${(_) => {
+        ${this.trips.length && !s.trip_id ? f`<label class="trip-picker"><span>${e.mapTrip}</span><select @change=${(_) => {
       this.selectTrip(_);
     }} .value=${this.selectedTripId}>${this.trips.map((_) => f`<option value=${_.id}>${_.title}</option>`)}</select></label>` : ""}
       </header>
@@ -9394,7 +9397,7 @@ class Bs extends Ut {
     }}> ${e.mapPlaces ?? "Orte anzeigen"}</label>
       ${this.renderPlaceCapture(e, a)}
       ${this.error ? f`<p class="error" role="alert">${this.error}</p>` : ""}
-      ${this.tileError ? f`<p class="error" role="alert">${k(this.hass).mapTilesUnavailable ?? (this.hass?.locale?.language?.toLowerCase().startsWith("de") ? "Die Hintergrundkarte konnte nicht geladen werden. Die GPS-Route bleibt sichtbar." : "The background map could not be loaded. The GPS route remains visible.")}</p>` : !r.tile_url && !this.mapConfig?.tile_url ? f`<p class="muted" role="status">${k(this.hass).mapTilesNotConfigured ?? (this.hass?.locale?.language?.toLowerCase().startsWith("de") ? "Keine Hintergrundkarte konfiguriert. Die GPS-Route bleibt sichtbar." : "No background map is configured. The GPS route remains visible.")}</p>` : ""}
+      ${this.tileError ? f`<p class="error" role="alert">${k(this.hass).mapTilesUnavailable ?? (this.hass?.locale?.language?.toLowerCase().startsWith("de") ? "Die Hintergrundkarte konnte nicht geladen werden. Die GPS-Route bleibt sichtbar." : "The background map could not be loaded. The GPS route remains visible.")}</p>` : !s.tile_url && !this.mapConfig?.tile_url ? f`<p class="muted" role="status">${k(this.hass).mapTilesNotConfigured ?? (this.hass?.locale?.language?.toLowerCase().startsWith("de") ? "Keine Hintergrundkarte konfiguriert. Die GPS-Route bleibt sichtbar." : "No background map is configured. The GPS route remains visible.")}</p>` : ""}
       ${this.data?.truncated ? f`<p class="muted">${e.mapTruncated}: ${this.data.returned_points} / ${this.data.total_points}</p>` : ""}
       ${!this.loading && !g ? f`<p class="muted" role="status">${u ? e.mapNoRouteWithPlaces ?? "No valid GPS route is available; saved places are shown." : e.mapNoValidPoints ?? "No valid GPS points are available for this trip."}</p>` : ""}
       <div class="map" role="img" aria-label=${e.mapRouteImageAlt}></div>
@@ -9403,7 +9406,7 @@ class Bs extends Ut {
     </ha-card>`;
   }
 }
-Bs.styles = [Ut.styles, xs(Hl), ht`
+Br.styles = [Ut.styles, xr(Hl), ht`
   :host { min-width: 0; }
   ha-card { overflow: hidden; }
   .map-header { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
@@ -9442,8 +9445,8 @@ Bs.styles = [Ut.styles, xs(Hl), ht`
     .map { height: clamp(300px, 62vh, 560px); }
   }
 `];
-Ue("camper-travel-journal-map-card", Bs);
-const Fs = [
+Ue("camper-travel-journal-map-card", Br);
+const Fr = [
   "overview",
   "drives",
   "stays",
@@ -9463,29 +9466,29 @@ const Fs = [
 ];
 function wn(h) {
   return Array.isArray(h) ? [...new Set(h.filter(
-    (e) => typeof e == "string" && Fs.includes(e)
+    (e) => typeof e == "string" && Fr.includes(e)
   ))] : [];
 }
-function ue(h, e) {
-  const r = wn(h), a = wn(e), o = r.length ? r : a;
-  return [...o, ...Fs.filter((c) => !o.includes(c))];
+function pe(h, e) {
+  const s = wn(h), a = wn(e), o = s.length ? s : a;
+  return [...o, ...Fr.filter((c) => !o.includes(c))];
 }
 function fi(h) {
   return Array.isArray(h) ? wn(h) : [...Gl];
 }
 function Re(h, e) {
-  const r = new Set(fi(h));
-  return ue(e, h).filter((a) => r.has(a));
+  const s = new Set(fi(h));
+  return pe(e, h).filter((a) => s.has(a));
 }
-function Vl(h, e, r, a) {
-  const o = ue(h, r), c = ue(e, a);
+function Vl(h, e, s, a) {
+  const o = pe(h, s), c = pe(e, a);
   return o.length === c.length && o.every((p, g) => p === c[g]);
 }
-function Kl(h, e, r, a) {
-  const o = Re(h, r), c = Re(e, a);
+function Kl(h, e, s, a) {
+  const o = Re(h, s), c = Re(e, a);
   return o.length === c.length && o.every((p, g) => p === c[g]);
 }
-const Zs = ["workshop", "maintenance", "supply", "other"], Yl = ["all", "unassigned", "trip", "classified", ...Zs], Jl = ["fuel_stop", "overnight", "destination", "break_stop", "place", "dismiss"];
+const Zr = ["workshop", "maintenance", "supply", "other"], Yl = ["all", "unassigned", "trip", "classified", ...Zr], Jl = ["fuel_stop", "disposal_stop", "overnight", "destination", "break_stop", "place", "dismiss"];
 class Xl extends Ft {
   static properties = {
     hass: {},
@@ -9540,25 +9543,25 @@ class Xl extends Ft {
     super.connectedCallback(), this.requestUpdate("vehicleId");
   }
   updated(e) {
-    const r = e.get("hass"), a = e.has("hass") && r?.connection !== this.hass?.connection, o = e.get("trip"), c = e.has("trip") && (o?.id !== this.trip?.id || o?.status !== this.trip?.status || o?.start_date !== this.trip?.start_date || o?.end_date !== this.trip?.end_date || o?.started_at !== this.trip?.started_at || o?.ended_at !== this.trip?.ended_at);
+    const s = e.get("hass"), a = e.has("hass") && s?.connection !== this.hass?.connection, o = e.get("trip"), c = e.has("trip") && (o?.id !== this.trip?.id || o?.status !== this.trip?.status || o?.start_date !== this.trip?.start_date || o?.end_date !== this.trip?.end_date || o?.started_at !== this.trip?.started_at || o?.ended_at !== this.trip?.ended_at);
     (e.has("vehicleId") || e.has("mode") || o && c) && (this.clearSelection(), this.offset = this.stayOffset = 0), (e.has("vehicleId") || e.has("mode") || a) && this.subscribe(), (e.has("vehicleId") || e.has("mode") || e.has("revision") || a || c) && this.refresh();
   }
   subscribe() {
     const e = ++this.subscription;
-    this.unsubscribe?.(), this.unsubscribe = void 0, !(!this.hass || !this.currentVehicle) && Ls(this.hass, this.currentVehicle, () => {
+    this.unsubscribe?.(), this.unsubscribe = void 0, !(!this.hass || !this.currentVehicle) && Lr(this.hass, this.currentVehicle, () => {
       this.refresh();
-    })?.then((r) => {
-      e !== this.subscription || !this.isConnected ? r() : this.unsubscribe = r;
+    })?.then((s) => {
+      e !== this.subscription || !this.isConnected ? s() : this.unsubscribe = s;
     }).catch(() => {
     });
   }
   async refresh() {
     if (!this.hass || !this.currentVehicle || !this.isConnected) return;
-    const e = ++this.request, r = this.currentVehicle;
+    const e = ++this.request, s = this.currentVehicle;
     this.loading = !0, this.loadError = !1, this.requestUpdate();
     try {
       if (this.mode === "history") {
-        const a = await tl(this.hass, r, {
+        const a = await tl(this.hass, s, {
           kind: this.kind,
           descending: this.descending,
           offset: this.offset,
@@ -9573,7 +9576,7 @@ class Xl extends Ft {
         }
         this.history = a;
       } else if (this.trip) {
-        const a = await el(this.hass, r, this.trip.id, this.offset, this.stayOffset);
+        const a = await el(this.hass, s, this.trip.id, this.offset, this.stayOffset);
         if (e !== this.request) return;
         if (!Array.isArray(a.stays)) throw new Error("invalid_response");
         if (this.offset && this.offset >= a.free_count || this.stayOffset && this.stayOffset >= a.stay_count) {
@@ -9592,9 +9595,9 @@ class Xl extends Ft {
     this.selected.clear(), this.editor = void 0, this.editingOperation = void 0, this.error = "", this.requestUpdate();
   }
   select(e) {
-    const r = new Map(this.selected);
-    for (const a of e) r.set(a.id, a);
-    r.size > 200 ? this.error = this.copy.selectionLimit : (this.selected = r, this.error = ""), this.requestUpdate();
+    const s = new Map(this.selected);
+    for (const a of e) s.set(a.id, a);
+    s.size > 200 ? this.error = this.copy.selectionLimit : (this.selected = s, this.error = ""), this.requestUpdate();
   }
   changeVehicle(e) {
     this.filterVehicle = e, this.history = void 0, this.clearSelection(), this.offset = 0, this.subscribe(), this.refresh();
@@ -9610,13 +9613,13 @@ class Xl extends Ft {
     }).format(new Date(e)) : this.copy.unknown;
   }
   localDate(e) {
-    const r = new Intl.DateTimeFormat("en", {
+    const s = new Intl.DateTimeFormat("en", {
       timeZone: this.zone,
       year: "numeric",
       month: "2-digit",
       day: "2-digit"
     }).formatToParts(new Date(e));
-    return ["year", "month", "day"].map((a) => r.find((o) => o.type === a)?.value).join("-");
+    return ["year", "month", "day"].map((a) => s.find((o) => o.type === a)?.value).join("-");
   }
   distance(e) {
     return Lt(e / 1e3, 1, this.hass) + " km";
@@ -9628,10 +9631,10 @@ class Xl extends Ft {
     return [...this.selected.values()];
   }
   selectedDistance() {
-    return this.selectedDrives().reduce((e, r) => e + r.distance_m, 0);
+    return this.selectedDrives().reduce((e, s) => e + s.distance_m, 0);
   }
-  async startEditor(e, r) {
-    this.editor = e, this.error = "", this.editingOperation = r;
+  async startEditor(e, s) {
+    this.editor = e, this.error = "", this.editingOperation = s;
     const a = this.currentVehicle;
     if (e === "assign" && this.hass && this.targetVehicle !== a) {
       this.targetTrips = [];
@@ -9642,12 +9645,12 @@ class Xl extends Ft {
     }
     this.requestUpdate();
   }
-  async write(e, r = "", a = !0) {
+  async write(e, s = "", a = !0) {
     if (this.saving) return !1;
     const o = this.currentVehicle;
     this.saving = !0, this.error = "", this.requestUpdate();
     try {
-      return await e(), a && this.clearSelection(), this.reviewedStay = void 0, await this.refresh(), Y({ vehicleId: o, tripId: r }), !0;
+      return await e(), a && this.clearSelection(), this.reviewedStay = void 0, await this.refresh(), Y({ vehicleId: o, tripId: s }), !0;
     } catch (c) {
       const p = typeof c == "object" && c && "code" in c ? String(c.code) : "";
       return this.error = Object.hasOwn(this.copy, p) ? this.copy[p] : this.copy.saveError, !1;
@@ -9657,37 +9660,37 @@ class Xl extends Ft {
   }
   submitSelected(e) {
     if (e.preventDefault(), !this.hass) return;
-    const r = this.hass, a = this.currentVehicle, o = new FormData(e.currentTarget), c = (g) => String(o.get(g) ?? ""), p = [...this.selected.keys()];
+    const s = this.hass, a = this.currentVehicle, o = new FormData(e.currentTarget), c = (g) => String(o.get(g) ?? ""), p = [...this.selected.keys()];
     if (this.editor === "trip") {
       const g = Object.fromEntries(["title", "destination", "description", "start_date", "end_date"].map((_) => [_, c(_)]));
       g.title.trim() || (g.title = this.hass.locale?.language?.startsWith("de") ? "Reise ab " + g.start_date.split("-").reverse().join(".") : "Trip from " + g.start_date);
       let u = "";
       this.write(async () => {
-        u = (await il(r, a, p, g)).trip_id;
+        u = (await il(s, a, p, g)).trip_id;
       }).then((_) => {
         _ && this.dispatchEvent(new CustomEvent("drive-trip-created", { bubbles: !0, composed: !0, detail: { tripId: u, vehicleId: a } }));
       });
     } else if (this.editor === "operation") {
       const g = this.editingOperation?.operation_id || "", u = { category: c("category"), title: c("title"), note: c("note") };
-      this.write(() => nl(r, a, u, g, p));
+      this.write(() => nl(s, a, u, g, p));
     } else {
       const g = this.trip?.id || c("trip_id");
-      this.write(() => ds(r, a, g, p, o.has("transfer")), g);
+      this.write(() => dr(s, a, g, p, o.has("transfer")), g);
     }
   }
-  submitStay(e, r) {
+  submitStay(e, s) {
     if (e.preventDefault(), !this.hass || !this.trip) return;
     const a = this.hass, o = this.trip, c = new FormData(e.currentTarget), p = String(c.get("action")), g = String(c.get("name") ?? "").trim() || this.copy[p];
-    this.write(() => sl(a, this.currentVehicle, o.id, r.id, p, g), o.id, !1);
+    this.write(() => rl(a, this.currentVehicle, o.id, s.id, p, g), o.id, !1);
   }
-  renderPagination(e, r, a, o) {
-    return e <= r ? C : f`<div class="actions pagination">
-      <button type="button" ?disabled=${!a || this.loading} @click=${() => o(Math.max(0, a - r))}>${this.copy.prev}</button>
-      <span>${this.copy.range} ${a + 1}–${Math.min(a + r, e)} / ${e}</span>
-      <button type="button" ?disabled=${a + r >= e || this.loading} @click=${() => o(a + r)}>${this.copy.next}</button>
+  renderPagination(e, s, a, o) {
+    return e <= s ? C : f`<div class="actions pagination">
+      <button type="button" ?disabled=${!a || this.loading} @click=${() => o(Math.max(0, a - s))}>${this.copy.prev}</button>
+      <span>${this.copy.range} ${a + 1}–${Math.min(a + s, e)} / ${e}</span>
+      <button type="button" ?disabled=${a + s >= e || this.loading} @click=${() => o(a + s)}>${this.copy.next}</button>
     </div>`;
   }
-  renderDrive(e, r) {
+  renderDrive(e, s) {
     const a = this.selected.has(e.id), o = e.ended_at && this.localDate(e.started_at) !== this.localDate(e.ended_at), c = () => {
       a ? (this.selected.delete(e.id), this.requestUpdate()) : this.select([e]);
     }, p = e.operation_id ? this.history?.operations?.[e.operation_id] : void 0;
@@ -9700,7 +9703,7 @@ class Xl extends Ft {
       <div>${this.copy.to} ${this.dateTime(e.ended_at)} · ${e.end_label || this.copy.unknown}</div>
       <div class="muted">${this.vehicleName()}${o ? " · " + this.copy.midnight : ""}${e.crosses_trip_boundary ? " · " + this.copy.crosses : ""}</div>
       ${e.category ? f`<div>${this.copy[e.category]}${e.operation_title ? " · " + e.operation_title : ""}</div>` : C}
-      ${r && p ? f`<div class="operation">
+      ${s && p ? f`<div class="operation">
         <strong>${this.copy.activity} · ${p.drive_count} · ${this.distance(p.distance_m)}</strong>
         <div>${this.dateTime(p.started_at)} – ${this.dateTime(p.ended_at)}</div>
         ${e.operation_note ? f`<p>${e.operation_note}</p>` : C}
@@ -9709,7 +9712,7 @@ class Xl extends Ft {
       this.startEditor("operation", e);
     }}>${this.copy.editOperation}</button>
           <button type="button" class="secondary" @click=${() => {
-      this.hass && e.operation_id && window.confirm(this.copy.confirmClear) && this.write(() => rl(this.hass, this.currentVehicle, e.operation_id));
+      this.hass && e.operation_id && window.confirm(this.copy.confirmClear) && this.write(() => sl(this.hass, this.currentVehicle, e.operation_id));
     }}>${this.copy.clearOperation}</button>
         </div></div>` : C}
       ${e.stop_suggestions?.length ? f`<ul>${e.stop_suggestions.map((g) => f`<li>${this.stayText(g)}</li>`)}</ul>` : C}
@@ -9717,9 +9720,9 @@ class Xl extends Ft {
     </article>`;
   }
   stayText(e) {
-    const r = e.display_departed_at || e.departed_at;
+    const s = e.display_departed_at || e.departed_at;
     return f`${this.copy.arrival} ${this.dateTime(e.arrived_at)} ·
-      ${r ? this.copy.departure + " " + this.dateTime(r) + (e.departure_estimated ? " (" + this.copy.estimated + ")" : "") : this.copy.ongoing}
+      ${s ? this.copy.departure + " " + this.dateTime(s) + (e.departure_estimated ? " (" + this.copy.estimated + ")" : "") : this.copy.ongoing}
       ${e.duration_seconds ? " · " + kt(e.duration_seconds, this.hass) : ""}
       ${e.drive_end_label || e.place_label ? " · " + (e.drive_end_label || e.place_label) : ""}`;
   }
@@ -9729,8 +9732,8 @@ class Xl extends Ft {
       ${e.drive_id ? f`<div class="muted">${this.copy.relatedDrive} · ${this.dateTime(e.drive_started_at)}</div>` : C}
       ${e.possible_overnight ? f`<strong>${this.copy.possibleOvernight}</strong>` : C}
       ${e.overnight_gap ? f`<p class="muted">${this.copy.overnightGap}</p>` : C}
-      ${this.reviewedStay?.id === e.id ? f`<form class="form" @submit=${(r) => this.submitStay(r, e)}>
-        <label>${this.copy.category}<select name="action">${Jl.map((r) => f`<option value=${r} ?disabled=${r === "pause" && e.pause_available === !1}>${this.copy[r]}</option>`)}</select></label>
+      ${this.reviewedStay?.id === e.id ? f`<form class="form" @submit=${(s) => this.submitStay(s, e)}>
+        <label>${this.copy.category}<select name="action">${Jl.map((s) => f`<option value=${s} ?disabled=${s === "pause" && e.pause_available === !1}>${this.copy[s]}</option>`)}</select></label>
         <label>${this.copy.title}<input name="name" maxlength="200"></label>
         <div class="actions"><button ?disabled=${this.saving}>${this.copy.save}</button>
         <button type="button" class="secondary" @click=${() => {
@@ -9742,16 +9745,16 @@ class Xl extends Ft {
     </article>`;
   }
   renderSelection() {
-    const e = this.shownDrives.filter((o) => !o.trip_id), r = this.selected.size, a = this.selectedDrives().some((o) => o.operation_id);
-    return !r && !e.length ? C : f`<div class="selection">
+    const e = this.shownDrives.filter((o) => !o.trip_id), s = this.selected.size, a = this.selectedDrives().some((o) => o.operation_id);
+    return !s && !e.length ? C : f`<div class="selection">
       <div class="actions">
         ${e.length ? f`<button type="button" class="secondary" ?disabled=${this.saving || this.loading} @click=${() => this.select(e)}>${this.copy.selectVisible}</button>` : C}
-        ${r ? f`<button type="button" class="secondary" @click=${() => this.clearSelection()} ?disabled=${this.saving}>${this.copy.clearSelection}</button>` : C}
+        ${s ? f`<button type="button" class="secondary" @click=${() => this.clearSelection()} ?disabled=${this.saving}>${this.copy.clearSelection}</button>` : C}
       </div>
-      ${r ? f`<p role="status">${this.copy.selected} ${r} · ${this.distance(this.selectedDistance())}</p>
+      ${s ? f`<p role="status">${this.copy.selected} ${s} · ${this.distance(this.selectedDistance())}</p>
         <div class="actions">
           ${this.mode === "suggestions" ? f`<button type="button" ?disabled=${this.saving} @click=${() => {
-      this.hass && this.trip && this.write(() => ds(this.hass, this.currentVehicle, this.trip.id, [...this.selected.keys()]), this.trip.id);
+      this.hass && this.trip && this.write(() => dr(this.hass, this.currentVehicle, this.trip.id, [...this.selected.keys()]), this.trip.id);
     }}>${this.copy.assignSelected}</button>` : f`${a ? C : f`<button type="button" ?disabled=${this.saving} @click=${() => {
       this.startEditor("trip");
     }}>${this.copy.newTrip}</button>
@@ -9766,18 +9769,18 @@ class Xl extends Ft {
   }
   renderEditor() {
     if (!this.editor) return C;
-    const e = this.selectedDrives().flatMap((o) => [o.started_at, o.ended_at || o.started_at]).map((o) => this.localDate(o)).sort(), r = this.selectedDrives().reduce((o, c) => o + (c.stop_suggestion_count ?? c.stop_suggestions?.length ?? 0), 0), a = this.selectedDrives().some((o) => o.operation_id);
+    const e = this.selectedDrives().flatMap((o) => [o.started_at, o.ended_at || o.started_at]).map((o) => this.localDate(o)).sort(), s = this.selectedDrives().reduce((o, c) => o + (c.stop_suggestion_count ?? c.stop_suggestions?.length ?? 0), 0), a = this.selectedDrives().some((o) => o.operation_id);
     return f`<form class="form editor" @submit=${(o) => this.submitSelected(o)}>
       ${this.editor === "trip" ? f`
         <h4>${this.copy.newTrip}</h4>
-        <p>${this.vehicleName()} · ${this.distance(this.selectedDistance())} · ${this.copy.stays} ${r}</p>
+        <p>${this.vehicleName()} · ${this.distance(this.selectedDistance())} · ${this.copy.stays} ${s}</p>
         <label>${this.copy.title}<input name="title" placeholder=${e[0]} maxlength="200"></label>
         <label>${this.copy.destination}<input name="destination" maxlength="200"></label>
         <div class="fields"><label>${this.copy.start}<input name="start_date" type="date" required .value=${e[0] || ""}></label>
         <label>${this.copy.end}<input name="end_date" type="date" required .value=${e.at(-1) || ""}></label></div>
         <label>${this.copy.description}<textarea name="description" rows="2" maxlength="2000"></textarea></label>` : this.editor === "operation" ? f`
         <h4>${this.editingOperation ? this.copy.editOperation : this.copy.createOperation}</h4>
-        <label>${this.copy.category}<select name="category" .value=${this.editingOperation?.category || "workshop"}>${Zs.map((o) => f`<option value=${o} ?selected=${o === (this.editingOperation?.category || "workshop")}>${this.copy[o]}</option>`)}</select></label>
+        <label>${this.copy.category}<select name="category" .value=${this.editingOperation?.category || "workshop"}>${Zr.map((o) => f`<option value=${o} ?selected=${o === (this.editingOperation?.category || "workshop")}>${this.copy[o]}</option>`)}</select></label>
         <label>${this.copy.title}<input name="title" maxlength="200" .value=${this.editingOperation?.operation_title || ""}></label>
         <label>${this.copy.note}<textarea name="note" rows="2" maxlength="2000" .value=${this.editingOperation?.operation_note || ""}></textarea></label>` : f`<h4>${this.copy.assign}</h4><label>${this.copy.chooseTrip}<select name="trip_id" required>
         <option value="">${this.copy.chooseTrip}</option>
@@ -9790,7 +9793,7 @@ class Xl extends Ft {
     </form>`;
   }
   renderHistory() {
-    const e = this.history, r = /* @__PURE__ */ new Set();
+    const e = this.history, s = /* @__PURE__ */ new Set();
     return f`<section aria-label=${this.copy.history}>
       <div class="fields">
         <label>${this.copy.vehicle}<select .value=${this.currentVehicle} ?disabled=${this.saving} @change=${(a) => this.changeVehicle(a.target.value)}>
@@ -9816,8 +9819,8 @@ class Xl extends Ft {
       ${this.renderSelection()}${this.renderEditor()}
       ${e && !e.total ? f`<p class="muted">${this.copy.noHistory}</p>` : C}
       ${ui(e?.drives ?? [], (a) => a.id, (a) => {
-      const o = !!a.operation_id && !r.has(a.operation_id);
-      return a.operation_id && r.add(a.operation_id), this.renderDrive(a, o);
+      const o = !!a.operation_id && !s.has(a.operation_id);
+      return a.operation_id && s.add(a.operation_id), this.renderDrive(a, o);
     })}
       ${e ? this.renderPagination(e.total, e.limit, e.offset, (a) => {
       this.offset = a, this.refresh();
@@ -9827,9 +9830,9 @@ class Xl extends Ft {
   renderSuggestions() {
     const e = this.proposals;
     if (!e) return C;
-    const r = e.free_count > 0 || e.stay_count > 0, a = e.stays.filter((o) => o.possible_overnight).length;
+    const s = e.free_count > 0 || e.stay_count > 0, a = e.stays.filter((o) => o.possible_overnight).length;
     return f`<section aria-label=${this.copy.review}>
-      ${e.period === "future" ? f`<p>${this.copy.future}</p>` : r ? f`<p>${e.free_count} ${e.free_count === 1 ? this.copy.driveOne : this.copy.drives} · ${this.distance(e.free_distance_m)} · ${e.stay_count} ${e.stay_count === 1 ? this.copy.stayOne : this.copy.stayCount}</p>
+      ${e.period === "future" ? f`<p>${this.copy.future}</p>` : s ? f`<p>${e.free_count} ${e.free_count === 1 ? this.copy.driveOne : this.copy.drives} · ${this.distance(e.free_distance_m)} · ${e.stay_count} ${e.stay_count === 1 ? this.copy.stayOne : this.copy.stayCount}</p>
           ${a ? f`<p>${a} ${e.stay_count > e.limit ? this.copy.overnights : a === 1 ? this.copy.possibleOvernightOne : this.copy.possibleOvernights}</p>` : C}
           <button type="button" aria-expanded=${this.reviewing} @click=${() => {
       this.reviewing = !this.reviewing, this.requestUpdate();
@@ -9838,7 +9841,7 @@ class Xl extends Ft {
           ${e.linked ? f`<p class="muted">${this.copy.accepted}</p>` : C}
           ${e.period === "past" && !e.matching ? f`<p class="muted">${e.gps_present ? this.copy.noDetected : this.copy.noGps}</p>` : C}`}
       ${e.recording_active ? C : f`<p class="muted">${this.copy.recordingOff}</p>`}
-      ${this.reviewing && r && e.period !== "future" ? f`
+      ${this.reviewing && s && e.period !== "future" ? f`
         ${this.renderSelection()}
         ${ui(e.drives, (o) => o.id, (o) => this.renderDrive(o, !1))}
         ${this.renderPagination(e.free_count, e.limit, e.drive_offset, (o) => {
@@ -9881,10 +9884,10 @@ Ue("camper-travel-journal-drive-management", Xl);
 function mi(h) {
   return new Date(h.getTime() - h.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
 }
-function bs() {
+function yr() {
   return { occurred_at: mi(/* @__PURE__ */ new Date()), fuel_type: "diesel", liters: "", price_per_liter: "", amount_minor: "", odometer_km: "", fill_level: "unknown", station: "", note: "" };
 }
-class Us extends Ut {
+class Ur extends Ut {
   overview;
   detail;
   openTripId = "";
@@ -9892,8 +9895,8 @@ class Us extends Ut {
   loading = !1;
   error = "";
   onActiveTripChanged = (e) => {
-    const r = e.detail;
-    r?.vehicleId !== this.vehicleId || !r.tripId || r.tripId === this.openTripId || this.openTripId && this.openTrip(r.tripId);
+    const s = e.detail;
+    s?.vehicleId !== this.vehicleId || !s.tripId || s.tripId === this.openTripId || this.openTripId && this.openTrip(s.tripId);
   };
   onTravelDataChanged = (e) => {
     e.detail?.vehicleId === this.vehicleId && (this.driveRevision++, this.refreshOverview());
@@ -9921,7 +9924,7 @@ class Us extends Ut {
   tankbookExpenseId = "";
   tankbookEditing;
   tankbookSaving = !1;
-  tankbookForm = bs();
+  tankbookForm = yr();
   tankbookIssue;
   tankbookStatus = "";
   tankbookRequest = 0;
@@ -9940,18 +9943,18 @@ class Us extends Ut {
   }
   watchDrives() {
     const e = ++this.driveSubscription;
-    this.unsubscribeDrives?.(), this.unsubscribeDrives = void 0, !(!this.isConnected || !this.hass || !this.vehicleId) && Ls(this.hass, this.vehicleId, () => {
+    this.unsubscribeDrives?.(), this.unsubscribeDrives = void 0, !(!this.isConnected || !this.hass || !this.vehicleId) && Lr(this.hass, this.vehicleId, () => {
       this.refreshOverview();
-    })?.then((r) => {
-      e === this.driveSubscription && this.isConnected ? this.unsubscribeDrives = r : r();
+    })?.then((s) => {
+      e === this.driveSubscription && this.isConnected ? this.unsubscribeDrives = s : s();
     }).catch(() => {
     });
   }
   updated() {
     const e = this.renderRoot.querySelector("dialog.interruption-dialog");
     e && (this.interruptionDialog && !e.open && e.showModal(), !this.interruptionDialog && e.open && e.close());
-    const r = this.renderRoot.querySelector("dialog.drive-delete-dialog");
-    r && (this.deletingDrive && !r.open && r.showModal(), !this.deletingDrive && r.open && r.close());
+    const s = this.renderRoot.querySelector("dialog.drive-delete-dialog");
+    s && (this.deletingDrive && !s.open && s.showModal(), !this.deletingDrive && s.open && s.close());
     const a = this.renderRoot.querySelector("dialog.fuel-import-dialog");
     a && (this.fuelImportDialogOpen && !a.open && a.showModal(), !this.fuelImportDialogOpen && a.open && a.close());
   }
@@ -9960,9 +9963,9 @@ class Us extends Ut {
     const e = ++this.overviewRequest;
     this.loading = !0, this.error = "", this.requestUpdate();
     try {
-      const r = await zt(this.hass, this.vehicleId, void 0, !1);
+      const s = await zt(this.hass, this.vehicleId, void 0, !1);
       if (e !== this.overviewRequest) return !1;
-      this.overview = r, this.openTripId && !r.trips.some((c) => c.id === this.openTripId) && (this.openTripId = "", this.detail = void 0, ps(this.vehicleId, "journal"));
+      this.overview = s, this.openTripId && !s.trips.some((c) => c.id === this.openTripId) && (this.openTripId = "", this.detail = void 0, pr(this.vehicleId, "journal"));
       const a = await xi(this.hass).catch(() => []);
       if (e !== this.overviewRequest) return !1;
       this.vehicles = a, this.vehicleName = a.find((c) => c.vehicle_id === this.vehicleId)?.name ?? "";
@@ -9976,16 +9979,16 @@ class Us extends Ut {
   }
   async loadDetail(e) {
     if (!this.hass || !e) return;
-    const r = ++this.detailRequest, a = await zt(this.hass, this.vehicleId, e, !1);
-    r !== this.detailRequest || this.openTripId !== e || (this.tankbookEnabled() && await this.loadTankbook(), r === this.detailRequest && this.openTripId === e && (this.detail = a));
+    const s = ++this.detailRequest, a = await zt(this.hass, this.vehicleId, e, !1);
+    s !== this.detailRequest || this.openTripId !== e || (this.tankbookEnabled() && await this.loadTankbook(), s === this.detailRequest && this.openTripId === e && (this.detail = a));
   }
   tankbookEnabled() {
     return Re(this.config.modules, this.config.module_order).includes("tankbook");
   }
   async loadTankbook() {
     if (!this.hass) return;
-    const e = this.tankbookContext, r = ++this.tankbookRequest, a = await El(this.hass, this.vehicleId);
-    e === this.tankbookContext && r === this.tankbookRequest && (this.tankbook = a);
+    const e = this.tankbookContext, s = ++this.tankbookRequest, a = await El(this.hass, this.vehicleId);
+    e === this.tankbookContext && s === this.tankbookRequest && (this.tankbook = a);
   }
   editTankEvent(e) {
     this.tankbookSaving || (this.tankbookEditing = e, this.tankbookExpenseId = e.expense_id ?? "", this.tankbookForm = {
@@ -10001,14 +10004,14 @@ class Us extends Ut {
     }, this.tankbookIssue = void 0, this.requestUpdate());
   }
   resetTankEventForm() {
-    this.tankbookEditing = void 0, this.tankbookExpenseId = "", this.tankbookForm = bs(), this.tankbookIssue = void 0, this.tankbookStatus = "";
+    this.tankbookEditing = void 0, this.tankbookExpenseId = "", this.tankbookForm = yr(), this.tankbookIssue = void 0, this.tankbookStatus = "";
   }
-  changeTankField(e, r) {
-    const a = r.currentTarget;
+  changeTankField(e, s) {
+    const a = s.currentTarget;
     this.tankbookForm[e] = a.value, this.tankbookIssue && (this.tankbookIssue = void 0, this.requestUpdate());
   }
-  tankbookError(e, r, a = !1) {
-    this.tankbookIssue = { message: e, field: r, confirmAmount: a }, this.requestUpdate();
+  tankbookError(e, s, a = !1) {
+    this.tankbookIssue = { message: e, field: s, confirmAmount: a }, this.requestUpdate();
   }
   async refreshSavedTankbook() {
     if (this.tankbookStatus === "refreshing") return;
@@ -10024,8 +10027,8 @@ class Us extends Ut {
   }
   async saveTankEvent(e = !1) {
     if (this.tankbookSaving || this.tankbookStatus === "refreshing" || e && !this.tankbookIssue?.confirmAmount) return;
-    const r = this.hass, a = ss(r);
-    if (!r) return this.tankbookError(a.errors.disconnected);
+    const s = this.hass, a = rr(s);
+    if (!s) return this.tankbookError(a.errors.disconnected);
     const o = this.tankbookForm, c = new Date(o.occurred_at);
     if (!Number.isFinite(c.getTime()) || mi(c) !== o.occurred_at)
       return this.tankbookError(a.dateError, "occurred_at");
@@ -10035,8 +10038,8 @@ class Us extends Ut {
     if (o.amount_minor.trim() && (_ === null || !Number.isSafeInteger(_) || _ / 100 !== u))
       return this.tankbookError(a.amountError, "amount_minor");
     if (o.odometer_km.trim() && T === null) return this.tankbookError(a.odometerError, "odometer_km");
-    const y = this.tankbookEditing, P = {
-      occurred_at: y && mi(new Date(y.occurred_at)) === o.occurred_at ? y.occurred_at : c.toISOString(),
+    const b = this.tankbookEditing, P = {
+      occurred_at: b && mi(new Date(b.occurred_at)) === o.occurred_at ? b.occurred_at : c.toISOString(),
       fuel_type: o.fuel_type,
       liters: p,
       fill_level: o.fill_level,
@@ -10050,13 +10053,13 @@ class Us extends Ut {
     }, A = this.tankbookContext;
     this.tankbookIssue = void 0, this.tankbookStatus = "", this.tankbookSaving = !0, this.requestUpdate();
     try {
-      y ? await Dl(r, this.vehicleId, y.id, P) : await Pl(r, this.vehicleId, P);
+      b ? await Dl(s, this.vehicleId, b.id, P) : await Pl(s, this.vehicleId, P);
     } catch (w) {
       if (A !== this.tankbookContext) return;
       const $ = w, N = String($?.code ?? $?.message ?? "");
       if (N === "tankbook_values_inconsistent" && g !== null && _ !== null) {
-        const bt = new Intl.NumberFormat(r.locale?.language, { style: "currency", currency: "EUR" }).format(p * g);
-        this.tankbookError(a.difference(bt, ft(_, "EUR", r)), "amount_minor", !0);
+        const yt = new Intl.NumberFormat(s.locale?.language, { style: "currency", currency: "EUR" }).format(p * g);
+        this.tankbookError(a.difference(yt, ft(_, "EUR", s)), "amount_minor", !0);
       } else {
         const tt = {
           timestamp_invalid: [a.dateError, "occurred_at"],
@@ -10094,27 +10097,27 @@ class Us extends Ut {
     this.fuelImportDialogOpen = !1, this.requestUpdate();
   }
   importFuelExpense(e) {
-    const r = e.occurred_on || e.occurred_at.slice(0, 10), a = e.occurred_time || e.occurred_at.slice(11, 16);
-    this.tankbookExpenseId = e.id, this.tankbookIssue = void 0, this.tankbookForm = { occurred_at: `${r}T${a}`, fuel_type: "other", liters: e.fuel_liters == null ? "" : String(e.fuel_liters), price_per_liter: e.fuel_price_per_liter == null ? "" : String(e.fuel_price_per_liter), amount_minor: String(e.amount_minor / 100), odometer_km: e.odometer_km == null ? "" : String(e.odometer_km), fill_level: "unknown", station: "", note: e.note ?? "" }, this.closeFuelImportDialog();
+    const s = e.occurred_on || e.occurred_at.slice(0, 10), a = e.occurred_time || e.occurred_at.slice(11, 16);
+    this.tankbookExpenseId = e.id, this.tankbookIssue = void 0, this.tankbookForm = { occurred_at: `${s}T${a}`, fuel_type: "other", liters: e.fuel_liters == null ? "" : String(e.fuel_liters), price_per_liter: e.fuel_price_per_liter == null ? "" : String(e.fuel_price_per_liter), amount_minor: String(e.amount_minor / 100), odometer_km: e.odometer_km == null ? "" : String(e.odometer_km), fill_level: "unknown", station: "", note: e.note ?? "" }, this.closeFuelImportDialog();
   }
   async unlinkTankEventLink(e) {
     if (!(!this.hass || this.tankbookSaving || !e.expense_id || !window.confirm("Verknüpfung zwischen Kosten und Tankbuch wirklich lösen?")))
       try {
         await Il(this.hass, this.vehicleId, e.id), await this.loadTankbook(), this.tankbookExpenseId = "", this.requestUpdate();
-      } catch (r) {
-        this.error = r instanceof Error ? r.message : k(this.hass).loadError, this.requestUpdate();
+      } catch (s) {
+        this.error = s instanceof Error ? s.message : k(this.hass).loadError, this.requestUpdate();
       }
   }
   async removeTankEvent(e) {
     if (!(!this.hass || this.tankbookSaving || !window.confirm(`Tankvorgang vom ${W(e.occurred_at, this.hass)} löschen?`)))
       try {
         await Al(this.hass, this.vehicleId, e.id), await this.loadTankbook(), this.tankbookEditing?.id === e.id && this.resetTankEventForm(), this.requestUpdate();
-      } catch (r) {
-        this.error = r instanceof Error ? r.message : k(this.hass).loadError, this.requestUpdate();
+      } catch (s) {
+        this.error = s instanceof Error ? s.message : k(this.hass).loadError, this.requestUpdate();
       }
   }
   async openTrip(e = this.selectedTripId) {
-    if (!(!e || !this.overview?.trips.some((r) => r.id === e))) {
+    if (!(!e || !this.overview?.trips.some((s) => s.id === e))) {
       this.loading = !0, this.error = "", this.openTripId = e, this.selectedTripId = e;
       try {
         await this.loadDetail(e), Zt({ vehicleId: this.vehicleId, tripId: e, source: "journal" });
@@ -10126,7 +10129,7 @@ class Us extends Ut {
     }
   }
   closeTrip(e = !0) {
-    this.openTripId = "", this.detail = void 0, ps(this.vehicleId, "journal"), this.requestUpdate();
+    this.openTripId = "", this.detail = void 0, pr(this.vehicleId, "journal"), this.requestUpdate();
   }
   openDriveDeleteDialog(e) {
     this.driveDeleting || (this.deletingDrive = e, this.requestUpdate());
@@ -10139,7 +10142,7 @@ class Us extends Ut {
     const e = this.deletingDrive;
     this.driveDeleting = !0, this.requestUpdate();
     try {
-      if (await zs(this.hass, this.vehicleId, e.id), this.deletingDrive = void 0, !await this.refreshOverview()) throw new Error("refresh_failed");
+      if (await zr(this.hass, this.vehicleId, e.id), this.deletingDrive = void 0, !await this.refreshOverview()) throw new Error("refresh_failed");
       Y({ vehicleId: this.vehicleId, tripId: this.openTripId });
     } catch {
       this.error = k(this.hass).driveDeleteError ?? k(this.hass).loadError;
@@ -10151,12 +10154,12 @@ class Us extends Ut {
     return this.overview?.trips.find((e) => e.id === this.openTripId) ?? this.detail?.trips.find((e) => e.id === this.openTripId);
   }
   async onTripCreated(e) {
-    const r = e.detail?.tripId;
-    await this.refreshOverview(), r && await this.openTrip(r);
+    const s = e.detail?.tripId;
+    await this.refreshOverview(), s && await this.openTrip(s);
   }
   async onDriveTripCreated(e) {
-    const { tripId: r, vehicleId: a } = e.detail;
-    a !== this.vehicleId || !await this.refreshOverview() || (this.historyOpen = !1, await this.openTrip(r));
+    const { tripId: s, vehicleId: a } = e.detail;
+    a !== this.vehicleId || !await this.refreshOverview() || (this.historyOpen = !1, await this.openTrip(s));
   }
   openTripCreateDialog() {
     this.renderRoot.querySelector("camper-travel-journal-manager-card")?.openTripCreate?.();
@@ -10172,13 +10175,13 @@ class Us extends Ut {
     const e = this.interruptionDialog;
     this.interruptionSaving = !0, this.requestUpdate();
     try {
-      if (this.interruptionAction !== "ignored" && this.interruptionAction !== "pause" ? this.interruptionPlaceId ? await yn(this.hass, this.vehicleId, this.openTripId, e.id, this.interruptionAction === "overnight" ? "overnight" : "stop", this.interruptionPlaceId) : await Rs(this.hass, this.vehicleId, this.openTripId, e.id, { name: this.interruptionName.trim() || Oe(this.interruptionAction, this.hass), place_type: this.interruptionAction, overnight: this.interruptionAction === "overnight", address: this.interruptionAddress.trim(), description: this.interruptionDescription.trim(), website_url: this.interruptionWebsite.trim() || void 0 }) : await yn(this.hass, this.vehicleId, this.openTripId, e.id, this.interruptionAction), !await this.refreshOverview()) {
+      if (this.interruptionAction !== "ignored" && this.interruptionAction !== "pause" ? this.interruptionPlaceId ? await bn(this.hass, this.vehicleId, this.openTripId, e.id, this.interruptionAction === "overnight" ? "overnight" : "stop", this.interruptionPlaceId) : await Rr(this.hass, this.vehicleId, this.openTripId, e.id, { name: this.interruptionName.trim() || Oe(this.interruptionAction, this.hass), place_type: this.interruptionAction, overnight: this.interruptionAction === "overnight", address: this.interruptionAddress.trim(), description: this.interruptionDescription.trim(), website_url: this.interruptionWebsite.trim() || void 0 }) : await bn(this.hass, this.vehicleId, this.openTripId, e.id, this.interruptionAction), !await this.refreshOverview()) {
         this.error = "Aufenthalt gespeichert, aber die Reiseübersicht konnte nicht aktualisiert werden. Bitte später erneut laden.", this.interruptionSaving = !1, this.requestUpdate();
         return;
       }
       this.closeInterruptionDialog();
-    } catch (r) {
-      const a = r instanceof Error ? r.message : "", o = {
+    } catch (s) {
+      const a = s instanceof Error ? s.message : "", o = {
         invalid_input: "Die Eingaben sind ungültig.",
         timestamp_invalid: "Bitte Datum und Uhrzeit prüfen.",
         permission_denied: "Die Berechtigung zum Speichern fehlt.",
@@ -10194,19 +10197,19 @@ class Us extends Ut {
       this.error = a === "place_name_required" ? "Bitte einen Namen eingeben." : `Aufenthalt konnte nicht gespeichert werden${o[a] ? `: ${o[a]}` : ". Bitte Eingaben prüfen und erneut versuchen."}`, this.interruptionSaving = !1, this.requestUpdate();
     }
   }
-  section(e, r, a, o, c = !1) {
-    return f`<section class="journal-section"><details ?open=${c} @toggle=${(p) => this.onSectionToggle(p)}><summary><span class="section-title"><span aria-hidden="true">${r}</span><strong>${e}</strong></span>${a === void 0 ? "" : f`<span class="count">${a}</span>`}</summary><div class="section-content">${o}</div></details></section>`;
+  section(e, s, a, o, c = !1) {
+    return f`<section class="journal-section"><details ?open=${c} @toggle=${(p) => this.onSectionToggle(p)}><summary><span class="section-title"><span aria-hidden="true">${s}</span><strong>${e}</strong></span>${a === void 0 ? "" : f`<span class="count">${a}</span>`}</summary><div class="section-content">${o}</div></details></section>`;
   }
   onSectionToggle(e) {
-    const r = e.currentTarget;
-    r.open && this.shadowRoot?.querySelectorAll(".journal-section details").forEach((a) => {
-      a !== r && (a.open = !1);
+    const s = e.currentTarget;
+    s.open && this.shadowRoot?.querySelectorAll(".journal-section details").forEach((a) => {
+      a !== s && (a.open = !1);
     });
   }
   renderTankbookForm(e) {
-    const r = ss(this.hass), a = this.tankbookIssue, o = this.tankbookSaving || this.tankbookStatus === "refreshing", c = (g) => a?.field === g, p = (g, u, _ = "text", T = !1, y = !1) => f`
+    const s = rr(this.hass), a = this.tankbookIssue, o = this.tankbookSaving || this.tankbookStatus === "refreshing", c = (g) => a?.field === g, p = (g, u, _ = "text", T = !1, b = !1) => f`
       <label>${u}
-        <input name=${g} type=${_} inputmode=${T ? "decimal" : "text"} ?required=${y}
+        <input name=${g} type=${_} inputmode=${T ? "decimal" : "text"} ?required=${b}
           .value=${Le(this.tankbookForm[g])} aria-invalid=${c(g)}
           aria-describedby=${c(g) ? "tankbook-issue" : ""}
           @input=${(S) => this.changeTankField(g, S)}>
@@ -10219,38 +10222,38 @@ class Us extends Ut {
           <div class="actions full-width">
             <button type="button" class="secondary" @click=${() => {
       this.openFuelImportDialog();
-    }}>${r.importCost}</button>
-            ${this.tankbookExpenseId ? f`<span class="muted">${r.imported}</span>` : ""}
+    }}>${s.importCost}</button>
+            ${this.tankbookExpenseId ? f`<span class="muted">${s.imported}</span>` : ""}
           </div>
-          ${p("occurred_at", r.dateTime, "datetime-local", !1, !0)}
-          <label>${r.fuel}
+          ${p("occurred_at", s.dateTime, "datetime-local", !1, !0)}
+          <label>${s.fuel}
             <select name="fuel_type" .value=${Le(this.tankbookForm.fuel_type)} aria-invalid=${c("fuel_type")}
               aria-describedby=${c("fuel_type") ? "tankbook-issue" : ""}
               @change=${(g) => this.changeTankField("fuel_type", g)}>
-              <option value="diesel">Diesel</option><option value="adblue">AdBlue</option><option value="other">${r.other}</option>
+              <option value="diesel">Diesel</option><option value="adblue">AdBlue</option><option value="other">${s.other}</option>
             </select>
           </label>
-          ${p("liters", r.liters, "text", !0, !0)}
-          <label>${r.fill}
+          ${p("liters", s.liters, "text", !0, !0)}
+          <label>${s.fill}
             <select name="fill_level" .value=${Le(this.tankbookForm.fill_level)} aria-invalid=${c("fill_level")}
               aria-describedby=${c("fill_level") ? "tankbook-issue" : ""}
               @change=${(g) => this.changeTankField("fill_level", g)}>
-              <option value="full">${r.full}</option><option value="partial">${r.partial}</option><option value="unknown">${r.unknown}</option>
+              <option value="full">${s.full}</option><option value="partial">${s.partial}</option><option value="unknown">${s.unknown}</option>
             </select>
           </label>
-          ${p("odometer_km", r.odometer, "text", !0)}
-          ${p("price_per_liter", r.price, "text", !0)}
-          ${p("amount_minor", r.amount, "text", !0)}
-          ${p("station", r.station)}
-          <label class="full-width">${r.note}
+          ${p("odometer_km", s.odometer, "text", !0)}
+          ${p("price_per_liter", s.price, "text", !0)}
+          ${p("amount_minor", s.amount, "text", !0)}
+          ${p("station", s.station)}
+          <label class="full-width">${s.note}
             <textarea name="note" .value=${Le(this.tankbookForm.note)} @input=${(g) => this.changeTankField("note", g)}></textarea>
           </label>
           ${a ? f`<p id="tankbook-issue" class="error full-width" role="alert">${a.message}</p>` : ""}
           <div class="actions full-width">
-            <button type="submit">${this.tankbookEditing ? r.edit : r.add}</button>
+            <button type="submit">${this.tankbookEditing ? s.edit : s.add}</button>
             ${a?.confirmAmount ? f`<button type="button" data-action="confirm-amount" @click=${() => {
       this.saveTankEvent(!0);
-    }}>${r.confirmAmount}</button>` : ""}
+    }}>${s.confirmAmount}</button>` : ""}
             ${this.tankbookEditing ? f`<button type="button" class="secondary" @click=${() => {
       this.resetTankEventForm(), this.requestUpdate();
     }}>${e.cancel}</button>` : ""}
@@ -10258,22 +10261,22 @@ class Us extends Ut {
         </fieldset>
         <div class="tankbook-status" role="status">
           ${this.tankbookSaving ? e.saving : ""}
-          ${this.tankbookStatus === "saved" ? r.saved : ""}
-          ${this.tankbookStatus === "refreshing" ? `${r.saved} ${r.refreshing}` : ""}
-          ${this.tankbookStatus === "refresh-failed" ? r.refreshError : ""}
+          ${this.tankbookStatus === "saved" ? s.saved : ""}
+          ${this.tankbookStatus === "refreshing" ? `${s.saved} ${s.refreshing}` : ""}
+          ${this.tankbookStatus === "refresh-failed" ? s.refreshError : ""}
         </div>
         ${this.tankbookStatus === "refresh-failed" ? f`
           <button type="button" class="secondary" data-action="refresh-tankbook" @click=${() => {
       this.refreshSavedTankbook();
-    }}>${r.refresh}</button>` : ""}
+    }}>${s.refresh}</button>` : ""}
       </form>`;
   }
   renderTankbook(e) {
-    const r = this.tankbook?.events ?? [], a = this.tankbook?.consumption?.intervals?.diesel ?? [], o = (this.hass?.locale?.language ?? "").toLowerCase().startsWith("en"), c = (u) => u === "measured" ? "gemessen" : u === "estimated" ? "geschätzt" : u === "incomplete" ? "unvollständig" : "nicht berechenbar", p = (u) => o ? u === "odometer" ? "Distance from odometer" : u === "gps_drives" ? "Distance from GPS drives" : u === "gps_drives_incomplete" ? "GPS drives · incomplete coverage" : "No GPS driving distance" : u === "odometer" ? "Strecke aus Kilometerständen" : u === "gps_drives" ? "Strecke aus GPS-Fahrten" : u === "gps_drives_incomplete" ? "GPS-Fahrten · Abdeckung unvollständig" : "Keine GPS-Fahrstrecke", g = (u) => o ? u === "measured" ? "measured" : u === "estimated" ? "estimated" : u === "incomplete" ? "incomplete" : "not calculable" : c(u);
+    const s = this.tankbook?.events ?? [], a = this.tankbook?.consumption?.intervals?.diesel ?? [], o = (this.hass?.locale?.language ?? "").toLowerCase().startsWith("en"), c = (u) => u === "measured" ? "gemessen" : u === "estimated" ? "geschätzt" : u === "incomplete" ? "unvollständig" : "nicht berechenbar", p = (u) => o ? u === "odometer" ? "Distance from odometer" : u === "gps_drives" ? "Distance from GPS drives" : u === "gps_drives_incomplete" ? "GPS drives · incomplete coverage" : "No GPS driving distance" : u === "odometer" ? "Strecke aus Kilometerständen" : u === "gps_drives" ? "Strecke aus GPS-Fahrten" : u === "gps_drives_incomplete" ? "GPS-Fahrten · Abdeckung unvollständig" : "Keine GPS-Fahrstrecke", g = (u) => o ? u === "measured" ? "measured" : u === "estimated" ? "estimated" : u === "incomplete" ? "incomplete" : "not calculable" : c(u);
     return f`<div class="tankbook">${this.renderTankbookForm(e)}<p class="muted">Tankausgaben werden nicht automatisch als neue Kosten gebucht. Heizungsverbrauch: unbekannt, solange keine belastbaren Webasto-Daten hinterlegt sind.</p>${a.map((u) => {
       const _ = jo(u.note, this.hass, u.combined_l_per_100km != null);
       return f`<article class="tankbook-interval"><strong>${u.combined_l_per_100km == null ? o ? "Consumption not reliably calculable" : "Verbrauch nicht zuverlässig berechenbar" : `${o ? "Estimated combined consumption" : "Geschätzter kombinierter Verbrauch"}: ${Lt(u.combined_l_per_100km, 2, this.hass)} l/100 km`}</strong><span>${p(u.distance_source)} · ${g(u.quality)}</span><span>${o ? "Measured diesel quantity" : "Gemessene Dieselmenge"}: ${Lt(u.liters, 3, this.hass)} l · ${u.distance_km == null ? o ? "No sufficient GPS distance" : "Keine ausreichende GPS-Strecke" : `${o ? "Distance" : "Strecke"}: ${Lt(u.distance_km, 1, this.hass)} km`} · ${u.heater_quality === "unknown" ? o ? "Heating consumption unknown" : "Heizungsverbrauch unbekannt" : o ? "Heating consumption estimated" : "Heizungsverbrauch geschätzt"}</span>${_ ? f`<span class="muted">${_.prefix}: ${_.text}</span>` : ""}</article>`;
-    })}<div class="tankbook-events">${r.map((u) => f`<article class="tankbook-event"><div><strong>${u.fuel_type === "diesel" ? "Diesel" : u.fuel_type === "adblue" ? "AdBlue" : "Sonstiges"} · ${Lt(u.liters, 3, this.hass)} l</strong><span>${W(u.occurred_at, this.hass)} · ${u.fill_level === "full" ? "Volltankung" : u.fill_level === "partial" ? "Teilbetankung" : "Füllstand unbekannt"}</span><span>${u.odometer_km == null ? "Kilometerstand fehlt" : `${Lt(u.odometer_km, 1, this.hass)} km`}${u.amount_minor == null ? " · Belegbetrag fehlt" : ` · ${ft(u.amount_minor, "EUR", this.hass)}`}</span>${u.expense_id ? f`<span>Aus Kosten übernommen</span>` : ""}</div><span class="actions"><button type="button" class="secondary" data-action="edit" @click=${() => this.editTankEvent(u)}>Bearbeiten</button>${u.expense_id ? f`<button type="button" class="secondary" data-action="unlink" @click=${() => {
+    })}<div class="tankbook-events">${s.map((u) => f`<article class="tankbook-event"><div><strong>${u.fuel_type === "diesel" ? "Diesel" : u.fuel_type === "adblue" ? "AdBlue" : "Sonstiges"} · ${Lt(u.liters, 3, this.hass)} l</strong><span>${W(u.occurred_at, this.hass)} · ${u.fill_level === "full" ? "Volltankung" : u.fill_level === "partial" ? "Teilbetankung" : "Füllstand unbekannt"}</span><span>${u.odometer_km == null ? "Kilometerstand fehlt" : `${Lt(u.odometer_km, 1, this.hass)} km`}${u.amount_minor == null ? " · Belegbetrag fehlt" : ` · ${ft(u.amount_minor, "EUR", this.hass)}`}</span>${u.expense_id ? f`<span>Aus Kosten übernommen</span>` : ""}</div><span class="actions"><button type="button" class="secondary" data-action="edit" @click=${() => this.editTankEvent(u)}>Bearbeiten</button>${u.expense_id ? f`<button type="button" class="secondary" data-action="unlink" @click=${() => {
       this.unlinkTankEventLink(u);
     }}>Verknüpfung lösen</button>` : ""}<button type="button" class="danger" data-action="delete" @click=${() => {
       this.removeTankEvent(u);
@@ -10284,49 +10287,49 @@ class Us extends Ut {
       e.preventDefault(), this.closeFuelImportDialog();
     }}><form @submit=${(e) => e.preventDefault()}><h3>Aus Kosten übernehmen</h3><p class="muted">Vorhandene Kraftstoffausgaben des Fahrzeugs. Bereits übernommene Einträge sind sichtbar, aber nicht erneut auswählbar.</p><div class="fuel-expense-list">${this.fuelExpenses.length ? this.fuelExpenses.map((e) => f`<article><div><strong>${e.occurred_on || e.occurred_at.slice(0, 10)}${e.occurred_time ? ` · ${e.occurred_time}` : ""}</strong><span>${e.fuel_liters == null ? "Liter fehlen" : `${e.fuel_liters.toFixed(3)} l`} · ${e.fuel_price_per_liter == null ? "Literpreis fehlt" : `${e.fuel_price_per_liter.toFixed(3)} €/l`} · ${(e.amount_minor / 100).toFixed(2)} €</span><span>${e.note || ""}${e.tank_event_id ? " · Bereits übernommen" : ""}</span></div><button type="button" ?disabled=${!!e.tank_event_id} @click=${() => this.importFuelExpense(e)}>${e.tank_event_id ? "Bereits übernommen" : "Übernehmen"}</button></article>`) : f`<p class="muted">Keine Kraftstoffausgaben gefunden.</p>`}</div><div class="dialog-actions"><button type="button" class="secondary" @click=${() => this.closeFuelImportDialog()}>Abbrechen</button></div></form></dialog>`;
   }
-  renderModule(e, r, a, o, c) {
+  renderModule(e, s, a, o, c) {
     const p = {
-      overview: [r.journalOverview ?? "Trip overview", "▣"],
-      drives: [r.journalDrives ?? "Drives and interruptions", "↔"],
-      stays: [r.placesAndStays ?? "Places & stays", "●"],
-      expenses: [r.expenses, "€"],
-      map: [r.mapTitle ?? "Travel map", "⌖"],
-      gpx: [r.gpxImport, "⇧"],
-      pdf: [r.pdfExportTitle, "▤"],
-      tankbook: [r.module_tankbook ?? "Fuel log", "⛽"]
+      overview: [s.journalOverview ?? "Trip overview", "▣"],
+      drives: [s.journalDrives ?? "Drives and interruptions", "↔"],
+      stays: [s.placesAndStays ?? "Places & stays", "●"],
+      expenses: [s.expenses, "€"],
+      map: [s.mapTitle ?? "Travel map", "⌖"],
+      gpx: [s.gpxImport, "⇧"],
+      pdf: [s.pdfExportTitle, "▤"],
+      tankbook: [s.module_tankbook ?? "Fuel log", "⛽"]
     }, [g, u] = p[e], _ = o;
     return this.section(g, u, c[e], _[e]);
   }
   renderDriveDeleteDialog(e) {
-    const r = this.deletingDrive, a = Ho(this.hass);
+    const s = this.deletingDrive, a = Ho(this.hass);
     return f`<dialog class="drive-delete-dialog" @cancel=${(o) => {
       o.preventDefault(), this.closeDriveDeleteDialog();
     }}><form method="dialog" @submit=${(o) => {
       o.preventDefault(), this.confirmDriveDelete();
-    }}><h3>${a.title}</h3>${r ? f`<p>${a.question}</p><dl><dt>${a.date}</dt><dd>${W(r.started_at, this.hass)}${r.ended_at ? ` → ${W(r.ended_at, this.hass)}` : ""}</dd><dt>${e.distance}</dt><dd>${(r.distance_m / 1e3).toFixed(1)} km</dd></dl><p class="muted">${a.effects}</p>` : ""}<div class="dialog-actions"><button type="button" class="secondary" @click=${() => this.closeDriveDeleteDialog()}>${e.cancel}</button><button type="submit" class="danger" ?disabled=${this.driveDeleting}>${this.driveDeleting ? e.saving : a.confirm}</button></div></form></dialog>`;
+    }}><h3>${a.title}</h3>${s ? f`<p>${a.question}</p><dl><dt>${a.date}</dt><dd>${W(s.started_at, this.hass)}${s.ended_at ? ` → ${W(s.ended_at, this.hass)}` : ""}</dd><dt>${e.distance}</dt><dd>${(s.distance_m / 1e3).toFixed(1)} km</dd></dl><p class="muted">${a.effects}</p>` : ""}<div class="dialog-actions"><button type="button" class="secondary" @click=${() => this.closeDriveDeleteDialog()}>${e.cancel}</button><button type="submit" class="danger" ?disabled=${this.driveDeleting}>${this.driveDeleting ? e.saving : a.confirm}</button></div></form></dialog>`;
   }
   tripStatus(e) {
-    const r = de(e.status, this.hass);
-    if (e.status !== "completed") return r;
+    const s = ce(e.status, this.hass);
+    if (e.status !== "completed") return s;
     const a = this.hass?.locale?.language?.startsWith("de");
-    return r + " · " + (e.journal_completed_at ? a ? "Einträge vollständig" : "Entries complete" : a ? "Einträge offen" : "Entries pending");
+    return s + " · " + (e.journal_completed_at ? a ? "Einträge vollständig" : "Entries complete" : a ? "Einträge offen" : "Entries pending");
   }
   renderPicker(e) {
-    const r = this.overview?.trips ?? [];
-    return f`<section class="entry" aria-label=${e.journalSelect ?? "Reise auswählen"}><label class="picker-label">${e.journalSelect ?? "Reise auswählen"}<select aria-label=${e.journalSelect ?? "Reise auswählen"} .value=${this.selectedTripId} ?disabled=${!r.length || this.loading} @change=${(a) => {
+    const s = this.overview?.trips ?? [];
+    return f`<section class="entry" aria-label=${e.journalSelect ?? "Reise auswählen"}><label class="picker-label">${e.journalSelect ?? "Reise auswählen"}<select aria-label=${e.journalSelect ?? "Reise auswählen"} .value=${this.selectedTripId} ?disabled=${!s.length || this.loading} @change=${(a) => {
       this.selectedTripId = a.currentTarget.value, this.requestUpdate();
-    }}><option value="">${e.journalChoose ?? "Bitte auswählen …"}</option>${r.map((a) => f`<option value=${a.id}>${a.title} · ${this.tripStatus(a)} · ${Mt(a, this.hass)}</option>`)}</select></label><div class="actions"><button type="button" @click=${() => {
+    }}><option value="">${e.journalChoose ?? "Bitte auswählen …"}</option>${s.map((a) => f`<option value=${a.id}>${a.title} · ${this.tripStatus(a)} · ${Mt(a, this.hass)}</option>`)}</select></label><div class="actions"><button type="button" @click=${() => {
       this.openTrip();
     }} ?disabled=${!this.selectedTripId || this.loading}>${e.journalOpen ?? "Reise öffnen"}</button><button type="button" class="secondary" @click=${() => this.openTripCreateDialog()}>${e.newTrip}</button></div><camper-travel-journal-manager-card .config=${{ vehicle_id: this.vehicleId, journal_section: "trip-create" }} .hass=${this.hass} @trip-created=${(a) => {
       this.onTripCreated(a);
     }}></camper-travel-journal-manager-card></section>`;
   }
-  renderOpenTrip(e, r) {
-    const a = this.detail, o = this.hass?.locale?.language?.startsWith("de") ? "Zuhause" : "Home", c = (a?.stops ?? []).filter(($) => $.confirmed !== !1).sort(($, N) => Date.parse($.arrived_at || $.occurred_at) - Date.parse(N.arrived_at || N.occurred_at)), p = (a?.drives ?? []).reduce(($, N) => $ + N.distance_m, 0) / 1e3, g = a?.expense_summary, u = g?.mixed_currency ? e.mixedCurrency : g?.total_minor !== void 0 && g.currency ? ft(g.total_minor, g.currency, this.hass) : ft(0, "EUR", this.hass), _ = ($) => f`<camper-travel-journal-manager-card .config=${{ vehicle_id: this.vehicleId, trip_id: r.id, journal_section: $, modules: Re(this.config.modules, this.config.module_order) }} .hass=${this.hass}></camper-travel-journal-manager-card>`, T = f`<camper-travel-journal-map-card .config=${{ vehicle_id: this.vehicleId, trip_id: r.id }} .hass=${this.hass}></camper-travel-journal-map-card>`, y = a?.interruptions ?? [], S = [...a?.drives ?? []].sort(($, N) => $.started_at.localeCompare(N.started_at)).flatMap(($) => {
-      const N = y.find((tt) => tt.previous_drive_id === $.id), bt = (a?.stops ?? []).find((tt) => tt.id === N?.existing_place_id);
-      return [f`<article class="drive-item"><div class="drive-heading"><strong>${e.drive ?? "Fahrt"}</strong><button type="button" class="drive-delete-icon" aria-label=${e.driveDelete ?? "Fahrt löschen"} title=${e.driveDelete ?? "Fahrt löschen"} ?disabled=${this.driveDeleting} @click=${() => this.openDriveDeleteDialog($)}>🗑️</button></div><span>${W($.started_at, this.hass)} → ${$.ended_at ? W($.ended_at, this.hass) : e.notAvailable ?? "Nicht verfügbar"}</span><span>${($.distance_m / 1e3).toFixed(1)} km · ${$.duration_seconds ? kt($.duration_seconds, this.hass) : "–"} · ${$.source === "gpx" ? e.sourceGpx ?? "GPX-importiert" : $.source === "manual" ? e.sourceManual : e.sourceGps}</span></article>`, ...N ? [f`<article class="interruption-item"><strong>${N.status === "pause" ? e.drivePause ?? "Fahrtpause" : N.status === "ignored" ? e.interruptionIgnored ?? "Ignoriert" : bt ? `${e.assignedStay ?? "Aufenthalt"}: ${bt.name}` : e.interruptionUnassigned ?? "Nicht zugeordnet"}</strong><span>${W(N.started_at, this.hass)} → ${W(N.ended_at, this.hass)} · ${kt(N.duration_seconds, this.hass)}</span>${N.status === "unassigned" ? f`<button type="button" class="compact-action" @click=${() => this.openInterruptionDialog(N)}>${e.assignStay ?? "Aufenthalt zuordnen"}</button>` : ""}</article>`] : []];
+  renderOpenTrip(e, s) {
+    const a = this.detail, o = this.hass?.locale?.language?.startsWith("de") ? "Zuhause" : "Home", c = (a?.stops ?? []).filter(($) => $.confirmed !== !1).sort(($, N) => Date.parse($.arrived_at || $.occurred_at) - Date.parse(N.arrived_at || N.occurred_at)), p = (a?.drives ?? []).reduce(($, N) => $ + N.distance_m, 0) / 1e3, g = a?.expense_summary, u = g?.mixed_currency ? e.mixedCurrency : g?.total_minor !== void 0 && g.currency ? ft(g.total_minor, g.currency, this.hass) : ft(0, "EUR", this.hass), _ = ($) => f`<camper-travel-journal-manager-card .config=${{ vehicle_id: this.vehicleId, trip_id: s.id, journal_section: $, modules: Re(this.config.modules, this.config.module_order) }} .hass=${this.hass}></camper-travel-journal-manager-card>`, T = f`<camper-travel-journal-map-card .config=${{ vehicle_id: this.vehicleId, trip_id: s.id }} .hass=${this.hass}></camper-travel-journal-map-card>`, b = a?.interruptions ?? [], S = [...a?.drives ?? []].sort(($, N) => $.started_at.localeCompare(N.started_at)).flatMap(($) => {
+      const N = b.find((tt) => tt.previous_drive_id === $.id), yt = (a?.stops ?? []).find((tt) => tt.id === N?.existing_place_id);
+      return [f`<article class="drive-item"><div class="drive-heading"><strong>${e.drive ?? "Fahrt"}</strong><button type="button" class="drive-delete-icon" aria-label=${e.driveDelete ?? "Fahrt löschen"} title=${e.driveDelete ?? "Fahrt löschen"} ?disabled=${this.driveDeleting} @click=${() => this.openDriveDeleteDialog($)}>🗑️</button></div><span>${W($.started_at, this.hass)} → ${$.ended_at ? W($.ended_at, this.hass) : e.notAvailable ?? "Nicht verfügbar"}</span><span>${($.distance_m / 1e3).toFixed(1)} km · ${$.duration_seconds ? kt($.duration_seconds, this.hass) : "–"} · ${$.source === "gpx" ? e.sourceGpx ?? "GPX-importiert" : $.source === "manual" ? e.sourceManual : e.sourceGps}</span></article>`, ...N ? [f`<article class="interruption-item"><strong>${N.status === "pause" ? e.drivePause ?? "Fahrtpause" : N.status === "ignored" ? e.interruptionIgnored ?? "Ignoriert" : yt ? `${e.assignedStay ?? "Aufenthalt"}: ${yt.name}` : e.interruptionUnassigned ?? "Nicht zugeordnet"}</strong><span>${W(N.started_at, this.hass)} → ${W(N.ended_at, this.hass)} · ${kt(N.duration_seconds, this.hass)}</span>${N.status === "unassigned" ? f`<button type="button" class="compact-action" @click=${() => this.openInterruptionDialog(N)}>${e.assignStay ?? "Aufenthalt zuordnen"}</button>` : ""}</article>`] : []];
     }), P = {
-      overview: f`<div class="metric-grid"><div><span>${e.distance}</span><strong>${p.toFixed(1)} km</strong></div><div><span>${e.drives}</span><strong>${a?.drives.length ?? 0}</strong></div><div><span>${e.costs}</span><strong>${u}</strong></div></div>${Is(c, this.hass)}`,
+      overview: f`<div class="metric-grid"><div><span>${e.distance}</span><strong>${p.toFixed(1)} km</strong></div><div><span>${e.drives}</span><strong>${a?.drives.length ?? 0}</strong></div><div><span>${e.costs}</span><strong>${u}</strong></div></div>${Ir(c, this.hass)}`,
       drives: f`${S.length ? S : f`<p class="muted">${e.noDrives ?? "Keine Fahrten erfasst."}</p>`}`,
       stays: f`<p class="muted">${e.journalStopsHint ?? "Bestätigte Aufenthalte dieser Reise."}</p>${_("places")}`,
       expenses: f`${_("expenses")}`,
@@ -10335,17 +10338,17 @@ class Us extends Ut {
       pdf: f`${_("pdf")}`,
       tankbook: this.renderTankbook(e)
     }, A = Re(this.config.modules, this.config.module_order), w = {
-      drives: (a?.drives.length ?? 0) + y.length,
+      drives: (a?.drives.length ?? 0) + b.length,
       stays: c.length,
       expenses: a?.expenses?.length ?? 0,
       tankbook: this.tankbook?.events.length ?? 0
     };
-    return f`<header class="trip-header"><div><p class="eyebrow">${e.journalOpenTrip ?? "Geöffnete Reise"}</p><h2>${r.title}</h2><p class="muted">${[r.route_start || o, ...[r.destination, ...c.filter(($) => $.place_type === "destination").map(($) => $.name === "GPS-Stopp" && $.address ? $.address.split(",")[0] : $.name)].filter(Boolean), r.route_end || o].join(" → ")} · ${Mt(r, this.hass)} · ${this.tripStatus(r)}${this.vehicleName ? ` · ${this.vehicleName}` : ""}</p><div class="trip-management" @trip-switch=${() => this.closeTrip()}>${_("trip-actions")}</div></div></header>
+    return f`<header class="trip-header"><div><p class="eyebrow">${e.journalOpenTrip ?? "Geöffnete Reise"}</p><h2>${s.title}</h2><p class="muted">${[s.route_start || o, ...[s.destination, ...c.filter(($) => $.place_type === "destination").map(($) => $.name === "GPS-Stopp" && $.address ? $.address.split(",")[0] : $.name)].filter(Boolean), s.route_end || o].join(" → ")} · ${Mt(s, this.hass)} · ${this.tripStatus(s)}${this.vehicleName ? ` · ${this.vehicleName}` : ""}</p><div class="trip-management" @trip-switch=${() => this.closeTrip()}>${_("trip-actions")}</div></div></header>
       <div class="drive-management">
         <camper-travel-journal-drive-management .hass=${this.hass} .vehicleId=${this.vehicleId} .vehicles=${this.vehicles}
-          .trip=${r} mode="suggestions" .revision=${this.driveRevision}></camper-travel-journal-drive-management>
+          .trip=${s} mode="suggestions" .revision=${this.driveRevision}></camper-travel-journal-drive-management>
       </div>
-      ${A.map(($) => this.renderModule($, e, r, P, w))}
+      ${A.map(($) => this.renderModule($, e, s, P, w))}
       ${this.error ? f`<p class="error" role="alert">${this.error}</p>` : ""}${this.loading ? f`<p class="muted" role="status">${e.loading}</p>` : ""}
       <dialog class="interruption-dialog" @cancel=${($) => {
       $.preventDefault(), this.closeInterruptionDialog();
@@ -10353,19 +10356,19 @@ class Us extends Ut {
       $.preventDefault(), this.saveInterruption();
     }}><h3>${e.assignStay ?? "Aufenthalt zuordnen"}</h3><p class="muted">${this.interruptionDialog ? `${W(this.interruptionDialog.started_at, this.hass)} → ${W(this.interruptionDialog.ended_at, this.hass)}` : ""}</p><label>${e.interruptionAction ?? "Aktion"}<select .value=${this.interruptionAction} @change=${($) => {
       this.interruptionAction = $.currentTarget.value, this.requestUpdate();
-    }}>${["fuel_stop", "overnight", "destination", "break_stop"].map(($) => f`<option value=${$} ?selected=${this.interruptionAction === $}>${Oe($, this.hass)}</option>`)}<option value="ignored">${e.interruptionIgnored ?? "Als nicht relevant markieren"}</option></select></label>${this.interruptionAction !== "ignored" && this.interruptionAction !== "pause" ? f`<label>${e.existingPlace ?? "Bestehender Ort"}<select .value=${this.interruptionPlaceId} @change=${($) => {
+    }}>${["fuel_stop", "disposal_stop", "overnight", "destination", "break_stop"].map(($) => f`<option value=${$} ?selected=${this.interruptionAction === $}>${Oe($, this.hass)}</option>`)}<option value="ignored">${e.interruptionIgnored ?? "Als nicht relevant markieren"}</option></select></label>${this.interruptionAction !== "ignored" && this.interruptionAction !== "pause" ? f`<label>${e.existingPlace ?? "Bestehender Ort"}<select .value=${this.interruptionPlaceId} @change=${($) => {
       this.interruptionPlaceId = $.currentTarget.value, this.requestUpdate();
     }}><option value="">${e.createNewPlace ?? "Neuen Eintrag erstellen …"}</option>${c.map(($) => f`<option value=${$.id}>${$.name} · ${W($.arrived_at || $.occurred_at, this.hass)} · ${$.address || ""}</option>`)}</select></label>${this.interruptionPlaceId ? "" : f`<input aria-label=${e.placeName} placeholder=${e.placeName} .value=${this.interruptionName} @input=${($) => this.interruptionName = $.currentTarget.value}><input aria-label=${e.placeAddress} placeholder=${e.placeAddress} .value=${this.interruptionAddress} @input=${($) => this.interruptionAddress = $.currentTarget.value}><input aria-label=${e.placeWebsite ?? "Webseite"} type="url" placeholder=${e.placeWebsite ?? "Webseite (optional)"} .value=${this.interruptionWebsite} @input=${($) => this.interruptionWebsite = $.currentTarget.value}><textarea aria-label=${e.placeDescription} placeholder=${e.placeDescription} .value=${this.interruptionDescription} @input=${($) => this.interruptionDescription = $.currentTarget.value}></textarea>`}` : ""}<div class="dialog-actions"><button type="button" class="secondary" @click=${() => this.closeInterruptionDialog()}>${e.cancel}</button><button type="submit" ?disabled=${this.interruptionSaving}>${this.interruptionSaving ? e.saving : e.save}</button></div></form></dialog>`;
   }
   vehicleName = "";
   render() {
-    const e = k(this.hass), r = Dn(this.hass), a = this.trip(), o = this.overview?.drive_counts?.unassigned, c = f`<div class="drive-navigation">
+    const e = k(this.hass), s = Dn(this.hass), a = this.trip(), o = this.overview?.drive_counts?.unassigned, c = f`<div class="drive-navigation">
         <button class="secondary" type="button" aria-expanded=${this.historyOpen} @click=${() => {
       this.historyOpen = !this.historyOpen, this.requestUpdate();
     }}>
-          ${this.historyOpen ? r.close + " · " + r.history : o ? r.unassigned + " · " + o : r.history}
+          ${this.historyOpen ? s.close + " · " + s.history : o ? s.unassigned + " · " + o : s.history}
         </button>
-        ${o === 0 && !this.historyOpen ? f`<span class="muted">${r.noFree}</span>` : ""}
+        ${o === 0 && !this.historyOpen ? f`<span class="muted">${s.noFree}</span>` : ""}
       </div>`;
     return f`<ha-card><h1>${e.title}</h1>
       ${a || this.historyOpen ? c : ""}
@@ -10380,7 +10383,7 @@ class Us extends Ut {
     </ha-card>${this.renderDriveDeleteDialog(e)}`;
   }
 }
-Us.styles = [Ut.styles, Cs, ht`
+Ur.styles = [Ut.styles, Cr, ht`
   .drive-navigation { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0 18px 8px; }
   .drive-management { padding: 8px 18px 12px; min-width: 0; }
   @media (max-width: 600px) { .drive-navigation, .drive-management { padding-inline: 14px; } }
@@ -10422,7 +10425,7 @@ Us.styles = [Ut.styles, Cs, ht`
   .full-width { grid-column:1/-1; }
   @media(max-width:600px) { .tankbook-event { flex-direction:column; } .tankbook-event .actions { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .tankbook-event .actions button { min-height:44px; min-width:0; white-space:normal; line-height:1.2; } .tankbook-event .actions [data-action="edit"] { grid-column:1/-1; } .tankbook-event .actions .danger { color:var(--error-color,#c62828); background:transparent; border:1px solid var(--error-color,#c62828); } .fuel-expense-list article { flex-direction:column; } .fuel-expense-list article button { width:100%; } }
 `];
-Ue("camper-travel-journal-journal-card", Us);
+Ue("camper-travel-journal-journal-card", Ur);
 function Ql(h, e) {
   return h.vehicle_id || e.length !== 1 ? h : { ...h, vehicle_id: e[0].vehicle_id };
 }
@@ -10456,8 +10459,8 @@ class eh extends Ft {
   loadingPromise;
   highlightedModule;
   set hass(e) {
-    const r = this._hass?.connection !== e?.connection;
-    this._hass = e, r && e && this.loadVehicles(), this.requestUpdate();
+    const s = this._hass?.connection !== e?.connection;
+    this._hass = e, s && e && this.loadVehicles(), this.requestUpdate();
   }
   get hass() {
     return this._hass;
@@ -10474,8 +10477,8 @@ class eh extends Ft {
     return this.loadingPromise = (async () => {
       try {
         this.vehicles = await xi(e), this.loadedConnection = e.connection;
-        const r = Ql(this._config, this.vehicles);
-        r.vehicle_id !== this._config.vehicle_id && (this._config = r, this.fireConfigChanged());
+        const s = Ql(this._config, this.vehicles);
+        s.vehicle_id !== this._config.vehicle_id && (this._config = s, this.fireConfigChanged());
       } catch {
         this.error = k(e).editorLoadError;
       } finally {
@@ -10487,15 +10490,15 @@ class eh extends Ft {
     this.dispatchEvent(new CustomEvent("config-changed", { bubbles: !0, composed: !0, detail: { config: { ...this._config } } }));
   }
   selectVehicle(e) {
-    const r = e.target.value;
-    this._config = { ...this._config, vehicle_id: r }, this.fireConfigChanged();
+    const s = e.target.value;
+    this._config = { ...this._config, vehicle_id: s }, this.fireConfigChanged();
   }
-  toggleModule(e, r) {
-    const a = r.currentTarget.checked, o = ue(this._config.module_order, this._config.modules), c = fi(this._config.modules), p = a ? [...c, e] : c.filter((g) => g !== e);
+  toggleModule(e, s) {
+    const a = s.currentTarget.checked, o = pe(this._config.module_order, this._config.modules), c = fi(this._config.modules), p = a ? [...c, e] : c.filter((g) => g !== e);
     this._config = { ...this._config, modules: o.filter((g) => p.includes(g)), module_order: o }, this.fireConfigChanged(), this.requestUpdate();
   }
-  moveModule(e, r) {
-    const a = ue(this._config.module_order, this._config.modules), o = a.indexOf(e), c = o + r;
+  moveModule(e, s) {
+    const a = pe(this._config.module_order, this._config.modules), o = a.indexOf(e), c = o + s;
     if (o < 0 || c < 0 || c >= a.length) return;
     [a[o], a[c]] = [a[c], a[o]];
     const p = fi(this._config.modules);
@@ -10507,7 +10510,7 @@ class eh extends Ft {
     });
   }
   render() {
-    const e = k(this._hass), r = fi(this._config.modules), a = ue(this._config.module_order, this._config.modules);
+    const e = k(this._hass), s = fi(this._config.modules), a = pe(this._config.module_order, this._config.modules);
     return f`
       <div class="field">
         <label for="vehicle">${e.editorVehicle}</label>
@@ -10525,7 +10528,7 @@ class eh extends Ft {
         <span class="muted">${e.editorModulesHint ?? "Choose visible sections and arrange their order."}</span>
         <div class="module-list" role="list">
           ${a.map((o, c) => {
-      const p = r.includes(o);
+      const p = s.includes(o);
       return f`<div class="module-row ${this.highlightedModule === o ? "moved" : ""}" data-module=${o} role="listitem" tabindex="-1">
               <label><input type="checkbox" .checked=${p} @change=${(g) => this.toggleModule(o, g)}> ${e[`module_${o}`] ?? o}</label>
               <span class="module-position" aria-label=${`${e.modulePosition ?? "Position"}: ${c + 1} ${e.moduleOf ?? "of"} ${a.length}`}>${c + 1} ${e.moduleOf ?? "of"} ${a.length}</span>

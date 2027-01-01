@@ -248,6 +248,7 @@ export function placeCategoryLabel(category: string | undefined, hass?: Hass): s
     rv_site: lang.placeRvSite, wild_camp: lang.placeWildCamp, parking: languageOf(hass) === "de" ? "Parkplatz" : "Parking",
     overnight: languageOf(hass) === "de" ? "Übernachten" : "Overnight",
     destination: languageOf(hass) === "de" ? "Reiseziel" : "Destination",
+    disposal_stop: languageOf(hass) === "de" ? "Entsorgungsstopp" : "Waste disposal stop",
     break_stop: languageOf(hass) === "de" ? "Pausenstopp" : "Break",
   };
   return (category && labels[category]) || lang.placeOther || category || "—";

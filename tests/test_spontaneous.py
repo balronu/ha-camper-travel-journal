@@ -149,3 +149,27 @@ def test_journal_status_is_independent_of_travel(tmp_path):
     with pytest.raises(ValueError, match="trip_not_completed"):
         db.set_journal_complete("v", trip, True, later)
     db.close()
+
+
+def test_disposal_stop_lookup_and_expense(tmp_path):
+    from custom_components.camper_travel_journal.api import _stop_details
+    from custom_components.camper_travel_journal.pdf_report import _place_label
+
+    db = SQLiteStore(tmp_path / "disposal.db")
+    db.open()
+    db.insert_vehicle("v", "Van", "device_tracker.v", NOW)
+    trip = db.create_trip("v", "Tour", NOW, NOW, status="active")
+    place = db.create_stop(Stop("", "v", "GPS-Stopp", NOW, latitude=49, longitude=7,
+                                trip_id=trip, source="auto_stop"), NOW)
+    data = _stop_details({"type": "sanitary_dump_station", "name": "Station"})
+    db.apply_lookup("v", place, db.lookup_target("v", place), *data)
+    db.create_expense(Expense("", trip, NOW, "water_waste", 200, "EUR", place_id=place), NOW)
+    db.close()
+    db.open()
+    stop, = db.list_stops("v", trip)
+    expense, = db.list_expenses(trip)
+    assert stop["place_type"] == stop["stop_type"] == "disposal_stop"
+    assert _place_label(stop["place_type"], "de") == "Entsorgungsstopp"
+    assert _place_label(stop["place_type"], "en") == "Waste disposal stop"
+    assert (expense["place_id"], expense["category"]) == (place, "water_waste")
+    db.close()

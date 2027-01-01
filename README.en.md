@@ -6,7 +6,9 @@
 
 <h1 align="center">Camper Travel Journal</h1>
 <p align="center">GPS drive management and camper travel journal for Home Assistant</p>
-<p align="center"><strong>Version v0.6.2</strong></p>
+<p align="center"><strong>Version v0.6.3</strong></p>
+
+Waste disposal stops are numbered by arrival in their own group. Adding an expense from a disposal stop selects Water & waste services.
 
 <p align="center">
   <a href="https://github.com/balronu/ha-camper-travel-journal/releases/latest"><img src="https://img.shields.io/github/v/release/balronu/ha-camper-travel-journal?label=Release" alt="Release"></a>
