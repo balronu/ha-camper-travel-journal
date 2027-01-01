@@ -13,7 +13,7 @@ import { notifyTravelChanged } from "./expense-events";
 
 const categories: DriveCategory[] = ["workshop", "maintenance", "supply", "other"];
 const filters: DriveFilter[] = ["all", "unassigned", "trip", "classified", ...categories];
-const reviewActions: StayReview[] = ["place", "overnight", "pause", "dismiss"];
+const reviewActions: StayReview[] = ["fuel_stop", "overnight", "destination", "break_stop", "place", "dismiss"];
 
 type Mode = "history" | "suggestions";
 type Editor = "trip" | "assign" | "operation";
@@ -255,6 +255,8 @@ class DriveManagement extends LitElement {
     const ids = [...this.selected.keys()];
     if (this.editor === "trip") {
       const details = Object.fromEntries(["title", "destination", "description", "start_date", "end_date"].map((name) => [name, field(name)]));
+      if (!details.title.trim()) details.title = this.hass.locale?.language?.startsWith("de")
+        ? "Reise ab " + details.start_date.split("-").reverse().join(".") : "Trip from " + details.start_date;
       let tripId = "";
       void this.write(async () => {
         const result = await createTripFromDrives(hass, vehicle, ids, details);
@@ -384,7 +386,7 @@ class DriveManagement extends LitElement {
       ${this.editor === "trip" ? html`
         <h4>${this.copy.newTrip}</h4>
         <p>${this.vehicleName()} · ${this.distance(this.selectedDistance())} · ${this.copy.stays} ${stayCount}</p>
-        <label>${this.copy.title}<input name="title" required maxlength="200"></label>
+        <label>${this.copy.title}<input name="title" placeholder=${dates[0]} maxlength="200"></label>
         <label>${this.copy.destination}<input name="destination" maxlength="200"></label>
         <div class="fields"><label>${this.copy.start}<input name="start_date" type="date" required .value=${dates[0] || ""}></label>
         <label>${this.copy.end}<input name="end_date" type="date" required .value=${dates.at(-1) || ""}></label></div>

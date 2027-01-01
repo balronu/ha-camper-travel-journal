@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<pre id="result">running</pre>
+<script type="module">
+import "/custom_components/camper_travel_journal/frontend/camper-travel-journal.js";
+const card = document.createElement("camper-travel-journal-manager-card");
+const snapshot = {
+  trips:[{id:"trip",title:"Reise",status:"active",started_at:"2027-01-01T10:00:00Z"}],
+  drives:[],expenses:[],stops:["Hafenstraße 1, Wedel","Stadtplatz 2, Hamburg"].map((address,i)=>({
+    id:"stop"+i, name:"Platz", place_type:"overnight", address, trip_id:"trip",
+    occurred_at:"2027-01-0"+(i+1)+"T10:00:00Z"
+  }))
+};
+const writes=[];
+card.setConfig({vehicle_id:"v",trip_id:"trip",journal_section:"places"});
+card.hass={locale:{language:"de"},connection:{async sendMessagePromise(msg){
+  if(msg.type.endsWith("/list")) return snapshot;
+  if(msg.type.endsWith("/list_vehicles")) return {vehicles:[]};
+  writes.push(msg);
+  return {};
+}}};
+document.body.append(card);
+const root=card.shadowRoot;
+async function wait(predicate){
+  for(let n=0;n<100;n++){ if(predicate())return; await new Promise(resolve=>setTimeout(resolve,20)); }
+  throw Error("Timeout");
+}
+await wait(()=>root.querySelectorAll(".place-row").length===2);
+const row=()=>root.querySelectorAll(".place-row")[1];
+const dialog=()=>root.querySelector("dialog[open]");
+const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+const save=async()=>{dialog().querySelector("button[type=submit]").click();await wait(()=>!dialog())};
+assert(!dialog() && !root.querySelector(".score"),"rating should be closed");
+row().querySelector("button").click();
+await wait(dialog);
+assert(dialog().querySelector("[name=expense-place]").value==="stop1","wrong place");
+assert(dialog().querySelector("small").textContent.includes("Hamburg"),"address missing");
+assert(dialog().scrollWidth<=dialog().clientWidth+2,"expense overflow");
+const amount=dialog().querySelector("input[type=number]");
+amount.value="21.45";amount.dispatchEvent(new Event("input"));
+await save();
+assert(writes.at(-1).place_id==="stop1" && writes.at(-1).category==="camping","wrong cost");
+row().querySelector("button:last-child").click();
+await wait(dialog);
+assert(dialog().scrollWidth<=dialog().clientWidth+2,"rating overflow");
+dialog().querySelector('[aria-label="4.5/5"]').click();
+await save();
+assert(writes.at(-1).overall===4.5,"half star");
+row().querySelector("button:last-child").click();
+await wait(dialog);
+const comment=dialog().querySelector("textarea");
+comment.value="Ruhig";comment.dispatchEvent(new Event("input"));
+await save();
+assert(writes.at(-1).overall===null && writes.at(-1).review_text==="Ruhig","text only");
+const kind=row().querySelector("select");
+kind.value="destination";kind.dispatchEvent(new Event("change"));
+await wait(()=>writes.at(-1).place_type==="destination");
+assert(writes.at(-1).stop_id==="stop1","wrong destination");
+document.querySelector("#result").textContent=JSON.stringify({success:true});
+</script>

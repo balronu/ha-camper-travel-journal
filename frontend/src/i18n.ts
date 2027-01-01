@@ -243,10 +243,12 @@ export function normalizeExpenseCategory(value: string | undefined | null): stri
 export function placeCategoryLabel(category: string | undefined, hass?: Hass): string {
   const lang = messages(hass);
   const labels: Record<string, string | undefined> = {
-    other: lang.placeOther, restaurant: lang.placeRestaurant, fuel_stop: lang.placeFuel,
+    other: lang.placeOther, restaurant: lang.placeRestaurant, fuel_stop: languageOf(hass) === "de" ? "Tanken" : "Refuel",
     attraction: lang.placeAttraction, ferry: lang.placeFerry, campsite: lang.placeCampsite,
     rv_site: lang.placeRvSite, wild_camp: lang.placeWildCamp, parking: languageOf(hass) === "de" ? "Parkplatz" : "Parking",
-    overnight: lang.overnights,
+    overnight: languageOf(hass) === "de" ? "Übernachten" : "Overnight",
+    destination: languageOf(hass) === "de" ? "Reiseziel" : "Destination",
+    break_stop: languageOf(hass) === "de" ? "Pausenstopp" : "Break",
   };
   return (category && labels[category]) || lang.placeOther || category || "—";
 }

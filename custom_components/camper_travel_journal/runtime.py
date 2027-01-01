@@ -39,10 +39,28 @@ class Runtime:
         values = {**entry.data, **entry.options}
         self.vehicle_id = entry.entry_id
         self.values = values
+        zone = hass.states.get("zone.home") if getattr(hass, "states", None) else None
+        home = None
+        if zone and values.get("automatic_home_trips", True):
+            home = (zone.attributes.get("latitude"), zone.attributes.get("longitude"),
+                    float(values.get("home_radius_m", 150)))
         self.collector = GPSCollector(
             worker, {self.vehicle_id: values}, time_zone=getattr(getattr(hass, "config", None), "time_zone", "UTC") or "UTC",
-            on_drive_changed=self._publish_drive_change,
+            on_drive_changed=self._publish_drive_change, home=home,
+            automatic_stops=values.get("automatic_stops", True), on_stop=self._lookup_stop,
+            language=str(getattr(getattr(hass, "config", None), "language", "de"))[:2],
         )
+
+    def _lookup_stop(self, stop_id):
+        if not self.values.get("stop_lookup"):
+            return
+
+        async def lookup():
+            from .api import _enrich_stop
+            await _enrich_stop(self.hass, {"vehicle_id": self.vehicle_id}, stop_id)
+            self._publish_drive_change(self.vehicle_id)
+
+        self.hass.async_create_task(lookup())
 
     def _publish_drive_change(self, vehicle_id: str) -> None:
         self.hass.bus.async_fire(EVENT_DRIVES_CHANGED, {"vehicle_id": vehicle_id})
