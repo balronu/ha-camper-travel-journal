@@ -6,7 +6,7 @@
 
 <h1 align="center">Camper Travel Journal</h1>
 <p align="center">GPS-Fahrtenverwaltung und Wohnmobil-Reisetagebuch für Home Assistant</p>
-<p align="center"><strong>Version v0.5.1</strong></p>
+<p align="center"><strong>Version v0.6.0</strong></p>
 
 <p align="center">
   <a href="https://github.com/balronu/ha-camper-travel-journal/releases/latest"><img src="https://img.shields.io/github/v/release/balronu/ha-camper-travel-journal?label=Release" alt="Release"></a>
@@ -29,12 +29,37 @@ Die Integration ist weiterhin ein aktives Projekt; Praxisvalidierung auf
 verschiedenen mobilen Browsern und in unterschiedlichen Home-Assistant-
 Installationen bleibt wichtig.
 
+## Spontan reisen
+
+Bei aktiver GPS-Aufzeichnung und verfügbarer `zone.home` startet die Reise beim
+Verlassen des eingestellten Heimradius. Der erste gültige GPS-Punkt zurück im
+Radius beendet eine eindeutige aktive Reise sofort, auch bei einer Durchfahrt.
+Ohne Planung entsteht beispielsweise „Reise ab 01.01.2027“. Eine einzelne
+für diesen Tag geplante Reise mit Heimstart wird übernommen. Pausierte Reisen
+und mehrdeutige Zuordnungen bleiben zur manuellen Bearbeitung erhalten.
+Abweichende Start- und Endorte lassen sich im Reiseformular eintragen.
+Diese Grenzen bedienst du manuell. Leere Ortsfelder bedeuten Zuhause.
+
+Nach der eingestellten Standzeit speichert das Journal einen erkannten
+Reisestopp. Beim Weiterfahren wird ein Pausenstopp ab sechs Stunden über
+einen lokalen Datumswechsel als Übernachtung eingestuft. Eigene Zuordnungen
+bleiben bestehen. Für mehrere Reiseziele wähle bei jedem passenden Stopp
+„Reiseziel“. Die Auswahl speichert sofort. „+ Kosten“ am Stopp übernimmt
+Platz, Datum und Kategorie. Bei der allgemeinen Kosteneingabe wird nur ein
+eindeutiger Treffer nach Datum und passender Kategorie vorausgewählt.
+Bewertungen öffnen sich auf Wunsch, mit halben Sternen und optionalem Text.
+
+Die Optionen „Reisen zu Hause starten und beenden“ und „Erkannte Reisestopps
+automatisch speichern“ sind getrennt abschaltbar. Der Import älterer GPX-Dateien
+und bereits gespeicherte Reisen werden nicht automatisch neu aufgeteilt.
+Vor der Migration auf Datenbankschema 17 eine Sicherung anlegen.
+
 ## Funktionen
 
 - Automatische GPS-Fahrten- und Aufenthaltserkennung über einen konfigurierten
   `device_tracker`, standardmäßig deaktiviert.
 - Pending-GPS-Stoppvorschläge aus bestätigter `stationary_timeout`-Evidenz;
-  Vorschläge werden erst nach Nutzerbestätigung als Stopp gespeichert.
+  außerhalb zugeordneter Reisen und bei ausgeschalteter Stoppspeicherung bleiben Vorschläge offen.
 - Konservative Erkennung von Fahrten mit Mindestbewegung, Duplikatfilter,
   Sprungschutz und Schutz vor künstlichen Luftlinien über GPS-Lücken.
 - Mehrere Fahrzeuge über getrennte Home-Assistant-Config-Entries.
@@ -320,6 +345,15 @@ Reverse Geocoding ist standardmäßig deaktiviert. Bei ausdrücklicher Aktivieru
 werden nur relevante Fahrtendpunkte an Nominatim übertragen. Timeout, Cache und
 der Offline-Koordinatenfallback bleiben aktiv. Details stehen in der
 [Lovelace- und Datenschutzdokumentation](docs/lovelace.md).
+
+Die separate Option „Stoppdetails automatisch suchen“ ist zunächst aus.
+Bei Aktivierung sendet die Integration die auf vier Nachkommastellen gerundeten
+Stoppkoordinaten außerhalb des Heimradius an Nominatim. Je nach Datenlage
+liefert OpenStreetMap Adresse, Name, Betreiber, Öffnungszeiten und Website.
+Der nächstgelegene Karteneintrag kann abweichen. Ein Treffer kann automatisch
+erfasste Stopps als Tankstelle, Übernachtung oder Reiseziel einordnen.
+Manuelle Adressen werden beibehalten. Ohne Netz bleibt der Stopp gespeichert.
+Kartendaten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright).
 
 ## PDF-Reisebericht
 

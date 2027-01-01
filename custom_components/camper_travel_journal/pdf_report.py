@@ -143,14 +143,14 @@ def _markup(value: Any) -> str:
 
 def _place_details(stop: dict[str, Any], style: ParagraphStyle, language: str) -> Paragraph:
     """Render place details with a compact, safe website link label."""
-    lines = [_text(stop.get("address")), _text(stop.get("description"))]
+    lines = [_text(stop.get("address")), _text(stop.get("description")), _text(stop.get("review_text"))]
     website = _text(stop.get("website_url"))
     if website:
         parsed = urlsplit(website)
         if parsed.scheme.lower() in {"http", "https"} and parsed.netloc and not any(char.isspace() for char in website):
             href = escape(website, {"\"": "&quot;", "'": "&apos;"})
             lines.append(f'<link href="{href}">{"Webseite öffnen" if language == "de" else "Open website"}</link>')
-    content = "<br/>".join(escape(line) for line in lines[:2] if line)
+    content = "<br/>".join(escape(line) for line in lines[:3] if line)
     if website and lines and lines[-1].startswith("<link "):
         content = f"{content}<br/>{lines[-1]}" if content else lines[-1]
     return Paragraph(content or "–", style)
@@ -169,6 +169,10 @@ def _service_labels(services: Any, language: str) -> str:
 
 def _place_label(category: Any, language: str) -> str:
     value = _text(category)
+    if value == "destination":
+        return "Reiseziel" if language == "de" else "Destination"
+    if value == "break_stop":
+        return "Pausenstopp" if language == "de" else "Break"
     return PLACE_LABELS[language].get(value, value or "–")
 
 

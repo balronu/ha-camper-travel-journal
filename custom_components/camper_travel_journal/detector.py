@@ -16,6 +16,7 @@ class DetectorConfig:
     stop_after: timedelta = DEFAULT_STOP_AFTER
     max_gap: timedelta = DEFAULT_MAX_GPS_GAP
     max_speed_kmh: float = DEFAULT_MAX_PLAUSIBLE_SPEED_KMH
+    include_origin: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +37,7 @@ class DriveDetector:
         self.config = config or DetectorConfig()
         self.state = DriveState.STOPPED
         self.previous: GPSPoint | None = None
+        self.origin: GPSPoint | None = None
         self.drive_started: GPSPoint | None = None
         self.last_moving: GPSPoint | None = None
         self.distance_m = 0.0
@@ -66,6 +68,8 @@ class DriveDetector:
             if moved:
                 if self.state in (DriveState.STOPPED, DriveState.GPS_GAP):
                     self.start_count += 1
+                    self.origin = self.previous if self.config.include_origin else None
+                    self.distance_m = (result.distance_m or 0.0) if self.origin else 0.0
                     self.state = DriveState.START_CANDIDATE
                     if self.start_count >= self.config.start_samples:
                         self.state = DriveState.DRIVING
@@ -77,7 +81,7 @@ class DriveDetector:
                     self.start_count += 1
                     if self.start_count >= self.config.start_samples:
                         self.state = DriveState.DRIVING
-                        self.drive_started = self.previous or point
+                        self.drive_started = self.origin or self.previous or point
                         self.last_moving = point
                         self.distance_m += result.distance_m or 0.0
                         events.append(DetectionEvent("drive_started", point.recorded_at))
@@ -93,6 +97,14 @@ class DriveDetector:
         self.previous = point
         return events
 
+    def arrive_home(self, point):
+        """End a moving drive at the first valid home sample, without waiting."""
+        if self.drive_started:
+            return self._finish(point, "home_arrival")
+        self.start_count = 0
+        self.state = DriveState.STOPPED
+        return None
+
     def _finish(self, point: GPSPoint, reason: str, *, stationary_since: GPSPoint | None = None) -> DetectionEvent:
         started = self.drive_started or point
         # The timeout sample confirms that the vehicle stayed stationary; it
@@ -100,7 +112,9 @@ class DriveDetector:
         # event, but persist the last trustworthy movement sample as the
         # drive's actual end.
         ended = self.last_moving if reason == "stationary_timeout" and self.last_moving is not None else point
-        drive = Drive(str(uuid4()), self.vehicle_id, started.recorded_at, ended.recorded_at, self.distance_m, reason)
+        drive = Drive(str(uuid4()), self.vehicle_id, started.recorded_at, ended.recorded_at, self.distance_m, reason,
+                      start_latitude=started.latitude, start_longitude=started.longitude,
+                      end_latitude=ended.latitude, end_longitude=ended.longitude)
         self.state = DriveState.STOPPED
         self.drive_started = None
         self.last_moving = None

@@ -32,7 +32,7 @@ const manager = document.createElement("camper-travel-journal-manager-card");
 manager.setConfig({ vehicle_id:"camper" }); manager.hass = hass; host.append(manager);
 const wait = async (predicate) => { for (let i=0; i<300; i++) { if (predicate()) return; await new Promise((resolve) => setTimeout(resolve, 20)); } throw new Error("write-refresh harness timeout"); };
 const dialog = () => manager.shadowRoot.querySelector("dialog.editor-dialog");
-const fillTitle = (title) => { const input = dialog().querySelector('input[required]'); input.value = title; input.dispatchEvent(new Event("input", { bubbles:true })); return input; };
+const fillTitle = (title) => { const input = dialog().querySelector('input[name=trip-title]'); input.value = title; input.dispatchEvent(new Event("input", { bubbles:true })); return input; };
 const submit = () => dialog().querySelector('button[type="submit"]').click();
 await wait(() => manager.shadowRoot?.querySelector(".manager-shell"));
 

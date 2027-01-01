@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from zoneinfo import ZoneInfo
 from datetime import date, datetime, timezone
 import base64
 import asyncio
@@ -103,35 +104,79 @@ def _address_label(address: object, language: str) -> str | None:
     return None
 
 
-async def _reverse_geocode(hass: HomeAssistant, runtime, latitude: float, longitude: float) -> str | None:
+async def _enrich_stop(hass, msg, stop_id):
+    """Optional best-effort lookup. A saved stop must survive network errors."""
+    if not stop_id:
+        return
+    try:
+        runtime = _runtime(hass, msg["vehicle_id"])
+        if not runtime.values.get("stop_lookup"):
+            return
+        vehicle = msg["vehicle_id"]
+        point = await _call(hass, msg, "lookup_target", vehicle, stop_id)
+        if not point or not _valid_coordinate_pair(*point):
+            return
+        zone = hass.states.get("zone.home")
+        if zone:
+            home = (zone.attributes.get("latitude"), zone.attributes.get("longitude"))
+            if _valid_coordinate_pair(*home) and _distance_m(*point, *home) <= float(runtime.values.get(CONF_HOME_RADIUS, DEFAULT_HOME_RADIUS_M)):
+                return
+        result = await _reverse_geocode(hass, runtime, *point, details=True)
+        if result:
+            await _call(hass, msg, "apply_lookup", vehicle, stop_id, point, *result)
+    except Exception:
+        return
+
+
+def _stop_details(data):
+    tags = data.get("extratags") or {}
+    parts = [data.get("name"), tags.get("operator"), tags.get("opening_hours"),
+             tags.get("website") or tags.get("contact:website")]
+    info = " · ".join(dict.fromkeys(x.strip()[:250] for x in parts if isinstance(x, str) and x.strip()))
+    kind = {"fuel": "fuel_stop", "camp_site": "overnight", "caravan_site": "overnight",
+            "attraction": "destination", "museum": "destination", "theme_park": "destination"}.get(data.get("type"))
+    return str(data.get("display_name") or "")[:500], info, str(data.get("name") or "")[:150], kind
+
+
+async def _reverse_geocode(hass, runtime, latitude, longitude, *, details=False):
+    shared = hass.data.setdefault("camper_travel_journal_geocoder", {})
+    async with shared.setdefault("lock", asyncio.Lock()):
+        return await _lookup(hass, runtime, latitude, longitude, shared, details)
+
+
+async def _lookup(hass: HomeAssistant, runtime, latitude: float, longitude: float, shared, details):
     """Optionally resolve one rounded endpoint; disabled by default and never required."""
-    if not runtime.values.get(CONF_REVERSE_GEOCODING_ENABLED, False):
+    if not runtime.values.get("stop_lookup" if details else CONF_REVERSE_GEOCODING_ENABLED, False):
         return None
     language = _language(hass)
-    key = (language, round(latitude, 3), round(longitude, 3))
+    precision = 4 if details else 3
+    key = (language, details, round(latitude, precision), round(longitude, precision))
     cache = getattr(runtime, "location_cache", None)
     if cache is None:
         cache = runtime.location_cache = {}
     if key in cache:
         return cache[key]
-    last_request = getattr(runtime, "location_last_request", 0.0)
+    last_request = shared.get("last", 0.0)
     wait = 1.0 - (time.monotonic() - last_request)
     if wait > 0:
         await asyncio.sleep(wait)
-    runtime.location_last_request = time.monotonic()
+    shared["last"] = time.monotonic()
     try:
         from homeassistant.helpers.aiohttp_client import async_get_clientsession
         session = async_get_clientsession(hass)
         async with session.get(
             _NOMINATIM_URL,
-            params={"lat": f"{round(latitude, 3):.3f}", "lon": f"{round(longitude, 3):.3f}", "format": "jsonv2", "zoom": "10", "addressdetails": "1"},
-            headers={"User-Agent": "Camper Travel Journal/0.5.1"},
+            params={"lat": f"{latitude:.{precision}f}", "lon": f"{longitude:.{precision}f}",
+                    "format": "jsonv2", "zoom": "18" if details else "10", "addressdetails": "1",
+                    **({"extratags": "1", "accept-language": language} if details else {})},
+            headers={"User-Agent": "Camper Travel Journal/0.6.0"},
             timeout=5,
         ) as response:
             if response.status != 200:
                 cache[key] = None
                 return None
-            label = _address_label(await response.json(), language)
+            data = await response.json()
+            label = _stop_details(data) if details else _address_label(data, language)
     except Exception:
         label = None
     cache[key] = label
@@ -516,7 +561,7 @@ if websocket_api is not None:
 
     @websocket_api.websocket_command({
         **_base("camper_travel_journal/review_trip_stay"), vol.Required("trip_id"): str,
-        vol.Required("suggestion_id"): str, vol.Required("action"): vol.In(("place", "overnight", "pause", "dismiss")),
+        vol.Required("suggestion_id"): str, vol.Required("action"): vol.In(("place", "overnight", "pause", "dismiss", "destination", "fuel_stop", "break_stop")),
         vol.Optional("name", default=""): str,
     })
     @websocket_api.async_response
@@ -524,6 +569,7 @@ if websocket_api is not None:
         try:
             stop_id = await _call(hass, msg, "review_trip_stay", msg["vehicle_id"], msg["trip_id"], msg["suggestion_id"],
                                   msg["action"], _now(), time_zone=_time_zone(hass), name=msg.get("name", ""))
+            await _enrich_stop(hass, msg, stop_id)
             connection.send_result(msg["id"], {"stop_id": stop_id})
         except Exception as err:
             _send_error(connection, msg, err)
@@ -555,7 +601,7 @@ if websocket_api is not None:
         except Exception as err:
             _send_error(connection, msg, err)
 
-    @websocket_api.websocket_command({**_base("camper_travel_journal/create_trip"), vol.Required("title"): str, vol.Optional("description", default=""): str, vol.Optional("destination", default=""): str, vol.Optional("started_at"): str, vol.Optional("start_date"): str, vol.Optional("end_date"): str})
+    @websocket_api.websocket_command({**_base("camper_travel_journal/create_trip"), vol.Optional("title", default=""): str, vol.Optional("description", default=""): str, vol.Optional("destination", default=""): str, vol.Optional("route_start"): str, vol.Optional("route_end"): str, vol.Optional("started_at"): str, vol.Optional("start_date"): str, vol.Optional("end_date"): str})
     @websocket_api.async_response
     async def ws_create_trip(hass, connection, msg):
         try:
@@ -563,16 +609,17 @@ if websocket_api is not None:
             start_date = _date(msg.get("start_date"))
             end_date = _date(msg.get("end_date"))
             _date_range(start_date, end_date)
-            if not msg["title"].strip(): raise ValueError("title_required")
-            result = await _call(hass, msg, "create_trip", msg["vehicle_id"], msg["title"], started, _now(), description=msg.get("description", ""), destination=msg.get("destination", ""), start_date=start_date, end_date=end_date)
+            day = date.fromisoformat(start_date) if start_date else started.astimezone(ZoneInfo(_time_zone(hass))).date()
+            title = msg.get("title", "").strip() or day.strftime("Reise ab %d.%m.%Y" if _language(hass) == "de" else "Trip from %Y-%m-%d")
+            result = await _call(hass, msg, "create_trip", msg["vehicle_id"], title, started, _now(), description=msg.get("description", ""), destination=msg.get("destination", ""), start_date=start_date, end_date=end_date, route_start=msg.get("route_start",""), route_end=msg.get("route_end",""))
             connection.send_result(msg["id"], {"trip_id": result})
         except Exception as err: _send_error(connection, msg, err)
 
-    @websocket_api.websocket_command({**_base("camper_travel_journal/update_trip"), vol.Required("trip_id"): str, vol.Optional("title"): str, vol.Optional("description"): str, vol.Optional("destination"): str, vol.Optional("started_at"): str, vol.Optional("start_date"): str, vol.Optional("end_date"): str})
+    @websocket_api.websocket_command({**_base("camper_travel_journal/update_trip"), vol.Required("trip_id"): str, vol.Optional("title"): str, vol.Optional("description"): str, vol.Optional("destination"): str, vol.Optional("route_start"): str, vol.Optional("route_end"): str, vol.Optional("started_at"): str, vol.Optional("start_date"): str, vol.Optional("end_date"): str})
     @websocket_api.async_response
     async def ws_update_trip(hass, connection, msg):
         try:
-            fields = {key: msg[key] for key in ("title", "description", "destination") if key in msg}
+            fields = {key: msg[key] for key in ("title", "description", "destination", "route_start", "route_end") if key in msg}
             if "title" in fields and not fields["title"].strip(): raise ValueError("title_required")
             if "started_at" in msg: fields["started_at"] = _timestamp(msg["started_at"])
             if "start_date" in msg: fields["start_date"] = _date(msg["start_date"])
@@ -667,6 +714,7 @@ if websocket_api is not None:
             category = msg.get("place_type") or msg["category"]
             stop = Stop(id="", vehicle_id=msg["vehicle_id"], trip_id=msg.get("trip_id"), drive_id=msg.get("drive_id"), name=msg["name"] or "Zwischenstopp", occurred_at=occurred, arrived_at=arrived, departed_at=departed, latitude=msg.get("latitude"), longitude=msg.get("longitude"), description=msg.get("description", ""), stop_type=category, place_type=category, address=msg.get("address", ""), automatic=False, source="manual", confirmed=True)
             result = await _call(hass, msg, "create_stop", stop, _now())
+            await _enrich_stop(hass, msg, result)
             connection.send_result(msg["id"], {"stop_id": result})
         except Exception as err: _send_error(connection, msg, err)
 
@@ -681,6 +729,7 @@ if websocket_api is not None:
             if "category" in fields: fields["stop_type"] = fields.pop("category")
             if "place_type" in fields: fields["stop_type"] = fields["place_type"]
             await _call(hass, msg, "update_stop", msg["stop_id"], _now(), **fields)
+            await _enrich_stop(hass, msg, msg["stop_id"])
             connection.send_result(msg["id"], {"success": True})
         except Exception as err: _send_error(connection, msg, err)
 
@@ -707,6 +756,7 @@ if websocket_api is not None:
             if not msg["name"].strip():
                 raise ValueError("place_name_required")
             stop_id = await _call(hass, msg, "create_stop_from_interruption", msg["trip_id"], msg["interruption_id"], _now(), name=msg["name"], place_type=msg.get("place_type", "other"), overnight=msg.get("overnight", False), address=msg.get("address", ""), description=msg.get("description", ""), website_url=msg.get("website_url"))
+            await _enrich_stop(hass, msg, stop_id)
             connection.send_result(msg["id"], {"stop_id": stop_id})
         except Exception as err: _send_error(connection, msg, err)
 
@@ -775,7 +825,7 @@ if websocket_api is not None:
             connection.send_result(msg["id"], {"success": True})
         except Exception as err: _send_error(connection, msg, err)
 
-    @websocket_api.websocket_command({**_base("camper_travel_journal/create_expense"), vol.Required("trip_id"): str, vol.Optional("occurred_at"): str, vol.Optional("occurred_on"): str, vol.Optional("occurred_time"): str, vol.Required("category"): str, vol.Optional("amount_minor"): vol.Coerce(int), vol.Optional("currency", default="EUR"): str, vol.Optional("note"): vol.Any(str, None), vol.Optional("odometer_km"): vol.Coerce(float), vol.Optional("place_id"): str, vol.Optional("stay_id"): str, vol.Optional("fuel_liters"): vol.Any(vol.Coerce(float), None), vol.Optional("fuel_price_per_liter"): vol.Any(vol.Coerce(float), None), vol.Optional("services", default=[]): [str]})
+    @websocket_api.websocket_command({**_base("camper_travel_journal/create_expense"), vol.Required("trip_id"): str, vol.Optional("occurred_at"): str, vol.Optional("occurred_on"): str, vol.Optional("occurred_time"): str, vol.Required("category"): str, vol.Optional("amount_minor"): vol.Coerce(int), vol.Optional("currency", default="EUR"): str, vol.Optional("note"): vol.Any(str, None), vol.Optional("odometer_km"): vol.Coerce(float), vol.Optional("place_id"): vol.Any(str, None), vol.Optional("stay_id"): str, vol.Optional("fuel_liters"): vol.Any(vol.Coerce(float), None), vol.Optional("fuel_price_per_liter"): vol.Any(vol.Coerce(float), None), vol.Optional("services", default=[]): [str]})
     @websocket_api.async_response
     async def ws_create_expense(hass, connection, msg):
         try:
@@ -794,7 +844,7 @@ if websocket_api is not None:
             connection.send_result(msg["id"], {"expense_id": result})
         except Exception as err: _send_error(connection, msg, err)
 
-    @websocket_api.websocket_command({**_base("camper_travel_journal/update_expense"), vol.Required("expense_id"): str, vol.Optional("occurred_at"): str, vol.Optional("occurred_on"): vol.Any(str, None), vol.Optional("occurred_time"): vol.Any(str, None), vol.Optional("category"): str, vol.Optional("amount_minor"): vol.Coerce(int), vol.Optional("currency"): str, vol.Optional("note"): vol.Any(str, None), vol.Optional("odometer_km"): vol.Coerce(float), vol.Optional("place_id"): str, vol.Optional("stay_id"): str, vol.Optional("fuel_liters"): vol.Any(vol.Coerce(float), None), vol.Optional("fuel_price_per_liter"): vol.Any(vol.Coerce(float), None), vol.Optional("services"): [str]})
+    @websocket_api.websocket_command({**_base("camper_travel_journal/update_expense"), vol.Required("expense_id"): str, vol.Optional("occurred_at"): str, vol.Optional("occurred_on"): vol.Any(str, None), vol.Optional("occurred_time"): vol.Any(str, None), vol.Optional("category"): str, vol.Optional("amount_minor"): vol.Coerce(int), vol.Optional("currency"): str, vol.Optional("note"): vol.Any(str, None), vol.Optional("odometer_km"): vol.Coerce(float), vol.Optional("place_id"): vol.Any(str, None), vol.Optional("stay_id"): str, vol.Optional("fuel_liters"): vol.Any(vol.Coerce(float), None), vol.Optional("fuel_price_per_liter"): vol.Any(vol.Coerce(float), None), vol.Optional("services"): [str]})
     @websocket_api.async_response
     async def ws_update_expense(hass, connection, msg):
         try:
@@ -827,7 +877,7 @@ if websocket_api is not None:
             connection.send_result(msg["id"], {"success": True})
         except Exception as err: _send_error(connection, msg, err)
 
-    @websocket_api.websocket_command({**_base("camper_travel_journal/update_rating"), vol.Required("place_id"): str, vol.Required("overall"): vol.Coerce(int), vol.Optional("large_rv_access"): vol.Coerce(int), vol.Optional("space_maneuvering"): vol.Coerce(int), vol.Optional("facilities"): vol.Coerce(int), vol.Optional("surroundings"): vol.Coerce(int), vol.Optional("review_text", default=""): str, vol.Optional("rated_at"): str})
+    @websocket_api.websocket_command({**_base("camper_travel_journal/update_rating"), vol.Required("place_id"): str, vol.Optional("overall"): vol.Any(None, vol.Coerce(float)), vol.Optional("large_rv_access"): vol.Coerce(int), vol.Optional("space_maneuvering"): vol.Coerce(int), vol.Optional("facilities"): vol.Coerce(int), vol.Optional("surroundings"): vol.Coerce(int), vol.Optional("review_text", default=""): str, vol.Optional("rated_at"): str})
     @websocket_api.async_response
     async def ws_update_rating(hass, connection, msg):
         try:
@@ -864,6 +914,7 @@ if websocket_api is not None:
     async def ws_accept_stop_suggestion(hass, connection, msg):
         try:
             stop_id = await _call(hass, msg, "accept_stop_suggestion", msg["suggestion_id"], _now(), name=msg.get("name", "GPS-Stopp"), place_type=msg.get("place_type", "other"), trip_id=msg.get("trip_id"), vehicle_id=msg["vehicle_id"])
+            await _enrich_stop(hass, msg, stop_id)
             connection.send_result(msg["id"], {"stop_id": stop_id})
         except Exception as err: _send_error(connection, msg, err)
 

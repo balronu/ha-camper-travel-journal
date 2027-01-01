@@ -51,6 +51,9 @@ def defaults(source: dict[str, Any] | None = None) -> dict[str, Any]:
         CONF_MAX_SPEED: float(source.get(CONF_MAX_SPEED, DEFAULT_MAX_SPEED_KMH)),
         CONF_MAP_PROVIDER: source.get(CONF_MAP_PROVIDER, MAP_PROVIDER_NONE),
         CONF_HOME_RADIUS: float(source.get(CONF_HOME_RADIUS, DEFAULT_HOME_RADIUS_M)),
+        "automatic_home_trips": bool(source.get("automatic_home_trips", True)),
+        "automatic_stops": bool(source.get("automatic_stops", True)),
+        "stop_lookup": bool(source.get("stop_lookup", False)),
         CONF_REVERSE_GEOCODING_ENABLED: bool(source.get(CONF_REVERSE_GEOCODING_ENABLED, False)),
     }
 
@@ -122,6 +125,9 @@ def _schema(value: dict[str, Any] | None = None) -> dict[str, Any]:
         vol.Required(CONF_HOME_RADIUS, default=current[CONF_HOME_RADIUS]): selector.NumberSelector(
             selector.NumberSelectorConfig(min=MIN_HOME_RADIUS_M, max=MAX_HOME_RADIUS_M, step=25, mode=selector.NumberSelectorMode.BOX)
         ),
+        vol.Required("automatic_home_trips", default=current["automatic_home_trips"]): bool,
+        vol.Required("automatic_stops", default=current["automatic_stops"]): bool,
+        vol.Required("stop_lookup", default=current["stop_lookup"]): bool,
         vol.Required(CONF_REVERSE_GEOCODING_ENABLED, default=current[CONF_REVERSE_GEOCODING_ENABLED]): bool,
     }
 

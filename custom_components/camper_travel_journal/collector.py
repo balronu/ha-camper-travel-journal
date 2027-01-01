@@ -39,7 +39,7 @@ class GPSCollector:
     """Process state events; storage is injected and awaited, never blocking HA."""
 
     def __init__(self, storage, vehicles: dict[str, dict[str, Any]], dry_run: bool = False, *,
-                 time_zone: str = "UTC", on_drive_changed: Callable[[str], None] | None = None) -> None:
+                 time_zone: str = "UTC", on_drive_changed: Callable[[str], None] | None = None, home=None, language="de", on_stop=None, automatic_stops=False) -> None:
         self.storage = storage
         self.vehicles = vehicles
         self.dry_run = dry_run
@@ -47,6 +47,7 @@ class GPSCollector:
         self._last_stored: dict[str, GPSPoint] = {}
         self._detectors = {
             vehicle_id: DriveDetector(vehicle_id, DetectorConfig(
+                include_origin=bool(home),
                 min_movement_m=float(config.get("min_movement", 25)),
                 stop_after=timedelta(minutes=int(config.get("stop_after", DEFAULT_STOP_AFTER_MINUTES))),
                 max_gap=timedelta(minutes=int(config.get("max_gap", DEFAULT_MAX_GAP_MINUTES))),
@@ -56,6 +57,15 @@ class GPSCollector:
         self.started_at = datetime.now(timezone.utc)
         self.time_zone = time_zone
         self.on_drive_changed = on_drive_changed
+        self.home = home
+        self.on_stop = on_stop
+        self.automatic_stops = automatic_stops
+        self.language = language
+
+    def _at_home(self, lat, lon):
+        from .storage import SQLiteStore, _valid_coordinates
+        return bool(self.home and _valid_coordinates(*self.home[:2]) and _valid_coordinates(lat, lon)
+                    and SQLiteStore._distance_m(lat, lon, *self.home[:2]) <= self.home[2])
 
     def restore_points(self, vehicle_id: str, rows: list[tuple]) -> None:
         """Replay a bounded persisted tail without emitting new writes."""
@@ -96,11 +106,29 @@ class GPSCollector:
                 if not self.dry_run:
                     await self.storage.async_insert_point(point)
                 self._last_stored[vehicle_id] = point
-            for event in self._detectors[vehicle_id].ingest(point):
+            detector = self._detectors[vehicle_id]
+            previous = detector.previous
+            events = detector.ingest(point)
+            home = self._at_home(point.latitude, point.longitude)
+            was_home = previous and self._at_home(previous.latitude, previous.longitude)
+            returning = previous and home and not was_home
+            if returning:
+                finish = detector.arrive_home(point)
+                if finish:
+                    events.append(finish)
+            if not self.dry_run and was_home and not home:
+                departure = point if point.recorded_at - previous.recorded_at > detector.config.max_gap else previous
+                trip_id = await self.storage.async_call("depart_home", vehicle_id, departure.recorded_at,
+                                                        self.time_zone, self.language)
+                if trip_id and self.on_drive_changed:
+                    self.on_drive_changed(vehicle_id)
+            for event in events:
                 if event.kind == "gps_gap": self.stats.gps_gaps += 1
                 elif event.kind == "drive_started":
                     self.stats.drives += 1
                     if not self.dry_run:
+                        if self.automatic_stops:
+                            await self.storage.async_call("classify_stays", vehicle_id, event.at, self.time_zone)
                         await self.storage.async_close_open_stops(vehicle_id, event.at, event.at)
                 elif event.kind == "drive_finished":
                     self.stats.stops += 1
@@ -127,9 +155,10 @@ class GPSCollector:
                             )
                             if is_new:
                                 await self.storage.async_call(
-                                    "auto_assign_drive", vehicle_id, drive_id, event.drive.ended_at, time_zone=self.time_zone
+                                    "auto_assign_drive", vehicle_id, drive_id, event.drive.ended_at, time_zone=self.time_zone,
+                                    **({"home_mode": True} if self.home else {})
                                 )
-                            if event.drive.end_reason == "stationary_timeout" and event.stationary_since and event.stationary_until:
+                            if not home and event.drive.end_reason == "stationary_timeout" and event.stationary_since and event.stationary_until:
                                 suggestion = await self.storage.async_call(
                                     "create_stationary_stop_suggestion",
                                     vehicle_id,
@@ -142,8 +171,17 @@ class GPSCollector:
                                 )
                                 if suggestion is not None:
                                     self.stats.stop_suggestions_generated += 1
+                                    if self.automatic_stops and suggestion.get("trip_id"):
+                                        stop_id = await self.storage.async_call(
+                                            "save_detected_stop", suggestion["id"], vehicle_id)
+                                        if stop_id and self.on_stop:
+                                            self.on_stop(stop_id)
                             if self.on_drive_changed is not None:
                                 self.on_drive_changed(vehicle_id)
+            if not self.dry_run and returning:
+                await self.storage.async_call("arrive_home", vehicle_id, point.recorded_at, self.time_zone)
+                if self.on_drive_changed:
+                    self.on_drive_changed(vehicle_id)
         except (KeyError, TypeError, ValueError, OverflowError, sqlite3.Error, OSError, RuntimeError):
             self.stats.errors += 1
             self.stats.reasons["processing_error"] += 1

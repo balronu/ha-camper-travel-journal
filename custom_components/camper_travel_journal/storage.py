@@ -28,7 +28,7 @@ from .tankbook import FILL_LEVELS, FUEL_TYPES, calculate_consumption, normalize_
 from .travel import validate_amount, validate_expense_category, validate_expense_currency, validate_expense_note, validate_expense_services
 from .validation import is_coordinate_label
 
-SCHEMA_VERSION = 16
+SCHEMA_VERSION = 17
 V10_GPX_BACKFILL_MARKER = "v10_gpx_backfill"
 
 
@@ -228,6 +228,8 @@ class SQLiteStore:
                     self._migrate_v15()
                 if previous < 16:
                     self._migrate_v16()
+                if previous < 17 <= SCHEMA_VERSION:
+                    self._migrate_v17()
                 if self.connection.execute(
                     "SELECT 1 FROM schema_meta WHERE key=?", (V10_GPX_BACKFILL_MARKER,)
                 ).fetchone() is None:
@@ -240,6 +242,29 @@ class SQLiteStore:
         except Exception:
             self.close()
             raise
+
+    def _migrate_v17(self):
+        db = self.connection
+        for field in ("route_start", "route_end"):
+            if field not in {row[1] for row in db.execute("PRAGMA table_info(trips)")}:
+                db.execute(f"ALTER TABLE trips ADD COLUMN {field} TEXT NOT NULL DEFAULT ''")
+        if "local_info" not in {row[1] for row in db.execute("PRAGMA table_info(stops)")}:
+            db.execute("ALTER TABLE stops ADD COLUMN local_info TEXT NOT NULL DEFAULT ''")
+        db.execute("ALTER TABLE place_ratings RENAME TO old_ratings")
+        db.execute("""
+            CREATE TABLE place_ratings (
+              place_id TEXT PRIMARY KEY REFERENCES stops(id) ON DELETE CASCADE,
+              overall REAL CHECK(overall BETWEEN 0.5 AND 5 AND overall*2=CAST(overall*2 AS INTEGER)),
+              large_rv_access INTEGER CHECK(large_rv_access BETWEEN 1 AND 5),
+              space_maneuvering INTEGER CHECK(space_maneuvering BETWEEN 1 AND 5),
+              facilities INTEGER CHECK(facilities BETWEEN 1 AND 5),
+              surroundings INTEGER CHECK(surroundings BETWEEN 1 AND 5),
+              review_text TEXT NOT NULL DEFAULT '', rated_at TEXT,
+              created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+            )
+        """)
+        db.execute("INSERT INTO place_ratings SELECT * FROM old_ratings")
+        db.execute("DROP TABLE old_ratings")
 
     def _migrate_v3(self) -> None:
         """Add Phase 2 fields without touching recorder or existing GPS rows."""
@@ -977,16 +1002,19 @@ class SQLiteStore:
         ).fetchall()
         return [row[0] for row in rows]
 
-    def create_trip(self, vehicle_id: str, title: str, started_at: datetime | None, now: datetime, *, description: str = "", destination: str = "", status: str = "planned", start_date: str | None = None, end_date: str | None = None) -> str:
+    def create_trip(self, vehicle_id: str, title: str, started_at: datetime | None, now: datetime, *, description: str = "", destination: str = "", status: str = "planned", start_date: str | None = None, end_date: str | None = None, route_start="", route_end="") -> str:
         with self.transaction() as connection:
             return self._insert_trip(connection, vehicle_id, title, started_at, now, description=description,
-                                     destination=destination, status=status, start_date=start_date, end_date=end_date)
+                                     destination=destination, status=status, start_date=start_date, end_date=end_date, route_start=route_start, route_end=route_end)
 
     @staticmethod
-    def _insert_trip(connection, vehicle_id, title, started_at, now, *, description, destination, status, start_date, end_date) -> str:
+    def _insert_trip(connection, vehicle_id, title, started_at, now, *, description, destination, status, start_date, end_date, route_start="", route_end="") -> str:
         trip_id = str(uuid.uuid4())
         stamp = utc_iso(now)
         connection.execute("INSERT INTO trips(id,vehicle_id,title,started_at,status,created_at,updated_at,description,destination,start_date,end_date) VALUES(?,?,?,?,?,?,?,?,?,?,?)", (trip_id, vehicle_id, title.strip(), utc_iso(started_at or now), status, stamp, stamp, description.strip(), destination.strip(), start_date, end_date))
+        if route_start or route_end:
+            connection.execute("UPDATE trips SET route_start=?, route_end=? WHERE id=?",
+                               (route_start.strip(), route_end.strip(), trip_id))
         return trip_id
 
     @staticmethod
@@ -1100,7 +1128,7 @@ class SQLiteStore:
         return [dict(row) for row in rows]
 
     def update_trip(self, trip_id: str, now: datetime, **fields) -> None:
-        allowed = {"title", "description", "destination", "started_at", "ended_at", "status", "start_date", "end_date"}
+        allowed = {"title", "route_start", "route_end", "description", "destination", "started_at", "ended_at", "status", "start_date", "end_date"}
         changes = {key: value for key, value in fields.items() if key in allowed}
         if not changes: return
         if "started_at" in changes and isinstance(changes["started_at"], datetime): changes["started_at"] = utc_iso(changes["started_at"])
@@ -1217,6 +1245,13 @@ class SQLiteStore:
             # status or hide the assignment action.
             status = link[0] if link else "unassigned"
             stop_id = link[1] if link else None
+            if not link:
+                detected = self.connection.execute(
+                    "SELECT id,place_type FROM stops WHERE drive_id=? AND trip_id=? AND source='auto_stop'",
+                    (previous[0], trip_id)).fetchall()
+                if len(detected) == 1:
+                    stop_id, kind = detected[0]
+                    status = "overnight" if kind in ("overnight", "rv_site", "campsite", "wild_camp") else "stop"
             existing_place_name = None
             if stop_id:
                 place = self.connection.execute(
@@ -1686,6 +1721,22 @@ class SQLiteStore:
         with self.transaction() as connection:
             return self._insert_stop(connection, stop, now)
 
+    def lookup_target(self, vehicle_id, stop_id):
+        row = self.connection.execute(
+            "SELECT latitude,longitude FROM stops WHERE vehicle_id=? AND id=? AND local_info=''",
+            (vehicle_id, stop_id)).fetchone()
+        return tuple(row) if row else None
+
+    def apply_lookup(self, vehicle_id, stop_id, point, address, info, name, kind):
+        with self.transaction() as db:
+            db.execute("UPDATE stops SET address=CASE WHEN trim(address)='' THEN ? ELSE address END, "
+                       "local_info=? WHERE vehicle_id=? AND id=? AND latitude=? AND longitude=? AND local_info=''",
+                       (address, info, vehicle_id, stop_id, *point))
+            db.execute("UPDATE stops SET name=COALESCE(NULLIF(?,''),name), "
+                       "place_type=COALESCE(?,place_type),stop_type=COALESCE(?,stop_type) "
+                       "WHERE id=? AND vehicle_id=? AND latitude=? AND longitude=? AND automatic=1 AND source='auto_stop'",
+                       (name, kind, kind, stop_id, vehicle_id, *point))
+
     def list_stops(self, vehicle_id: str, trip_id: str | None = None) -> list[dict]:
         if self.connection is None: raise RuntimeError("store is not open")
         query = "SELECT s.*, od.place_kind, od.website_url, od.booking_note, od.large_rv_suitable, pr.overall AS rating_overall, pr.large_rv_access, pr.space_maneuvering, pr.facilities, pr.surroundings, pr.review_text, pr.rated_at FROM stops s LEFT JOIN overnight_details od ON od.place_id=s.id LEFT JOIN place_ratings pr ON pr.place_id=s.id WHERE s.vehicle_id=?"; args: list = [vehicle_id]
@@ -1718,7 +1769,9 @@ class SQLiteStore:
                 changes[key] = utc_iso(changes[key])
         if "name" in changes: changes["name"] = changes["name"].strip()
         if "address" in changes: changes["address"] = changes["address"].strip()
-        if "place_type" in changes: changes["stop_type"] = changes["place_type"]
+        if "place_type" in changes:
+            changes["stop_type"] = changes["place_type"]
+            changes["automatic"] = 0
         if "arrived_at" in changes and "departed_at" in changes and changes["arrived_at"] and changes["departed_at"] and changes["departed_at"] < changes["arrived_at"]:
             raise ValueError("stop_time_range_invalid")
         if not changes: return
@@ -1739,6 +1792,8 @@ class SQLiteStore:
             if "departed_at" in changes and changes["departed_at"] != current[1]:
                 changes["departure_estimated"] = 0
             assignments = ",".join(f"{key}=?" for key in changes)
+            if changes.get("place_type"):
+                connection.execute("UPDATE overnight_details SET place_kind=? WHERE place_id=?", (changes["place_type"], stop_id))
             cursor = connection.execute(f"UPDATE stops SET {assignments} WHERE id=?", (*changes.values(), stop_id))
             if cursor.rowcount != 1: raise ValueError("stop_not_found")
 
@@ -1764,10 +1819,14 @@ class SQLiteStore:
                 connection.execute(f"UPDATE overnight_details SET {assignments} WHERE place_id=?", (*changes.values(), place_id))
 
     def upsert_place_rating(self, place_id: str, now: datetime, **fields) -> None:
-        """Persist an optional rating; overall is independent and mandatory per rating."""
+        """Persist an optional rating; stars and text are independent."""
         allowed = {"overall", "large_rv_access", "space_maneuvering", "facilities", "surroundings", "review_text", "rated_at"}
         changes = {key: value for key, value in fields.items() if key in allowed}
-        if "overall" not in changes or not isinstance(changes["overall"], int) or not 1 <= changes["overall"] <= 5:
+        score = changes.get("overall")
+        if score is not None and (type(score) not in (int, float) or not 0.5 <= score <= 5 or score * 2 % 1):
+            raise ValueError("rating_overall_invalid")
+        changes["overall"] = score
+        if score is None and not str(changes.get("review_text") or "").strip():
             raise ValueError("rating_overall_invalid")
         for key in ("large_rv_access", "space_maneuvering", "facilities", "surroundings"):
             if changes.get(key) is not None and (not isinstance(changes[key], int) or not 1 <= changes[key] <= 5):
@@ -1894,7 +1953,7 @@ class SQLiteStore:
                 created.append(dict(connection.execute("SELECT * FROM stop_suggestions WHERE id=?", (suggestion_id,)).fetchone()))
         return created
 
-    def _accept_stay(self, connection, row, now, *, name, place_type, trip_id, departure=None, estimated=False) -> str:
+    def _accept_stay(self, connection, row, now, *, name, place_type, trip_id, departure=None, estimated=False, automatic=False) -> str:
         arrived_at = datetime.fromisoformat(row["arrived_at"])
         end = departure or row["departed_at"]
         departed_at = datetime.fromisoformat(end) if end else None
@@ -1903,7 +1962,7 @@ class SQLiteStore:
         item = Stop(id="", vehicle_id=row["vehicle_id"], trip_id=trip_id, drive_id=row["drive_id"],
                     name=name, occurred_at=arrived_at, arrived_at=arrived_at, departed_at=departed_at,
                     latitude=row["latitude"], longitude=row["longitude"], stop_type=place_type,
-                    place_type=place_type, source="gps_suggestion")
+                    place_type=place_type, source="auto_stop" if automatic else "gps_suggestion", automatic=automatic)
         stop_id = self._insert_stop(connection, item, now)
         if estimated:
             connection.execute("UPDATE stops SET departure_estimated=1 WHERE id=?", (stop_id,))
@@ -1963,11 +2022,11 @@ class SQLiteStore:
                 connection.execute("UPDATE stop_suggestions SET status='accepted',trip_id=?,updated_at=? WHERE id=?",
                                    (trip_id, stamp, suggestion_id))
                 return None
-            if action not in {"place", "overnight"}:
+            if action not in {"place", "overnight", "destination", "fuel_stop", "break_stop"}:
                 raise ValueError("suggestion_status_invalid")
             if not name.strip():
                 raise ValueError("place_name_required")
-            place_type = "overnight" if action == "overnight" else "other"
+            place_type = "other" if action == "place" else action
             stop_id = self._accept_stay(connection, row, now, name=name, place_type=place_type, trip_id=trip_id,
                                         departure=preview["display_departed_at"], estimated=preview["departure_estimated"])
             if action == "overnight":
@@ -2219,7 +2278,7 @@ class SQLiteStore:
 
     def update_expense(self, expense_id: str, now: datetime, **fields) -> None:
         allowed = {"trip_id", "occurred_at", "occurred_on", "occurred_time", "category", "amount_minor", "currency", "note", "odometer_km", "stay_id", "place_id", "fuel_liters", "fuel_price_per_liter", "services"}
-        nullable_fields = {"occurred_on", "occurred_time", "note", "fuel_liters", "fuel_price_per_liter", "services"}
+        nullable_fields = {"place_id", "occurred_on", "occurred_time", "note", "fuel_liters", "fuel_price_per_liter", "services"}
         changes = {
             key: value for key, value in fields.items()
             if key in allowed and (value is not None or key in nullable_fields)
@@ -2266,10 +2325,12 @@ class SQLiteStore:
             else:
                 changes["fuel_liters"] = None
                 changes["fuel_price_per_liter"] = None
+            if "place_id" in changes:
+                changes["stay_id"] = None
             services = changes.pop("services", None)
             assignments = ",".join(f"{key}=?" for key in changes)
             if "place_id" in changes and changes["place_id"]:
-                place = connection.execute("SELECT 1 FROM stops WHERE id=? AND (trip_id IS NULL OR trip_id=?)", (changes["place_id"], current[0])).fetchone()
+                place = connection.execute("SELECT 1 FROM stops s JOIN trips t ON t.vehicle_id=s.vehicle_id WHERE s.id=? AND t.id=? AND (s.trip_id IS NULL OR s.trip_id=t.id)", (changes["place_id"], changes.get("trip_id", current[0]))).fetchone()
                 if place is None: raise ValueError("place_not_found")
             cursor = connection.execute(f"UPDATE expenses SET {assignments} WHERE id=?", (*changes.values(), expense_id))
             if cursor.rowcount != 1: raise ValueError("expense_not_found")
@@ -2278,7 +2339,59 @@ class SQLiteStore:
                 for service_id in services:
                     connection.execute("INSERT INTO expense_service_links(expense_id,service_id) VALUES(?,?)", (expense_id, service_id))
 
-    def auto_assign_drive(self, vehicle_id: str, drive_id: str, now: datetime, *, time_zone: str = "UTC") -> str | None:
+    def arrive_home(self, vehicle_id, at, time_zone):
+        with self.transaction() as db:
+            rows = db.execute("SELECT id,route_end FROM trips WHERE vehicle_id=? AND status='active' "
+                              "AND started_at<=?", (vehicle_id, utc_iso(at))).fetchall()
+            if len(rows) == 1 and not rows[0]["route_end"]:
+                day = at.astimezone(ZoneInfo(time_zone)).date()
+                db.execute("UPDATE trips SET status='completed',ended_at=?,end_date=?,updated_at=? WHERE id=?",
+                           (utc_iso(at), day.isoformat(), utc_iso(at), rows[0]["id"]))
+                db.execute("UPDATE stops SET departed_at=? WHERE trip_id=? AND departed_at IS NULL AND arrived_at<=?",
+                           (utc_iso(at), rows[0]["id"], utc_iso(at)))
+
+    def save_detected_stop(self, suggestion_id, vehicle_id):
+        with self.transaction() as db:
+            row = db.execute("SELECT * FROM stop_suggestions WHERE id=? AND vehicle_id=? "
+                             "AND trip_id IS NOT NULL AND status='pending'", (suggestion_id, vehicle_id)).fetchone()
+            if row:
+                return self._accept_stay(db, row, datetime.fromisoformat(row["arrived_at"]),
+                                         name="GPS-Stopp", place_type="break_stop", trip_id=row["trip_id"],
+                                         automatic=True)
+
+    def classify_stays(self, vehicle_id, at, time_zone):
+        zone = ZoneInfo(time_zone)
+        with self.transaction() as db:
+            rows = db.execute("SELECT id,arrived_at FROM stops WHERE vehicle_id=? AND automatic=1 "
+                              "AND source='auto_stop' AND departed_at IS NULL AND place_type='break_stop'",
+                              (vehicle_id,)).fetchall()
+            for row in rows:
+                start = datetime.fromisoformat(row["arrived_at"])
+                if at - start >= timedelta(hours=6) and start.astimezone(zone).date() < at.astimezone(zone).date():
+                    db.execute("UPDATE stops SET stop_type='overnight',place_type='overnight' WHERE id=?", (row["id"],))
+
+    def depart_home(self, vehicle_id, started_at, time_zone, language):
+        """Start once, reusing an unambiguous planned departure on this date."""
+        day = started_at.astimezone(ZoneInfo(time_zone)).date()
+        with self.transaction() as db:
+            if db.execute("SELECT 1 FROM trips WHERE vehicle_id=? AND status IN ('active','paused')",
+                          (vehicle_id,)).fetchone():
+                return None
+            planned = db.execute("SELECT * FROM trips WHERE vehicle_id=? AND status='planned' AND start_date=?",
+                                 (vehicle_id, day.isoformat())).fetchall()
+            stamp = utc_iso(started_at)
+            if planned:
+                if len(planned) != 1 or planned[0]["route_start"]:
+                    return None
+                trip_id = planned[0]["id"]
+                db.execute("UPDATE trips SET status='active',started_at=?,updated_at=? WHERE id=?",
+                           (stamp, stamp, trip_id))
+                return trip_id
+            title = day.strftime("Reise ab %d.%m.%Y" if language == "de" else "Trip from %Y-%m-%d")
+            return self._insert_trip(db, vehicle_id, title, started_at, started_at, description="",
+                                     destination="", status="active", start_date=day.isoformat(), end_date=None)
+
+    def auto_assign_drive(self, vehicle_id: str, drive_id: str, now: datetime, *, time_zone: str = "UTC", home_mode=False) -> str | None:
         """Assign a newly detected drive only to one matching active trip."""
         with self.transaction() as connection:
             drive = connection.execute(
@@ -2290,7 +2403,9 @@ class SQLiteStore:
             if drive["trip_id"]:
                 return drive["trip_id"]
             active = connection.execute("SELECT * FROM trips WHERE vehicle_id=? AND status='active'", (vehicle_id,))
-            matches = [trip["id"] for trip in active if trip_window(trip, time_zone).contains_drive(drive["started_at"], drive["ended_at"])]
+            matches = [trip["id"] for trip in active if
+                       (home_mode and not trip["route_end"] and drive["started_at"] >= trip["started_at"])
+                       or trip_window(trip, time_zone).contains_drive(drive["started_at"], drive["ended_at"])]
             if len(matches) != 1:
                 return None
             trip_id = matches[0]

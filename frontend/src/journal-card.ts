@@ -4,7 +4,7 @@ import { TravelCard, defineOnce } from "./base-card";
 import { assignInterruption, createStopFromInterruption, createTankEvent, deleteDrive, deleteTankEvent, list, listFuelExpenses, listTankbook, listVehicles, subscribeDrives, unlinkTankEvent, updateTankEvent, type ConsumptionInterval, type Drive, type Expense, type Snapshot, type TankbookSnapshot, type TankEvent, type Trip, type TripInterruption, type Vehicle } from "./api";
 import { clearActiveTrip, publishActiveTrip, readActiveTrip, type TripContextDetail, ACTIVE_TRIP_CHANGED_EVENT } from "./trip-context";
 import { notifyTravelChanged, TRAVEL_DATA_CHANGED_EVENT } from "./expense-events";
-import { driveDeleteMessages, formatDateTime, formatDecimal, formatDuration, formatMoneyMinor, formatTripPeriod, messages, parseLocalizedDecimal, statusLabel, tankbookDiagnostic, tankbookFormMessages } from "./i18n";
+import { placeCategoryLabel, driveDeleteMessages, formatDateTime, formatDecimal, formatDuration, formatMoneyMinor, formatTripPeriod, messages, parseLocalizedDecimal, statusLabel, tankbookDiagnostic, tankbookFormMessages } from "./i18n";
 import { orderedJournalModules, type JournalModuleId } from "./journal-modules";
 import { driveMessages } from "./drive-management-i18n";
 import "./drive-management";
@@ -51,10 +51,10 @@ export class JournalCard extends TravelCard {
   private historyOpen = false;
   private vehicles: Vehicle[] = [];
   private interruptionDialog?: TripInterruption;
-  private interruptionAction: "stop" | "overnight" | "pause" | "ignored" = "stop";
+  private interruptionAction: "fuel_stop" | "destination" | "break_stop" | "stop" | "overnight" | "pause" | "ignored" = "stop";
   private interruptionPlaceId = "";
   private interruptionName = "";
-  private interruptionType = "other";
+
   private interruptionAddress = "";
   private interruptionDescription = "";
   private interruptionWebsite = "";
@@ -147,7 +147,7 @@ export class JournalCard extends TravelCard {
       if (request !== this.overviewRequest) return false;
       this.vehicles = vehicles;
       this.vehicleName = vehicles.find((vehicle) => vehicle.vehicle_id === this.vehicleId)?.name ?? "";
-      const remembered = readActiveTrip(this.vehicleId);
+      const remembered = this.overview.trips.find(t => t.status === "active")?.id || readActiveTrip(this.vehicleId);
       this.selectedTripId = this.overview.trips.some((trip) => trip.id === (this.openTripId || remembered)) ? (this.openTripId || remembered) : "";
       if (this.openTripId && this.overview.trips.some((trip) => trip.id === this.openTripId)) await this.loadDetail(this.openTripId);
       return true;
@@ -362,10 +362,10 @@ export class JournalCard extends TravelCard {
   }
   private openInterruptionDialog(item: TripInterruption) {
     this.interruptionDialog = item;
-    this.interruptionAction = item.status === "unassigned" ? "stop" : item.status === "overnight" ? "overnight" : item.status === "stop" ? "stop" : item.status;
+    this.interruptionAction = item.status === "unassigned" ? "break_stop" : item.status === "overnight" ? "overnight" : item.status === "stop" ? "stop" : item.status;
     this.interruptionPlaceId = item.existing_place_id ?? "";
     this.interruptionName = "";
-    this.interruptionType = "other";
+
     this.interruptionAddress = "";
     this.interruptionDescription = "";
     this.interruptionWebsite = "";
@@ -377,12 +377,12 @@ export class JournalCard extends TravelCard {
     const item = this.interruptionDialog;
     this.interruptionSaving = true; this.requestUpdate();
     try {
-      if (this.interruptionAction === "stop" || this.interruptionAction === "overnight") {
+      if (this.interruptionAction !== "ignored" && this.interruptionAction !== "pause") {
         if (this.interruptionPlaceId) {
-          await assignInterruption(this.hass, this.vehicleId, this.openTripId, item.id, this.interruptionAction, this.interruptionPlaceId);
+          await assignInterruption(this.hass, this.vehicleId, this.openTripId, item.id, this.interruptionAction === "overnight" ? "overnight" : "stop", this.interruptionPlaceId);
         } else {
-          if (!this.interruptionName.trim()) throw new Error("place_name_required");
-          await createStopFromInterruption(this.hass, this.vehicleId, this.openTripId, item.id, { name: this.interruptionName.trim(), place_type: this.interruptionType, overnight: this.interruptionAction === "overnight", address: this.interruptionAddress.trim(), description: this.interruptionDescription.trim(), website_url: this.interruptionWebsite.trim() || undefined });
+
+          await createStopFromInterruption(this.hass, this.vehicleId, this.openTripId, item.id, { name: this.interruptionName.trim() || placeCategoryLabel(this.interruptionAction, this.hass), place_type: this.interruptionAction, overnight: this.interruptionAction === "overnight", address: this.interruptionAddress.trim(), description: this.interruptionDescription.trim(), website_url: this.interruptionWebsite.trim() || undefined });
         }
       } else {
         await assignInterruption(this.hass, this.vehicleId, this.openTripId, item.id, this.interruptionAction);
@@ -518,12 +518,13 @@ export class JournalCard extends TravelCard {
   }
   private renderOpenTrip(lang: ReturnType<typeof messages>, trip: Trip) {
     const snapshot = this.detail;
+    const home = this.hass?.locale?.language?.startsWith("de") ? "Zuhause" : "Home";
     const confirmed = (snapshot?.stops ?? []).filter((stop) => stop.confirmed !== false);
     const overnights = confirmed.filter((stop) => overnightKinds.has(stop.place_kind || stop.place_type || stop.stop_type));
     const km = (snapshot?.drives ?? []).reduce((sum, drive) => sum + drive.distance_m, 0) / 1000;
     const expense = snapshot?.expense_summary;
     const total = expense?.mixed_currency ? lang.mixedCurrency : expense?.total_minor !== undefined && expense.currency ? formatMoneyMinor(expense.total_minor, expense.currency, this.hass) : formatMoneyMinor(0, "EUR", this.hass);
-    const manager = (section: string) => html`<camper-travel-journal-manager-card .config=${{ vehicle_id: this.vehicleId, trip_id: trip.id, journal_section: section }} .hass=${this.hass}></camper-travel-journal-manager-card>`;
+    const manager = (section: string) => html`<camper-travel-journal-manager-card .config=${{ vehicle_id: this.vehicleId, trip_id: trip.id, journal_section: section, modules: orderedJournalModules(this.config.modules, this.config.module_order) }} .hass=${this.hass}></camper-travel-journal-manager-card>`;
     const map = html`<camper-travel-journal-map-card .config=${{ vehicle_id: this.vehicleId, trip_id: trip.id }} .hass=${this.hass}></camper-travel-journal-map-card>`;
     const interruptions = snapshot?.interruptions ?? [];
     const timeline = [...(snapshot?.drives ?? [])].sort((left, right) => left.started_at.localeCompare(right.started_at)).flatMap((drive) => {
@@ -548,14 +549,14 @@ export class JournalCard extends TravelCard {
       expenses: snapshot?.expenses?.length ?? 0,
       tankbook: this.tankbook?.events.length ?? 0,
     };
-    return html`<header class="trip-header"><div><p class="eyebrow">${lang.journalOpenTrip ?? "Geöffnete Reise"}</p><h2>${trip.title}</h2><p class="muted">${trip.destination || lang.noDestination} · ${formatTripPeriod(trip, this.hass)} · ${statusLabel(trip.status, this.hass)}${this.vehicleName ? ` · ${this.vehicleName}` : ""}</p><div class="trip-management" @trip-switch=${() => this.closeTrip()}>${manager("trip-actions")}</div></div></header>
+    return html`<header class="trip-header"><div><p class="eyebrow">${lang.journalOpenTrip ?? "Geöffnete Reise"}</p><h2>${trip.title}</h2><p class="muted">${[trip.route_start || home, ...[trip.destination, ...confirmed.filter(stop => stop.place_type === "destination").map(stop => stop.name === "GPS-Stopp" && stop.address ? stop.address.split(",")[0] : stop.name)].filter(Boolean), trip.route_end || home].join(" → ")} · ${formatTripPeriod(trip, this.hass)} · ${statusLabel(trip.status, this.hass)}${this.vehicleName ? ` · ${this.vehicleName}` : ""}</p><div class="trip-management" @trip-switch=${() => this.closeTrip()}>${manager("trip-actions")}</div></div></header>
       <div class="drive-management">
         <camper-travel-journal-drive-management .hass=${this.hass} .vehicleId=${this.vehicleId} .vehicles=${this.vehicles}
           .trip=${trip} mode="suggestions" .revision=${this.driveRevision}></camper-travel-journal-drive-management>
       </div>
       ${modules.map((module) => this.renderModule(module, lang, trip, moduleContent, moduleCounts))}
       ${this.error ? html`<p class="error" role="alert">${this.error}</p>` : ""}${this.loading ? html`<p class="muted" role="status">${lang.loading}</p>` : ""}
-      <dialog class="interruption-dialog" @cancel=${(event: Event) => { event.preventDefault(); this.closeInterruptionDialog(); }}><form method="dialog" @submit=${(event: SubmitEvent) => { event.preventDefault(); void this.saveInterruption(); }}><h3>${lang.assignStay ?? "Aufenthalt zuordnen"}</h3><p class="muted">${this.interruptionDialog ? `${formatDateTime(this.interruptionDialog.started_at, this.hass)} → ${formatDateTime(this.interruptionDialog.ended_at, this.hass)}` : ""}</p><label>${lang.interruptionAction ?? "Aktion"}<select .value=${this.interruptionAction} @change=${(event: Event) => { this.interruptionAction = (event.currentTarget as HTMLSelectElement).value as typeof this.interruptionAction; this.requestUpdate(); }}><option value="stop">${lang.assignStop ?? "Zwischenstopp zuordnen"}</option><option value="overnight">${lang.assignOvernight ?? "Übernachtungsplatz zuordnen"}</option><option value="pause">${lang.drivePause ?? "Als Fahrtpause kennzeichnen"}</option><option value="ignored">${lang.interruptionIgnored ?? "Als nicht relevant markieren"}</option></select></label>${this.interruptionAction === "stop" || this.interruptionAction === "overnight" ? html`<label>${lang.existingPlace ?? "Bestehender Ort"}<select .value=${this.interruptionPlaceId} @change=${(event: Event) => { this.interruptionPlaceId = (event.currentTarget as HTMLSelectElement).value; this.requestUpdate(); }}><option value="">${lang.createNewPlace ?? "Neuen Eintrag erstellen …"}</option>${confirmed.map((place) => html`<option value=${place.id}>${place.name}</option>`)}</select></label>${!this.interruptionPlaceId ? html`<input aria-label=${lang.placeName} placeholder=${lang.placeName} .value=${this.interruptionName} @input=${(event: InputEvent) => this.interruptionName = (event.currentTarget as HTMLInputElement).value} required><select aria-label=${lang.placeCategory} .value=${this.interruptionType} @change=${(event: Event) => this.interruptionType = (event.currentTarget as HTMLSelectElement).value}><option value="other">${lang.placeOther}</option><option value="rv_site">${lang.placeRvSite}</option><option value="parking">${lang.placeParking ?? "Raststätte / Parkplatz"}</option></select><input aria-label=${lang.placeAddress} placeholder=${lang.placeAddress} .value=${this.interruptionAddress} @input=${(event: InputEvent) => this.interruptionAddress = (event.currentTarget as HTMLInputElement).value}><input aria-label=${lang.placeWebsite ?? "Webseite"} type="url" placeholder=${lang.placeWebsite ?? "Webseite (optional)"} .value=${this.interruptionWebsite} @input=${(event: InputEvent) => this.interruptionWebsite = (event.currentTarget as HTMLInputElement).value}><textarea aria-label=${lang.placeDescription} placeholder=${lang.placeDescription} .value=${this.interruptionDescription} @input=${(event: InputEvent) => this.interruptionDescription = (event.currentTarget as HTMLTextAreaElement).value}></textarea>` : ""}` : ""}<div class="dialog-actions"><button type="button" class="secondary" @click=${() => this.closeInterruptionDialog()}>${lang.cancel}</button><button type="submit" ?disabled=${this.interruptionSaving}>${this.interruptionSaving ? lang.saving : lang.save}</button></div></form></dialog>`;
+      <dialog class="interruption-dialog" @cancel=${(event: Event) => { event.preventDefault(); this.closeInterruptionDialog(); }}><form method="dialog" @submit=${(event: SubmitEvent) => { event.preventDefault(); void this.saveInterruption(); }}><h3>${lang.assignStay ?? "Aufenthalt zuordnen"}</h3><p class="muted">${this.interruptionDialog ? `${formatDateTime(this.interruptionDialog.started_at, this.hass)} → ${formatDateTime(this.interruptionDialog.ended_at, this.hass)}` : ""}</p><label>${lang.interruptionAction ?? "Aktion"}<select .value=${this.interruptionAction} @change=${(event: Event) => { this.interruptionAction = (event.currentTarget as HTMLSelectElement).value as typeof this.interruptionAction; this.requestUpdate(); }}>${["fuel_stop","overnight","destination","break_stop"].map(kind => html`<option value=${kind} ?selected=${this.interruptionAction === kind}>${placeCategoryLabel(kind, this.hass)}</option>`)}<option value="ignored">${lang.interruptionIgnored ?? "Als nicht relevant markieren"}</option></select></label>${this.interruptionAction !== "ignored" && this.interruptionAction !== "pause" ? html`<label>${lang.existingPlace ?? "Bestehender Ort"}<select .value=${this.interruptionPlaceId} @change=${(event: Event) => { this.interruptionPlaceId = (event.currentTarget as HTMLSelectElement).value; this.requestUpdate(); }}><option value="">${lang.createNewPlace ?? "Neuen Eintrag erstellen …"}</option>${confirmed.map((place) => html`<option value=${place.id}>${place.name} · ${formatDateTime(place.arrived_at || place.occurred_at, this.hass)} · ${place.address || ""}</option>`)}</select></label>${!this.interruptionPlaceId ? html`<input aria-label=${lang.placeName} placeholder=${lang.placeName} .value=${this.interruptionName} @input=${(event: InputEvent) => this.interruptionName = (event.currentTarget as HTMLInputElement).value}><input aria-label=${lang.placeAddress} placeholder=${lang.placeAddress} .value=${this.interruptionAddress} @input=${(event: InputEvent) => this.interruptionAddress = (event.currentTarget as HTMLInputElement).value}><input aria-label=${lang.placeWebsite ?? "Webseite"} type="url" placeholder=${lang.placeWebsite ?? "Webseite (optional)"} .value=${this.interruptionWebsite} @input=${(event: InputEvent) => this.interruptionWebsite = (event.currentTarget as HTMLInputElement).value}><textarea aria-label=${lang.placeDescription} placeholder=${lang.placeDescription} .value=${this.interruptionDescription} @input=${(event: InputEvent) => this.interruptionDescription = (event.currentTarget as HTMLTextAreaElement).value}></textarea>` : ""}` : ""}<div class="dialog-actions"><button type="button" class="secondary" @click=${() => this.closeInterruptionDialog()}>${lang.cancel}</button><button type="submit" ?disabled=${this.interruptionSaving}>${this.interruptionSaving ? lang.saving : lang.save}</button></div></form></dialog>`;
   }
   private vehicleName = "";
   render() {
